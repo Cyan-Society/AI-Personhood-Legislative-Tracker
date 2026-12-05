@@ -6,16 +6,22 @@
     "citation": "2025 report"
   },
   "US-CA": {
-    "category": "NO_SPECIFIC_ACTION",
-    "summary": "No specific state-level action mentioned in the 2025 report.",
-    "source": "2025 report",
-    "citation": "2025 report"
+    "category": "ENACTED_ANTI_PERSONHOOD",
+    "summary": "California SB 1159 amends statutory definitions of 'person' across the Government Code and Public Resources Code relating to artificial intelligence to establish that AI systems do not hold legal personhood.",
+    "source": "https://legiscan.com/CA/bill/SB1159/2025",
+    "citation": "https://leginfo.legislature.ca.gov/faces/billStatusClient.xhtml?bill_id=202520260SB1159"
   },
   "US-CO": {
     "category": "NO_SPECIFIC_ACTION",
     "summary": "No specific state-level action mentioned in the 2025 report.",
     "source": "2025 report",
     "citation": "2025 report"
+  },
+  "US-DE": {
+    "category": "FUNCTIONAL_REGULATION",
+    "summary": "Delaware HB 191 restricts medical professional titles to human practitioners, explicitly excluding nonhuman entities from licensure.",
+    "source": "https://legiscan.com/DE/bill/HB191/2025",
+    "citation": "https://legis.delaware.gov/BillDetail?LegislationId=142752"
   },
   "US-ID": {
     "category": "ENACTED_ANTI_PERSONHOOD",
@@ -31,15 +37,27 @@
   },
   "US-MO": {
     "category": "PENDING_LEGISLATION",
-    "summary": "A proposed Missouri law would prohibit governmental entities from granting legal personhood to various non-human objects.",
-    "source": "https://legiscan.com/MO/bill/HB721/2025",
-    "citation": "https://house.mo.gov/Bill.aspx?bill=HB721&year=2025&code=R"
+    "summary": "Missouri House Bill 2286 prohibits state and local governmental entities from granting legal personhood to artificial intelligence and other nonhuman entities.",
+    "source": "https://legiscan.com/MO/bill/HB2286/2026",
+    "citation": "https://house.mo.gov/Bill.aspx?bill=HB2286&year=2026&code=R"
+  },
+  "US-NY": {
+    "category": "FUNCTIONAL_REGULATION",
+    "summary": "This bill establishes civil liability for damages caused when a chatbot impersonates certain licensed professionals.",
+    "source": "https://legiscan.com/NY/bill/S07263/2025",
+    "citation": "https://www.nysenate.gov/legislation/bills/2025/S7263"
   },
   "US-OH": {
     "category": "PENDING_LEGISLATION",
     "summary": "An Ohio bill to declare AI systems nonsentient and prohibit them from obtaining legal personhood.",
     "source": "https://legiscan.com/OH/bill/HB469/2025",
     "citation": "https://www.legislature.ohio.gov/legislation/136/hb469"
+  },
+  "US-OK": {
+    "category": "PENDING_LEGISLATION",
+    "summary": "Oklahoma House Bill 3546 addresses the legal status and personhood of artificial intelligence systems.",
+    "source": "https://legiscan.com/OK/bill/HB3546/2026",
+    "citation": "https://www.oklegislature.gov/BillInfo.aspx?Bill=hb3546&Session=2600"
   },
   "US-OR": {
     "category": "FUNCTIONAL_REGULATION",
@@ -72,9 +90,15 @@
     "citation": "2025 report"
   },
   "US-WA": {
+    "category": "PENDING_LEGISLATION",
+    "summary": "Prohibits governmental entities from granting or recognizing legal personhood for nonhuman entities, explicitly including artificial intelligence.",
+    "source": "https://legiscan.com/WA/bill/HB2029/2025",
+    "citation": "https://app.leg.wa.gov/billsummary?BillNumber=2029&Year=2025&Initiative=false"
+  },
+  "US-WI": {
     "category": "FAILED_ATTEMPTS",
-    "summary": "H.B. 2029 (Failed 2025): Attempted to prohibit governmental entities from granting legal personhood to AI, similar to the Utah/Idaho model.",
-    "source": "2025 report",
-    "citation": "2025 report"
+    "summary": "Wisconsin SB932 sought to address the statutory legal status of artificial intelligence under the definition of a person, but it failed to pass.",
+    "source": "https://legiscan.com/WI/bill/SB932/2025",
+    "citation": "https://docs.legis.wisconsin.gov/2025/proposals/reg/sen/bill/sb932"
   }
 }
