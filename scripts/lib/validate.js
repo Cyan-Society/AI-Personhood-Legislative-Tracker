@@ -1,0 +1,137 @@
+/**
+ * validate.js
+ * Decides whether a weekly run may publish. A run that fails any check is held
+ * for a person to look at, and the site keeps the last published data.
+ */
+
+const { CATEGORY_KEYS, STATE_ABBRS } = require("./personhood-logic");
+const { billCategory, LEGISCAN_STATUS } = require("./bill-status");
+
+const DEFAULT_MAX_CHANGES = 3;
+
+function categoryMap(state) {
+  return Object.fromEntries(Object.entries(state || {}).map(([geoId, entry]) => [geoId, entry?.category || null]));
+}
+
+function stateChanges(previous, next) {
+  const before = categoryMap(previous);
+  const after = categoryMap(next);
+  return [...new Set([...Object.keys(before), ...Object.keys(after)])]
+    .sort()
+    .filter((geoId) => before[geoId] !== after[geoId])
+    .map((geoId) => ({ state: geoId, from: before[geoId] || null, to: after[geoId] || null }));
+}
+
+function sameCategories(a, b) {
+  return stateChanges(a, b).length === 0;
+}
+
+function checkSchema(state, problems) {
+  const entries = Object.entries(state || {});
+  if (!entries.length) {
+    problems.push("state-legislation.json has no states");
+    return;
+  }
+  entries.forEach(([geoId, entry]) => {
+    const match = /^US-([A-Z]{2})$/.exec(geoId);
+    if (!match || !STATE_ABBRS.includes(match[1])) problems.push(`${geoId}: not a known state key`);
+    if (!entry || !CATEGORY_KEYS[entry.category]) problems.push(`${geoId}: unknown category ${entry?.category}`);
+    if (!entry || typeof entry.summary !== "string" || !entry.summary.trim()) problems.push(`${geoId}: empty summary`);
+    if (!entry || typeof entry.source !== "string" || !entry.source.trim()) problems.push(`${geoId}: empty source`);
+  });
+}
+
+// A bill-based entry must match LegiScan's record of the bill; a law needs a passed bill.
+function checkBillBacking(state, bills, currentYear, problems) {
+  Object.entries(state || {}).forEach(([geoId, entry]) => {
+    if (entry?.basis !== "bill") return;
+    const record = (bills || {})[String(entry.bill_id)];
+    if (!record) {
+      problems.push(`${geoId}: cites bill ${entry.bill_id} that is not in relevant-bills.json`);
+      return;
+    }
+    const expected = billCategory(record, currentYear);
+    if (expected !== entry.category) {
+      problems.push(`${geoId}: shows ${entry.category} but ${record.bill_number}'s LegiScan status gives ${expected}`);
+    }
+    const isLaw = ["ENACTED_ANTI_PERSONHOOD", "FUNCTIONAL_REGULATION"].includes(entry.category);
+    if (isLaw && Number(record.status) !== LEGISCAN_STATUS.PASSED) {
+      problems.push(`${geoId}: shows ${entry.category} but ${record.bill_number} is not passed in LegiScan`);
+    }
+  });
+}
+
+function checkSiteSummary(state, summary, problems) {
+  if (!summary) {
+    problems.push("site-summary.json is missing");
+    return;
+  }
+  const counts = {};
+  Object.values(state || {}).forEach((entry) => {
+    counts[entry.category] = (counts[entry.category] || 0) + 1;
+  });
+  Object.keys(CATEGORY_KEYS).forEach((key) => {
+    if ((summary.counts?.[key] || 0) !== (counts[key] || 0)) {
+      problems.push(`site-summary.json count for ${key} does not match state-legislation.json`);
+    }
+  });
+}
+
+/**
+ * published: { state } as the site serves it now.
+ * candidate: { state, report, bills, siteSummary } from this run.
+ * held: { state } from the last held run, or null.
+ */
+function validateRun({ published, candidate, held = null, acceptChanges = false, maxChanges = DEFAULT_MAX_CHANGES, currentYear }) {
+  const year = currentYear || new Date().getUTCFullYear();
+  const problems = [];
+  const report = candidate.report || {};
+
+  checkSchema(candidate.state, problems);
+  if (!report.started_at) problems.push("run-report.json has no start time");
+  if ((report.error_count || 0) > 0 || (report.errors || []).length > 0) {
+    problems.push(`${report.error_count || report.errors.length} bill(s) failed to fetch or classify`);
+  }
+  if (!report.search_total) problems.push("the LegiScan search returned no bills");
+
+  Object.keys(published.state || {}).forEach((geoId) => {
+    if (!(geoId in (candidate.state || {}))) problems.push(`${geoId}: removed from the map`);
+  });
+  checkBillBacking(candidate.state, candidate.bills, year, problems);
+  checkSiteSummary(candidate.state, candidate.siteSummary, problems);
+
+  const changes = stateChanges(published.state, candidate.state);
+  const reproduced = Boolean(held?.state) && sameCategories(held.state, candidate.state);
+  const capExceeded = changes.length > maxChanges;
+  let capNote = null;
+  if (capExceeded) {
+    if (acceptChanges) capNote = `${changes.length} states changed; published because the run was started with accept_changes`;
+    else if (reproduced) capNote = `${changes.length} states changed; published because the next run reproduced the held result`;
+    else problems.push(`${changes.length} states changed category, more than the weekly limit of ${maxChanges}`);
+  }
+
+  return {
+    result: problems.length ? "hold" : "pass",
+    problems,
+    changes,
+    capExceeded,
+    reproduced,
+    capNote
+  };
+}
+
+function formatSummary(outcome) {
+  const lines = [];
+  lines.push(outcome.result === "pass" ? "Result: published" : "Result: held, the site keeps the last published data");
+  if (outcome.capNote) lines.push("", outcome.capNote);
+  lines.push("", "State changes:");
+  if (!outcome.changes.length) lines.push("- None");
+  outcome.changes.forEach((item) => lines.push(`- ${item.state}: ${item.from || "none"} → ${item.to || "none"}`));
+  if (outcome.problems.length) {
+    lines.push("", "Problems:");
+    outcome.problems.forEach((problem) => lines.push(`- ${problem}`));
+  }
+  return `${lines.join("\n")}\n`;
+}
+
+module.exports = { DEFAULT_MAX_CHANGES, stateChanges, validateRun, formatSummary };
