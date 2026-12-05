@@ -17,7 +17,7 @@
 - If adding scripts or styles, prefer separate files and reference them with relative paths from the HTML root.
 
 ## Testing Guidelines
-- No automated test suite; rely on manual checks in modern browsers (Chrome/Firefox). Validate that each state renders, tooltips wrap correctly, and legend colors match the `categories` palette.
+- `npm test` covers the automation scripts. For the map page there is no automated suite; rely on manual checks in modern browsers (Chrome/Firefox). Validate that each state renders, tooltips wrap correctly, and legend colors match the `categories` palette.
 - When adding states or categories, verify hover states, zoom controls, and that default fills still apply to missing data.
 
 ## Commit & Pull Request Guidelines
@@ -27,4 +27,4 @@
 ## Data & Content Updates
 - Keep category colors and wording consistent with the legend; adjust both the `categories` object and legend markup together.
 - Document the source and year for new legal entries in `stateData.summary` so changes remain auditable.
-- Automation pipeline: `scripts/update-personhood.js` fetches LegiScan search results (current query: `personhood AND ("artificial intelligence" OR AI OR artificial OR computational OR digital)`), classifies with Gemini (default `gemini-3.8-flash`, thinking level `HIGH`, through one Batch API job per run; `GEMINI_BATCH=0` for direct calls), updates `data/state-legislation.json` (includes `source` + `citation` link per state), records history in `data/legiscan-personhood-history.json`, and writes `data/run-report.{json,md}` (per-run summary for Letta/humans). Tooltips show the full summary and hyperlink the citation when it is a URL. Use `FORCE_REVIEW=1` to reprocess all results after query/model changes.
+- Automation pipeline: see `docs/automation.md`. `scripts/update-personhood.js` searches LegiScan, classifies new or changed bills with Gemini (kind only: anti-personhood or functional), keeps relevant bills in `data/relevant-bills.json` and re-checks the open ones each run, then recomputes `data/state-legislation.json` from those bills plus `data/baseline-2025-report.json`. LegiScan status decides each bill's stage. It also writes `data/site-summary.json` for the website, `data/legiscan-personhood-history.json` and `data/run-report.{json,md}`. `scripts/validate-run.js` decides whether the weekly run publishes to main or is held on `tracker-held` with an issue. Use `FORCE_REVIEW=1` to reclassify every bill after query/model changes. `npm test` runs unit tests and a stubbed end-to-end run.

@@ -7,7 +7,10 @@
  * 2) Diff against the prior run to isolate new/changed bills.
  * 3) Use Gemini to filter for AI-personhood context and assign a category
  *    (one Batch API job per run by default; GEMINI_BATCH=0 for direct calls).
- * 4) Merge relevant updates into data/state-legislation.json without clobbering unchanged states.
+ * 4) Keep every relevant bill in data/relevant-bills.json and re-check the ones still alive,
+ *    so a bill that passes, fails or dies at session end moves its state on the map.
+ * 5) Recompute data/state-legislation.json from those bills plus the 2025 report baseline,
+ *    and write data/site-summary.json for the website.
  *
  * Requirements:
  * - Node 18+ (uses built-in fetch)
@@ -19,15 +22,15 @@ const path = require("path");
 const crypto = require("crypto");
 const { execFileSync } = require("child_process");
 const { applyMigrations, getDb, resolveDbPath } = require("./db");
+const { stateToGeoId, diffResults, parsePageCount } = require("./lib/personhood-logic");
 const {
-  CATEGORY_KEYS,
-  CATEGORY_PRIORITY,
-  STATE_ABBRS,
-  stateToGeoId,
-  diffResults,
-  parsePageCount,
-  mergeStateData
-} = require("./lib/personhood-logic");
+  kindFromCategory,
+  billStage,
+  billCategory,
+  isFinal,
+  computeStateData,
+  buildSiteSummary
+} = require("./lib/bill-status");
 const {
   buildClassificationPrompt,
   buildGenerateContentRequest,
@@ -92,6 +95,9 @@ const STATE_DATA_PATH = path.join(DATA_DIR, "state-legislation.json");
 const HISTORY_PATH = path.join(DATA_DIR, "legiscan-personhood-history.json");
 const RUN_REPORT_JSON = path.join(DATA_DIR, "run-report.json");
 const RUN_REPORT_MD = path.join(DATA_DIR, "run-report.md");
+const RELEVANT_BILLS_PATH = path.join(DATA_DIR, "relevant-bills.json");
+const BASELINE_PATH = path.join(DATA_DIR, "baseline-2025-report.json");
+const SITE_SUMMARY_PATH = path.join(DATA_DIR, "site-summary.json");
 const DEFAULT_EXPORT_PATH = process.env.LITESQL_EXPORT_PATH
   ? path.resolve(__dirname, "..", process.env.LITESQL_EXPORT_PATH)
   : STATE_DATA_PATH;
@@ -149,33 +155,6 @@ function loadHistoryFromDb(db) {
     map[row.bill_id] = { change_hash: row.change_hash };
   });
   return map;
-}
-
-function loadStateFromDb(db) {
-  const rows = db
-    .prepare(
-      `SELECT ss.state_code, ss.category, ss.summary, ss.citation, ss.source_url
-       FROM state_snapshots ss
-       JOIN (
-         SELECT state_code, MAX(id) AS latest_id
-         FROM state_snapshots
-         WHERE published_flag = 1
-         GROUP BY state_code
-       ) latest ON latest.latest_id = ss.id`
-    )
-    .all();
-  if (!rows.length) return null;
-  return rows
-    .sort((a, b) => a.state_code.localeCompare(b.state_code))
-    .reduce((acc, row) => {
-      acc[stateToGeoId(row.state_code)] = {
-        category: row.category,
-        summary: row.summary,
-        source: row.source_url || row.citation || "",
-        citation: row.citation || row.source_url || ""
-      };
-      return acc;
-    }, {});
 }
 
 function createRun(db, startedAt) {
@@ -450,47 +429,114 @@ function saveRunReport(report) {
   lines.push(`- Query: ${report.query}`);
   lines.push(`- Model: ${report.model}`);
   lines.push(`- Force review: ${report.force_review}`);
+  lines.push(`- First run with tracked bills: ${report.bootstrap}`);
   lines.push(`- Total results: ${report.search_total}`);
-  lines.push(`- Considered (after history): ${report.changed_considered}`);
-  lines.push(`- Applied: ${report.applied_count}`);
+  lines.push(`- Reviewed (new or changed): ${report.changed_considered}`);
+  lines.push(`- Tracked bills re-checked: ${report.refreshed_count}`);
+  lines.push(`- Relevant: ${report.applied_count}`);
   lines.push(`- Skipped: ${report.skipped_count}`);
   lines.push(`- Errors: ${report.error_count}`);
 
-  lines.push(`\n## Applied updates`);
-  if (!report.applied_updates.length) {
-    lines.push(`- None`);
-  } else {
-    report.applied_updates.forEach((item) => {
-      const cite = item.citation ? ` | ${item.citation}` : "";
-      lines.push(`- ${item.state} ${item.bill_number} → ${item.category}: ${item.summary} (${item.source}${cite})`);
-    });
-  }
+  const section = (title, items, format) => {
+    lines.push(`\n## ${title}`);
+    if (!items.length) lines.push(`- None`);
+    else items.forEach((item) => lines.push(`- ${format(item)}`));
+  };
 
-  lines.push(`\n## Skipped (not AI-personhood)`);
-  if (!report.skipped.length) {
-    lines.push(`- None`);
-  } else {
-    report.skipped.forEach((item) => {
-      lines.push(`- ${item.state} ${item.bill_number}: ${item.reason}`);
-    });
-  }
-
-  lines.push(`\n## Errors`);
-  if (!report.errors.length) {
-    lines.push(`- None`);
-  } else {
-    report.errors.forEach((item) => {
-      lines.push(`- ${item.bill_id || "unknown"}: ${item.message}`);
-    });
-  }
+  section("State changes", report.state_changes, (item) => `${item.state}: ${item.from || "none"} → ${item.to || "none"}`);
+  section(
+    "Bill stage changes",
+    report.stage_changes,
+    (item) => `${item.state} ${item.bill_number}: ${item.from} → ${item.to}`
+  );
+  section("Relevant bills reviewed", report.applied_updates, (item) => {
+    const cite = item.citation ? ` | ${item.citation}` : "";
+    return `${item.state} ${item.bill_number} (${item.kind}, ${item.stage}) → ${item.category || "no map effect"}: ${item.summary} (${item.source}${cite})`;
+  });
+  section("No longer tracked", report.removed, (item) => `${item.state} ${item.bill_number}: ${item.reason}`);
+  section("Skipped (not AI-personhood)", report.skipped, (item) => `${item.state} ${item.bill_number}: ${item.reason}`);
+  section("Errors", report.errors, (item) => `${item.bill_id || "unknown"}: ${item.message}`);
 
   fs.writeFileSync(RUN_REPORT_MD, `${lines.join("\n")}\n`, "utf8");
+}
+
+const SESSION_FIELDS = ["session_id", "session_name", "year_start", "year_end", "sine_die", "prior", "special"];
+
+function pickSession(session) {
+  if (!session) return null;
+  return Object.fromEntries(SESSION_FIELDS.filter((key) => key in session).map((key) => [key, session[key]]));
+}
+
+// The LegiScan facts that decide a bill's stage. Gemini's answer never changes these.
+function statusFields(detail) {
+  const history = Array.isArray(detail.history) ? detail.history : [];
+  const last = history[history.length - 1] || {};
+  return {
+    status: Number(detail.status) || 0,
+    status_date: detail.status_date || null,
+    last_action: last.action || "",
+    last_action_date: last.date || null,
+    introduced_date: history[0]?.date || null,
+    session: pickSession(detail.session),
+    change_hash: detail.change_hash || "",
+    checked_at: new Date().toISOString()
+  };
+}
+
+function toBillRecord(detail, decision, kind, citation) {
+  return {
+    bill_id: detail.bill_id,
+    state: detail.state,
+    bill_number: detail.bill_number,
+    title: detail.title,
+    kind,
+    summary: decision.summary || detail.title,
+    source: detail.url,
+    citation,
+    ...statusFields(detail),
+    classified_at: new Date().toISOString()
+  };
+}
+
+function loadRelevantBills() {
+  if (!fs.existsSync(RELEVANT_BILLS_PATH)) return null;
+  const payload = JSON.parse(fs.readFileSync(RELEVANT_BILLS_PATH, "utf8"));
+  return payload.bills || {};
+}
+
+function saveRelevantBills(bills) {
+  const sorted = Object.keys(bills)
+    .sort((a, b) => Number(a) - Number(b))
+    .reduce((acc, key) => {
+      acc[key] = bills[key];
+      return acc;
+    }, {});
+  saveJson(RELEVANT_BILLS_PATH, { updated_at: new Date().toISOString(), bills: sorted });
+}
+
+function loadBaseline() {
+  if (!fs.existsSync(BASELINE_PATH)) {
+    throw new Error(`Missing ${BASELINE_PATH}; it holds the 2025 report entries every run builds on`);
+  }
+  return JSON.parse(fs.readFileSync(BASELINE_PATH, "utf8"));
+}
+
+function diffStates(previous, next) {
+  const changes = [];
+  const keys = new Set([...Object.keys(previous), ...Object.keys(next)]);
+  [...keys].sort().forEach((geoId) => {
+    const from = previous[geoId]?.category || null;
+    const to = next[geoId]?.category || null;
+    if (from !== to) changes.push({ state: geoId.replace(/^US-/, ""), from, to });
+  });
+  return changes;
 }
 
 async function main() {
   requireEnvVars();
   applyMigrations();
   const db = getDb();
+  const currentYear = new Date().getUTCFullYear();
   const report = {
     started_at: new Date().toISOString(),
     query: PERSONHOOD_QUERY,
@@ -498,19 +544,29 @@ async function main() {
     thinking_level: GEMINI_THINKING_LEVEL || null,
     gemini_batch: GEMINI_USE_BATCH,
     force_review: FORCE_REVIEW,
+    bootstrap: false,
     search_total: 0,
     changed_considered: 0,
+    refreshed_count: 0,
     applied_count: 0,
     skipped_count: 0,
     error_count: 0,
     applied_updates: [],
+    stage_changes: [],
+    removed: [],
+    state_changes: [],
     skipped: [],
     errors: [],
     database: resolveDbPath()
   };
   const previousHistory = loadJson(HISTORY_PATH, {});
   const previousMap = loadHistoryFromDb(db) || toHistoryMap(previousHistory);
-  const stateData = loadStateFromDb(db) || loadJson(STATE_DATA_PATH, {});
+  const publishedState = loadJson(STATE_DATA_PATH, {});
+  const baseline = loadBaseline();
+  const storedBills = loadRelevantBills();
+  const relevantBills = { ...(storedBills || {}) };
+  // First run with this file: every known bill gets classified once.
+  report.bootstrap = storedBills === null;
   const stateBillLinks = {};
   const runId = createRun(db, report.started_at);
   report.run_id = runId;
@@ -520,25 +576,40 @@ async function main() {
   report.search_total = searchResults.length;
   console.log(`Found ${searchResults.length} results for "${PERSONHOOD_QUERY}".`);
 
-  const changed = FORCE_REVIEW ? searchResults : diffResults(searchResults, previousMap);
-  report.changed_considered = changed.length;
-  if (!changed.length) {
-    console.log("No new or changed results since last run.");
-    completeRun(db, runId, new Date().toISOString());
-    saveRunReport(report);
-    return;
+  const reviewAll = FORCE_REVIEW || report.bootstrap;
+  const toReview = new Map();
+  (reviewAll ? searchResults : diffResults(searchResults, previousMap)).forEach((bill) => {
+    toReview.set(String(bill.bill_id), bill);
+  });
+  if (report.bootstrap) {
+    // Bills from earlier searches can be older than this year's search window.
+    Object.values(toHistoryMap(previousHistory)).forEach((bill) => {
+      if (!toReview.has(String(bill.bill_id))) toReview.set(String(bill.bill_id), bill);
+    });
   }
+  report.changed_considered = toReview.size;
 
-  console.log(`Processing ${changed.length} ${FORCE_REVIEW ? "bill(s) (force review)" : "new/updated bills"}...`);
-  const updates = [];
+  // Relevant bills that can still pass or die get re-checked every run, searched or not.
+  const toRefresh = Object.values(relevantBills).filter(
+    (record) => !toReview.has(String(record.bill_id)) && !isFinal(record, currentYear)
+  );
+  report.refreshed_count = toRefresh.length;
+  console.log(`Reviewing ${toReview.size} bill(s); re-checking ${toRefresh.length} tracked bill(s).`);
 
   // 1) Fetch bill details and store the raw payloads.
   const fetched = [];
-  for (const bill of changed) {
+  const fetchTargets = [
+    ...[...toReview.values()].map((bill) => ({ bill, review: true })),
+    ...toRefresh.map((record) => ({ bill: record, review: false }))
+  ];
+  for (const { bill, review } of fetchTargets) {
     try {
       const detail = await getBillDetails(bill.bill_id);
-      const rawBillId = recordRawBill(db, runId, bill, detail);
-      fetched.push({ key: String(bill.bill_id), bill, detail, rawBillId });
+      const rawBillId = recordRawBill(db, runId, { ...bill, change_hash: detail.change_hash }, detail);
+      const prior = relevantBills[String(bill.bill_id)];
+      // Changed text on a tracked bill means its kind may have changed too.
+      const classify = review || (prior && prior.change_hash !== detail.change_hash);
+      fetched.push({ key: String(bill.bill_id), bill, detail, rawBillId, classify });
     } catch (err) {
       console.error(`Failed to fetch bill ${bill.bill_id}:`, err.message);
       report.errors.push({ bill_id: bill.bill_id, message: err.message });
@@ -546,14 +617,15 @@ async function main() {
   }
 
   // 2) Classify: one Batch API job, or one direct call per bill.
+  const toClassify = fetched.filter((item) => item.classify);
   let results = new Map();
-  if (GEMINI_USE_BATCH && fetched.length) {
+  if (GEMINI_USE_BATCH && toClassify.length) {
     results = await classifyBatchWithGemini(
-      fetched.map(({ key, detail }) => ({ key, bill: detail })),
+      toClassify.map(({ key, detail }) => ({ key, bill: detail })),
       `ai-personhood-${report.started_at}`
     );
   } else {
-    for (const { key, detail } of fetched) {
+    for (const { key, detail } of toClassify) {
       try {
         results.set(key, { decision: await classifyWithGemini(detail) });
       } catch (err) {
@@ -562,46 +634,66 @@ async function main() {
     }
   }
 
-  // 3) Record classifications and queue map updates.
-  for (const { key, bill, detail, rawBillId } of fetched) {
+  // 3) Update the tracked bills: new classifications, then status-only refreshes.
+  for (const { key, bill, detail, rawBillId, classify } of fetched) {
+    const prior = relevantBills[key];
     try {
+      if (!classify) {
+        const next = { ...prior, ...statusFields(detail) };
+        const before = billStage(prior, currentYear);
+        const after = billStage(next, currentYear);
+        if (before !== after) {
+          report.stage_changes.push({ state: next.state, bill_number: next.bill_number, from: before, to: after });
+        }
+        relevantBills[key] = next;
+        if (!stateBillLinks[next.state]) stateBillLinks[next.state] = [];
+        stateBillLinks[next.state].push(rawBillId);
+        continue;
+      }
+
       const result = results.get(key);
       if (!result) throw new Error("No Gemini result returned for this bill");
       if (result.error) throw result.error;
       const decision = result.decision;
-      const { summaryText, citation } = recordClassification(db, runId, rawBillId, detail, decision);
+      const { citation } = recordClassification(db, runId, rawBillId, detail, decision);
+      const kind = decision.relevant ? kindFromCategory(decision.category) : null;
 
-      if (!decision.relevant) {
-        console.log(`Skipping ${detail.state} ${detail.bill_number}: not AI-personhood (${decision.reason})`);
-        report.skipped.push({
-          state: detail.state,
-          bill_number: detail.bill_number,
-          reason: decision.reason || "not relevant"
-        });
+      if (!kind) {
+        const reason = decision.relevant
+          ? `relevant but no anti-personhood or functional provision (${decision.reason || "no reason given"})`
+          : decision.reason || "not relevant";
+        console.log(`Skipping ${detail.state} ${detail.bill_number}: ${reason}`);
+        report.skipped.push({ state: detail.state, bill_number: detail.bill_number, reason });
+        if (prior) {
+          delete relevantBills[key];
+          report.removed.push({ state: detail.state, bill_number: detail.bill_number, reason });
+        }
         continue;
       }
 
-      updates.push({
-        state: detail.state,
-        category: decision.category,
-        summary: summaryText,
-        source: detail.url,
-        citation
-      });
-
-      if (!stateBillLinks[detail.state]) stateBillLinks[detail.state] = [];
-      stateBillLinks[detail.state].push(rawBillId);
+      const record = toBillRecord(detail, decision, kind, citation);
+      if (prior) {
+        const before = billStage(prior, currentYear);
+        const after = billStage(record, currentYear);
+        if (before !== after) {
+          report.stage_changes.push({ state: record.state, bill_number: record.bill_number, from: before, to: after });
+        }
+      }
+      relevantBills[key] = record;
+      if (!stateBillLinks[record.state]) stateBillLinks[record.state] = [];
+      stateBillLinks[record.state].push(rawBillId);
 
       report.applied_updates.push({
-        state: detail.state,
-        bill_number: detail.bill_number,
-        category: decision.category,
-        summary: summaryText,
-        source: detail.url,
+        state: record.state,
+        bill_number: record.bill_number,
+        kind,
+        stage: billStage(record, currentYear),
+        category: billCategory(record, currentYear),
+        summary: record.summary,
+        source: record.source,
         citation
       });
-
-      console.log(`Queued ${detail.state} ${detail.bill_number} -> ${decision.category}`);
+      console.log(`Tracked ${record.state} ${record.bill_number}: ${kind}, ${billStage(record, currentYear)}`);
     } catch (err) {
       console.error(`Failed to process bill ${bill.bill_id}:`, err.message);
       report.errors.push({ bill_id: bill.bill_id, message: err.message });
@@ -609,17 +701,14 @@ async function main() {
     }
   }
 
-  const hasExistingState = Object.keys(stateData).length > 0;
-  if (!updates.length && hasExistingState) {
-    console.log("No relevant AI personhood updates to apply.");
-  } else {
-    const merged = mergeStateData(stateData, updates);
-    persistSnapshots(db, runId, merged, stateBillLinks);
-    exportFromLiteSql(db, runId, merged, DEFAULT_EXPORT_PATH);
-    console.log(
-      `Published ${Object.keys(merged).length} state snapshots to LiteSQL and exported JSON to ${DEFAULT_EXPORT_PATH}`
-    );
-  }
+  // 4) Recompute every state from the bills and the baseline, then publish locally.
+  const stateData = computeStateData(baseline, relevantBills, currentYear);
+  report.state_changes = diffStates(publishedState, stateData);
+  persistSnapshots(db, runId, stateData, stateBillLinks);
+  exportFromLiteSql(db, runId, stateData, DEFAULT_EXPORT_PATH);
+  saveRelevantBills(relevantBills);
+  saveJson(SITE_SUMMARY_PATH, buildSiteSummary(stateData, { asOf: report.started_at, runId }));
+  console.log(`Wrote ${Object.keys(stateData).length} states; ${report.state_changes.length} changed category.`);
 
   report.applied_count = report.applied_updates.length;
   report.skipped_count = report.skipped.length;
