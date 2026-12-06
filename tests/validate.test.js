@@ -1,6 +1,6 @@
 const { test, describe } = require("node:test");
 const assert = require("node:assert");
-const { validateRun } = require("../scripts/lib/validate");
+const { validateRun, STAGE_WORDS } = require("../scripts/lib/validate");
 const { computeStateData, buildSiteSummary } = require("../scripts/lib/bill-status");
 
 const YEAR = 2026;
@@ -95,5 +95,41 @@ describe("validateRun", () => {
     const candidate = candidateFrom(published.state);
     candidate.siteSummary.counts.ENACTED_ANTI_PERSONHOOD = 5;
     assert.strictEqual(validateRun({ published, candidate, currentYear: YEAR }).result, "hold");
+  });
+
+  test("a shown summary that names a stage is held (Oklahoma HB3546, Dec 2026)", () => {
+    const okBill = {
+      bill_id: 2080145,
+      state: "OK",
+      bill_number: "HB3546",
+      kind: "ANTI_PERSONHOOD",
+      summary: "Oklahoma House Bill 3546 is active legislation addressing the legal personhood status of artificial intelligence systems.",
+      source: "https://legiscan.com/OK/bill/HB3546/2026",
+      status: 2,
+      status_date: "2026-03-24",
+      last_action: "Placed on General Order",
+      session: { year_end: 2026, sine_die: 1 }
+    };
+    const bills = { 2080145: okBill };
+    const state = computeStateData(published.state, bills, YEAR);
+    assert.strictEqual(state["US-OK"].category, "FAILED_ATTEMPTS");
+    const outcome = validateRun({ published, candidate: candidateFrom(state, bills), currentYear: YEAR });
+    assert.strictEqual(outcome.result, "hold");
+    assert.ok(outcome.problems.some((p) => p.includes('US-OK: HB3546\'s summary says "active legislation"')));
+  });
+
+  test("stage words from the held Dec 2026 run are caught; digest-style summaries are not", () => {
+    [
+      "Oklahoma House Bill 3546 is active legislation addressing the legal personhood status of artificial intelligence systems.",
+      "Missouri HB2286 is a pending bill that prohibits governmental entities from recognizing legal personhood.",
+      "This enacted bill clarifies that the definition of a 'person' does not include artificial intelligence.",
+      "Wisconsin Assembly Bill 959 sought to define the legal status of artificial intelligence, but failed to pass."
+    ].forEach((summary) => assert.match(summary, STAGE_WORDS));
+    [
+      "Provides that artificial intelligence systems cannot be granted legal personhood.",
+      "Prohibits a nonhuman entity, including AI, from using protected medical titles such as 'Registered nurse'.",
+      "Requires active human supervision of AI systems used in hiring.",
+      "Amends the definition of 'person' in the Government Code to exclude artificial intelligence."
+    ].forEach((summary) => assert.doesNotMatch(summary, STAGE_WORDS));
   });
 });

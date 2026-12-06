@@ -13,7 +13,7 @@ The tracker updates itself every Sunday at 00:00 UTC (`.github/workflows/weekly-
 
 ## How a bill's stage is decided
 
-LegiScan's own record decides the stage; Gemini's guess about the stage is ignored.
+LegiScan's own record decides the stage; Gemini's guess about the stage is ignored. Gemini is not shown the bill's status at all: it writes a one-sentence digest of what the bill does, and the run puts the stage label from LegiScan in front of it ("HB3546 (Failed 2026): ...").
 
 | LegiScan | Anti-personhood bill | Functional bill |
 | --- | --- | --- |
@@ -33,6 +33,7 @@ A run publishes to `main` only if all of these hold:
 - no bill failed to fetch or classify, and the search returned bills;
 - no state disappeared from the map;
 - every bill-based entry matches LegiScan's status for that bill, and every enacted or functional entry cites a passed bill;
+- no bill summary on the map names a stage itself ("active legislation", "pending", "failed" and similar), since that can contradict the label;
 - `site-summary.json` agrees with the map;
 - at most 3 states changed category, unless the run reproduces the last held run or was started with `accept_changes`.
 
