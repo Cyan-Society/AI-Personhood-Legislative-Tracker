@@ -13,15 +13,22 @@ const modelReply = (text) => ({ candidates: [{ content: { parts: [{ text }] } }]
 
 describe("Gemini helpers", () => {
   describe("buildClassificationPrompt", () => {
-    test("should include the bill data and the last action", () => {
+    test("should include the bill data but no status, so the summary cannot echo it", () => {
       const prompt = buildClassificationPrompt({
-        state: "OH",
-        bill_number: "HB469",
-        title: "AI personhood",
-        history: [{ action: "Introduced" }, { action: "Referred to committee" }]
+        state: "OK",
+        bill_number: "HB3546",
+        title: "Technology; personhood; artificial intelligence; effective date.",
+        description: "AI personhood",
+        status: 2,
+        status_date: "2026-03-24",
+        completed: 0,
+        history: [{ action: "Introduced" }, { action: "Placed on General Order" }]
       });
-      assert.match(prompt, /"bill_number":"HB469"/);
-      assert.match(prompt, /"last_action":"Referred to committee"/);
+      assert.match(prompt, /"bill_number":"HB3546"/);
+      assert.match(prompt, /"description":"AI personhood"/);
+      assert.doesNotMatch(prompt, /"status"|"status_date"|"completed"|"last_action"/);
+      assert.doesNotMatch(prompt, /General Order/);
+      assert.match(prompt, /Do not say whether the bill is active, pending/);
     });
   });
 

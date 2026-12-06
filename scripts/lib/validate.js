@@ -61,6 +61,25 @@ function checkBillBacking(state, bills, currentYear, problems) {
   });
 }
 
+// The stage label in front of a bill summary comes from LegiScan. Stage words in
+// Gemini's own sentence can contradict it, as "is active legislation" did on
+// Oklahoma's dead HB3546, so a shown summary that carries them is held.
+const STAGE_WORDS =
+  /\b(active (?:bill|legislation|measure)|pending|introduced|passed|signed|enacted|chaptered|vetoed|failed|dead|died)\b/i;
+
+function checkSummaryWording(state, bills, problems) {
+  Object.entries(state || {}).forEach(([geoId, entry]) => {
+    if (entry?.basis !== "bill") return;
+    const record = (bills || {})[String(entry.bill_id)];
+    const match = STAGE_WORDS.exec(record?.summary || "");
+    if (match) {
+      problems.push(
+        `${geoId}: ${record.bill_number}'s summary says "${match[0]}"; the stage must come only from LegiScan`
+      );
+    }
+  });
+}
+
 function checkSiteSummary(state, summary, problems) {
   if (!summary) {
     problems.push("site-summary.json is missing");
@@ -98,6 +117,7 @@ function validateRun({ published, candidate, held = null, acceptChanges = false,
     if (!(geoId in (candidate.state || {}))) problems.push(`${geoId}: removed from the map`);
   });
   checkBillBacking(candidate.state, candidate.bills, year, problems);
+  checkSummaryWording(candidate.state, candidate.bills, problems);
   checkSiteSummary(candidate.state, candidate.siteSummary, problems);
 
   const changes = stateChanges(published.state, candidate.state);
@@ -134,4 +154,4 @@ function formatSummary(outcome) {
   return `${lines.join("\n")}\n`;
 }
 
-module.exports = { DEFAULT_MAX_CHANGES, stateChanges, validateRun, formatSummary };
+module.exports = { DEFAULT_MAX_CHANGES, STAGE_WORDS, stateChanges, validateRun, formatSummary };

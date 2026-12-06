@@ -6,27 +6,32 @@
 
 const { extractJson, normalizeCategory } = require("./personhood-logic");
 
+// The prompt carries no status fields: LegiScan decides a bill's stage and
+// billEntry() puts it in front of the summary. A summary written from the
+// status (HB3546 in the Dec 2026 run: "is active legislation" on a dead bill)
+// contradicts that label.
 function buildClassificationPrompt(bill) {
   return [
     "Classify this bill for AI personhood tracking.",
     "Return a compact JSON object with keys:",
     "relevant (boolean),",
     "category (one of ENACTED_ANTI_PERSONHOOD, FUNCTIONAL_REGULATION, PENDING_LEGISLATION, FAILED_ATTEMPTS, NO_SPECIFIC_ACTION),",
-    "summary (one-sentence plain text),",
+    "summary (one sentence, plain text),",
     "reason (short).",
     "",
     "Relevant bills must discuss artificial intelligence personhood (granting or denying legal personhood, sentience, or human-equivalent rights/duties) or functionally regulate AI in ways that implicitly settle personhood (e.g., restricting licensed titles to humans).",
     "Ignore biological/abortion personhood bills.",
+    "",
+    "The category records what kind of bill this is. ENACTED_ANTI_PERSONHOOD, PENDING_LEGISLATION and FAILED_ATTEMPTS all mean a bill that denies or limits AI personhood; any of the three is fine, because the bill's stage is taken from LegiScan, not from you.",
+    "",
+    "The summary says what the bill does, in the style of a legislative digest: start with a present-tense verb (for example \"Provides that artificial intelligence systems cannot be granted legal personhood.\").",
+    "Do not repeat the state or bill number. Do not say whether the bill is active, pending, introduced, passed, signed, enacted, vetoed, failed or dead; the tracker adds the stage itself.",
     "",
     `Bill data: ${JSON.stringify({
       state: bill.state,
       bill_number: bill.bill_number,
       title: bill.title,
       description: bill.description,
-      status: bill.status,
-      status_date: bill.status_date,
-      completed: bill.completed,
-      last_action: bill.history?.[bill.history.length - 1]?.action || "",
       url: bill.url
     })}`
   ].join("\n");
