@@ -1,65 +1,161 @@
 name: Weekly Data Update
 
+# Every Sunday: pull LegiScan, classify, recompute the map, check the result.
+# A run that passes its checks publishes to main, which the website reads.
+# A run that fails them goes to the tracker-held branch, main keeps the last good
+# data, and an issue says what to look at. See docs/automation.md.
+
 on:
   schedule:
-    # Runs at 00:00 UTC every Sunday
+    # 00:00 UTC every Sunday
     - cron: '0 0 * * 0'
-  workflow_dispatch: # Allows manual triggering from GitHub UI
+  workflow_dispatch:
+    inputs:
+      accept_changes:
+        description: "Publish even if more states change than the weekly limit (after you have looked at the held run)"
+        type: boolean
+        default: false
+      force_review:
+        description: "Re-classify every bill, not only new or changed ones"
+        type: boolean
+        default: false
+
+concurrency:
+  group: weekly-update
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  issues: write
+
+env:
+  DATA_FILES: >-
+    data/state-legislation.json
+    data/relevant-bills.json
+    data/site-summary.json
+    data/legiscan-personhood-history.json
+    data/run-report.md
+    data/run-report.json
+  HELD_BRANCH: tracker-held
+  ISSUE_LABEL: tracker-run
 
 jobs:
   update-legislation:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write # Required to push changes back to the repo
-
     steps:
-      - name: Checkout repository
+      - name: Checkout main
         uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '18'
+          node-version: '22'
           cache: 'npm'
-
-      - name: Install build dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y python3 build-essential
 
       - name: Install dependencies
         run: npm ci
 
-      - name: Run Update Script
+      - name: Run tests
+        run: npm test
+
+      - name: Snapshot what the site serves now
+        run: |
+          mkdir -p "$RUNNER_TEMP/published" "$RUNNER_TEMP/held"
+          cp data/*.json "$RUNNER_TEMP/published/"
+          if git fetch --quiet origin "$HELD_BRANCH"; then
+            git show "origin/$HELD_BRANCH:data/state-legislation.json" > "$RUNNER_TEMP/held/state-legislation.json" || true
+          fi
+
+      - name: Run update script
         env:
           LEGISCAN_API_KEY: ${{ secrets.LEGISCAN_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          # Force a lightweight DB location for the runner
           LITESQL_URL: ./data/personhood.db
+          FORCE_REVIEW: ${{ inputs.force_review && '1' || '0' }}
         run: |
-          # Ensure migrations are applied (creates the DB file since it's not in git)
           npm run migrate
-          # Backfill is not strictly needed if the script loads history from JSON fallbacks,
-          # but running it ensures the DB state matches the repo's JSON history before updating.
           npm run backfill:litesql
-          # Run the main update logic
           npm run update
 
-      - name: Commit and Push Changes
+      - name: Check the run
+        id: check
         run: |
-          git config --global user.name "github-actions[bot]"
-          git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          
-          # Stage specific files we want to "back up"
-          git add data/state-legislation.json
-          git add data/legiscan-personhood-history.json
-          git add data/run-report.md
-          git add data/run-report.json
-          
-          # Only commit if there are changes
+          node scripts/validate-run.js \
+            --published "$RUNNER_TEMP/published" \
+            --candidate data \
+            --held "$RUNNER_TEMP/held" \
+            --summary "$RUNNER_TEMP/check.md" \
+            ${{ inputs.accept_changes && '--accept-changes' || '' }}
+          cat "$RUNNER_TEMP/check.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Configure git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+      - name: Publish to main
+        if: steps.check.outputs.result == 'pass'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add $DATA_FILES
           if git diff --staged --quiet; then
-            echo "No changes to commit."
+            echo "No changes to publish."
           else
             git commit -m "chore: weekly legislative data update [skip ci]"
-            git push
+            git push origin HEAD:main
+          fi
+          # A passing run supersedes any held one.
+          if git ls-remote --exit-code --heads origin "$HELD_BRANCH" >/dev/null; then
+            git push origin --delete "$HELD_BRANCH"
+          fi
+          for number in $(gh issue list --label "$ISSUE_LABEL" --state open --json number --jq '.[].number'); do
+            gh issue close "$number" --comment "The run on $(date -u +%Y-%m-%d) passed its checks and published. [Run log]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)"
+          done
+
+      - name: Hold the run and open an issue
+        if: steps.check.outputs.result == 'hold'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git checkout -B "$HELD_BRANCH"
+          git add $DATA_FILES
+          git commit --allow-empty -m "chore: held weekly legislative data update [skip ci]"
+          git push --force origin "$HELD_BRANCH"
+
+          gh label create "$ISSUE_LABEL" --color FBCA04 --description "Weekly tracker run needs a look" --force
+          {
+            echo "This week's tracker run did not publish. The website still shows the last published data."
+            echo
+            cat "$RUNNER_TEMP/check.md"
+            echo
+            echo "What changed: [compare main with $HELD_BRANCH]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$HELD_BRANCH), and data/run-report.md on that branch."
+            echo
+            echo "To publish it after you've looked: Actions → Weekly Data Update → Run workflow, with accept_changes ticked. If the only problem is the change limit, next week's run publishes on its own when it comes out the same."
+            echo
+            echo "[Run log]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)"
+          } > "$RUNNER_TEMP/issue.md"
+
+          existing=$(gh issue list --label "$ISSUE_LABEL" --state open --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body-file "$RUNNER_TEMP/issue.md"
+          else
+            gh issue create --title "Tracker run held for review" --label "$ISSUE_LABEL" --body-file "$RUNNER_TEMP/issue.md"
+          fi
+
+      - name: Open an issue if the run broke
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create "$ISSUE_LABEL" --color FBCA04 --description "Weekly tracker run needs a look" --force
+          body="The weekly tracker run stopped with an error, so nothing was published. The website still shows the last published data. [Run log]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)"
+          existing=$(gh issue list --label "$ISSUE_LABEL" --state open --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body "$body"
+          else
+            gh issue create --title "Tracker run failed" --label "$ISSUE_LABEL" --body "$body"
           fi
