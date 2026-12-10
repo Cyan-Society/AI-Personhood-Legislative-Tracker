@@ -103,7 +103,9 @@ function billEntry(record, currentYear) {
     bill_id: record.bill_id,
     bill_number: record.bill_number,
     legiscan_status: Number(record.status) || null,
-    status_date: record.status_date || null
+    status_date: record.status_date || null,
+    ...(record.judged_from ? { judged_from: record.judged_from } : {}),
+    ...(record.text_state_link ? { text_link: record.text_state_link } : {})
   };
 }
 

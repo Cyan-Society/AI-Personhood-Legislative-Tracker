@@ -1,8 +1,12 @@
 /**
  * Preloaded with `node -r` by the end-to-end test: answers LegiScan and Gemini calls
  * from MOCK_API_FIXTURE (a JSON file) and logs every call to MOCK_API_LOG.
- * Each Gemini log entry carries the model and method from the request path and the
- * thinking level from the request body.
+ * getBillText answers from the fixture's `texts`, keyed by doc_id: an entry there is
+ * returned as LegiScan's `text` object (its `doc` is the base64 document); a doc_id
+ * that is missing or null gets LegiScan's error reply.
+ * Each Gemini log entry carries the model and method from the request path, the
+ * thinking level and response format from the request body, and what the prompt
+ * supplied: "text" when it holds a bill text, "title" when it does not.
  * Every Gemini reply reports DEFAULT_USAGE, unless the fixture's `usage` names the bill:
  * an object there is reported as given, and null leaves usageMetadata out of the reply.
  */
@@ -16,13 +20,18 @@ const DEFAULT_USAGE = { promptTokenCount: 200, candidatesTokenCount: 30, thought
 // Answers one generateContent request from the fixture and logs it.
 function classify(request, model, method) {
   const prompt = request.contents[0].parts[0].text;
-  const data = JSON.parse(prompt.slice(prompt.indexOf("Bill data: ") + "Bill data: ".length));
+  const dataLine = prompt.split("\n").find((line) => line.startsWith("Bill data: "));
+  const data = JSON.parse(dataLine.slice("Bill data: ".length));
   const bill = `${data.state} ${data.bill_number}`;
   log({
     api: "gemini",
     model,
     method,
     thinking: request.generationConfig?.thinkingConfig?.thinkingLevel ?? null,
+    mime: request.generationConfig?.responseMimeType ?? null,
+    schema: Boolean(request.generationConfig?.responseJsonSchema),
+    supplied: prompt.includes("\n<<<BILL TEXT\n") ? "text" : "title",
+    excerpt: prompt.includes("so the text is an excerpt"),
     bill
   });
   const reply = { candidates: [{ content: { parts: [{ text: JSON.stringify(fixture.classifications[bill]) }] } }] };
@@ -48,6 +57,14 @@ global.fetch = async (url, options = {}) => {
       log({ api: "legiscan", op, id });
       const bill = fixture.bills[id];
       return bill ? json({ status: "OK", bill }) : json({ status: "ERROR" });
+    }
+    if (op === "getBillText") {
+      const id = target.searchParams.get("id");
+      log({ api: "legiscan", op, id });
+      const text = fixture.texts?.[id];
+      return text
+        ? json({ status: "OK", text: { doc_id: Number(id), ...text } })
+        : json({ status: "ERROR", alert: { message: "Unknown doc_id" } });
     }
   }
   if (target.hostname === "generativelanguage.googleapis.com") {

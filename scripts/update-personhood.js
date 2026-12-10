@@ -5,12 +5,17 @@
  * Steps:
  * 1) Pull LegiScan search results for "personhood" across all states.
  * 2) Diff against the prior run to isolate new/changed bills. When the last published
- *    run used another model, every search result and tracked bill is reviewed instead.
- * 3) Use Gemini to filter for AI-personhood context and assign a category
- *    (one Batch API job per run by default; GEMINI_BATCH=0 for direct calls).
- * 4) Keep every relevant bill in data/relevant-bills.json and re-check the ones still alive,
+ *    run used another model, or gave the model other input, every search result and
+ *    tracked bill is reviewed instead.
+ * 3) Fetch the newest text document of each bill to review (LegiScan getBillText) and
+ *    turn it into plain text; a long bill is cut to an excerpt.
+ * 4) Use Gemini to filter for AI-personhood context and assign a category, from that
+ *    text (Batch API by default; GEMINI_BATCH=0 for direct calls). A bill it calls
+ *    relevant must come with a quote that is found in the text; a bill it cannot tell
+ *    about makes no claim and is tried again on the next run.
+ * 5) Keep every relevant bill in data/relevant-bills.json and re-check the ones still alive,
  *    so a bill that passes, fails or dies at session end moves its state on the map.
- * 5) Recompute data/state-legislation.json from those bills plus the 2025 report baseline,
+ * 6) Recompute data/state-legislation.json from those bills plus the 2025 report baseline,
  *    and write data/site-summary.json for the website.
  *
  * Requirements:
@@ -33,16 +38,19 @@ const {
   buildSiteSummary
 } = require("./lib/bill-status");
 const {
-  buildClassificationPrompt,
+  CLASSIFIER_INPUT_VERSION,
   resolveThinkingLevel,
-  buildGenerateContentRequest,
+  buildClassificationRequest,
   parseClassification,
+  decideOutcome,
   newUsageTotals,
   addUsage,
+  splitBatchRequests,
   buildBatchBody,
   readBatchStatus,
   readBatchResults
 } = require("./lib/gemini");
+const { loadBillText } = require("./lib/bill-text");
 
 // Resolve a 1Password op:// secret reference via the CLI
 function resolveOpSecret(ref) {
@@ -196,6 +204,19 @@ function forgetRawBill(db, rawBillId) {
   db.prepare("DELETE FROM raw_bills WHERE id = ?").run(rawBillId);
 }
 
+function cachedBillText(db, doc) {
+  const row = db.prepare("SELECT content, text_hash FROM bill_texts WHERE doc_id = ?").get(doc.doc_id);
+  if (!row) return null;
+  if (doc.text_hash && row.text_hash && doc.text_hash !== row.text_hash) return null;
+  return row.content;
+}
+
+function storeBillText(db, billId, doc, text) {
+  db.prepare(
+    "INSERT OR REPLACE INTO bill_texts (doc_id, bill_id, text_hash, mime, doc_date, doc_type, content, fetched_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
+  ).run(doc.doc_id, billId, doc.text_hash || null, doc.mime || null, doc.date || null, doc.type || null, text, new Date().toISOString());
+}
+
 function recordClassification(db, runId, rawBillId, detail, decision) {
   const stmt = db.prepare(
     "INSERT INTO classifications (run_id, raw_bill_id, category, summary, rationale, citation, source_url, relevance_flag, reviewer, reviewed_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
@@ -292,6 +313,15 @@ function buildBillUrl(billId) {
   return `https://api.legiscan.com/?${params.toString()}`;
 }
 
+function buildBillTextUrl(docId) {
+  const params = new URLSearchParams({
+    key: LEGISCAN_API_KEY,
+    op: "getBillText",
+    id: String(docId)
+  });
+  return `https://api.legiscan.com/?${params.toString()}`;
+}
+
 function parseSearchResults(payload) {
   if (payload.status !== "OK") {
     throw new Error(`LegiScan search error: ${payload.status}`);
@@ -333,6 +363,16 @@ async function getBillDetails(billId) {
   return payload.bill;
 }
 
+// One LegiScan query. The reply carries the document base64-encoded in `text.doc`.
+async function getBillTextDocument(docId) {
+  const payload = await fetchJson(buildBillTextUrl(docId));
+  if (payload.status !== "OK" || !payload.text) {
+    const alert = payload.alert?.message ? `: ${payload.alert.message}` : "";
+    throw new Error(`LegiScan getBillText error for document ${docId}${alert}`);
+  }
+  return payload.text;
+}
+
 async function geminiRequest(resource, { method = "GET", body } = {}) {
   const res = await fetch(`${GEMINI_BASE}/v1beta/${resource}`, {
     method,
@@ -348,32 +388,28 @@ async function geminiRequest(resource, { method = "GET", body } = {}) {
   return res.json();
 }
 
-function buildClassificationRequest(bill) {
-  return buildGenerateContentRequest(buildClassificationPrompt(bill), GEMINI_THINKING_LEVEL);
+function classificationRequest({ detail, material }) {
+  return buildClassificationRequest(detail, material, GEMINI_THINKING_LEVEL);
 }
 
 // Every reply is added to `usage` before it is parsed: a reply that cannot be used was billed too.
-async function classifyWithGemini(bill, usage) {
+async function classifyWithGemini(item, usage) {
   const data = await geminiRequest(`models/${GEMINI_MODEL}:generateContent`, {
     method: "POST",
-    body: buildClassificationRequest(bill)
+    body: classificationRequest(item)
   });
   addUsage(usage, data);
   return parseClassification(data);
 }
 
-// Classifies every bill in one Batch API job. Returns Map(key -> { decision } | { error }).
-// Throws if the job fails, is cancelled or expires, or runs past GEMINI_BATCH_MAX_WAIT_MINUTES.
-async function classifyBatchWithGemini(items, displayName, usage) {
-  const body = buildBatchBody(
-    items.map(({ key, bill }) => ({ key, request: buildClassificationRequest(bill) })),
-    displayName
-  );
+// Runs one Batch API job to its end and adds its results to `results`.
+// Throws if the job fails, is cancelled or expires, or is not finished by `deadline`.
+async function runBatchJob(requests, displayName, usage, deadline, results) {
+  const body = buildBatchBody(requests, displayName);
   let operation = await geminiRequest(`models/${GEMINI_MODEL}:batchGenerateContent`, { method: "POST", body });
   const name = operation.name;
-  console.log(`Submitted Gemini batch ${name} with ${items.length} request(s); waiting for results...`);
+  console.log(`Submitted Gemini batch ${name} with ${requests.length} request(s); waiting for results...`);
 
-  const deadline = Date.now() + GEMINI_BATCH_MAX_WAIT_MINUTES * 60 * 1000;
   let status = readBatchStatus(operation);
   let lastState = status.state;
   while (!status.done) {
@@ -408,9 +444,8 @@ async function classifyBatchWithGemini(items, displayName, usage) {
     );
   }
 
-  const results = new Map();
   readBatchResults(operation).forEach((item) => {
-    const key = item.key ?? items[item.index]?.key;
+    const key = item.key ?? requests[item.index]?.key;
     if (item.error) {
       results.set(key, { error: new Error(`Gemini batch request failed: ${item.error.message || JSON.stringify(item.error)}`) });
       return;
@@ -422,6 +457,20 @@ async function classifyBatchWithGemini(items, displayName, usage) {
       results.set(key, { error: err });
     }
   });
+}
+
+// Classifies every bill through the Batch API: one job, or several run one after another
+// when the requests would not fit one job's limits (see splitBatchRequests). All jobs
+// share one deadline of GEMINI_BATCH_MAX_WAIT_MINUTES.
+// Returns Map(key -> { decision } | { error }).
+async function classifyBatchWithGemini(items, displayName, usage) {
+  const jobs = splitBatchRequests(items.map((item) => ({ key: item.key, request: classificationRequest(item) })));
+  const deadline = Date.now() + GEMINI_BATCH_MAX_WAIT_MINUTES * 60 * 1000;
+  const results = new Map();
+  for (const [index, requests] of jobs.entries()) {
+    const name = jobs.length > 1 ? `${displayName} (${index + 1} of ${jobs.length})` : displayName;
+    await runBatchJob(requests, name, usage, deadline, results);
+  }
   return results;
 }
 
@@ -443,14 +492,28 @@ function saveRunReport(report) {
       ? `- Model changed: true (was ${report.previous_model}; every search result and tracked bill was classified again)`
       : `- Model changed: false`
   );
+  lines.push(`- Classifier input: ${report.classifier_input}`);
+  lines.push(
+    report.classifier_input_changed
+      ? `- Classifier input changed: true (was ${report.previous_classifier_input}; every search result and tracked bill was classified again)`
+      : `- Classifier input changed: false`
+  );
   lines.push(`- Force review: ${report.force_review}`);
   lines.push(`- First run with tracked bills: ${report.bootstrap}`);
   lines.push(`- Total results: ${report.search_total}`);
   lines.push(`- Reviewed (new or changed): ${report.changed_considered}`);
+  lines.push(`- Tried again after "cannot tell": ${report.retried_count}`);
   lines.push(`- Tracked bills re-checked: ${report.refreshed_count}`);
   lines.push(`- Relevant: ${report.applied_count}`);
   lines.push(`- Skipped: ${report.skipped_count}`);
+  lines.push(`- Could not tell: ${report.uncertain_count}`);
   lines.push(`- Errors: ${report.error_count}`);
+  const text = report.text_stats;
+  lines.push(`- Judged from the bill text: ${text.from_text} (${text.excerpts} from an excerpt)`);
+  lines.push(`- Judged from the title and description only: ${text.from_title} (${text.no_document} with no text document)`);
+  lines.push(
+    `- Text documents: ${text.requested} requested from LegiScan (${text.fetch_failed} failed), ${text.cache_hits} from the local store, ${text.unreadable} could not be read`
+  );
   const usage = report.usage;
   lines.push(`- Gemini replies: ${usage.requests} (${usage.requests_without_usage} without token counts)`);
   lines.push(
@@ -475,6 +538,19 @@ function saveRunReport(report) {
   });
   section("No longer tracked", report.removed, (item) => `${item.state} ${item.bill_number}: ${item.reason}`);
   section("Skipped (not AI-personhood)", report.skipped, (item) => `${item.state} ${item.bill_number}: ${item.reason}`);
+  section(
+    "Could not tell (no claim made; tried again on the next run)",
+    report.uncertain,
+    (item) =>
+      `${item.state} ${item.bill_number}${item.tracked ? " (tracked; its record is kept)" : ""}: ${item.reason} [bill text ${
+        item.text_available ? "read" : "not available"
+      }]`
+  );
+  section(
+    "Text documents that could not be used",
+    report.text_problems,
+    (item) => `${item.state} ${item.bill_number}, document ${item.doc_id}: ${item.problem}: ${item.message}`
+  );
   section("Errors", report.errors, (item) => `${item.bill_id || "unknown"}: ${item.message}`);
 
   fs.writeFileSync(RUN_REPORT_MD, `${lines.join("\n")}\n`, "utf8");
@@ -503,7 +579,43 @@ function statusFields(detail) {
   };
 }
 
-function toBillRecord(detail, decision, kind, citation) {
+// What the classification rests on: the bill's text or only its title, the document that
+// was read, and the quote that was found in it.
+function basisFields(decision, material) {
+  const doc = material.document;
+  return {
+    judged_from: material.judged_from,
+    evidence: decision.evidence,
+    excerpt: Boolean(material.excerpt),
+    text_doc_id: doc?.doc_id ?? null,
+    text_date: doc?.date ?? null,
+    text_type: doc?.type ?? null,
+    text_state_link: doc?.state_link ?? null,
+    text_url: doc?.url ?? null
+  };
+}
+
+function newTextStats() {
+  return { from_text: 0, from_title: 0, excerpts: 0, no_document: 0, requested: 0, cache_hits: 0, fetch_failed: 0, unreadable: 0 };
+}
+
+function noteMaterial(report, detail, material) {
+  const stats = report.text_stats;
+  if (material.judged_from === "text") {
+    stats.from_text += 1;
+    if (material.excerpt) stats.excerpts += 1;
+    if (material.from_cache) stats.cache_hits += 1;
+  } else {
+    stats.from_title += 1;
+    if (material.unavailable === "no_document") stats.no_document += 1;
+  }
+  material.problems.forEach((item) => {
+    stats[item.problem] += 1;
+    report.text_problems.push({ bill_id: detail.bill_id, state: detail.state, bill_number: detail.bill_number, ...item });
+  });
+}
+
+function toBillRecord(detail, decision, kind, citation, material) {
   return {
     bill_id: detail.bill_id,
     state: detail.state,
@@ -513,6 +625,7 @@ function toBillRecord(detail, decision, kind, citation) {
     summary: decision.summary || detail.title,
     source: detail.url,
     citation,
+    ...basisFields(decision, material),
     ...statusFields(detail),
     classified_at: new Date().toISOString()
   };
@@ -563,22 +676,30 @@ async function main() {
     model: GEMINI_MODEL,
     previous_model: null,
     model_changed: false,
+    classifier_input: CLASSIFIER_INPUT_VERSION,
+    previous_classifier_input: null,
+    classifier_input_changed: false,
     thinking_level: GEMINI_THINKING_LEVEL || null,
     gemini_batch: GEMINI_USE_BATCH,
     force_review: FORCE_REVIEW,
     bootstrap: false,
     search_total: 0,
     changed_considered: 0,
+    retried_count: 0,
     refreshed_count: 0,
     applied_count: 0,
     skipped_count: 0,
+    uncertain_count: 0,
     error_count: 0,
     usage: newUsageTotals(),
+    text_stats: newTextStats(),
     applied_updates: [],
     stage_changes: [],
     removed: [],
     state_changes: [],
     skipped: [],
+    uncertain: [],
+    text_problems: [],
     errors: [],
     database: resolveDbPath()
   };
@@ -592,9 +713,18 @@ async function main() {
   report.bootstrap = storedBills === null;
   // The model named in the report this run starts from, which is the published one.
   // A different model now means the stored classifications are another model's work.
-  const previousModel = loadJson(RUN_REPORT_JSON, {})?.model;
+  const previousReport = loadJson(RUN_REPORT_JSON, {}) || {};
+  const previousModel = previousReport.model;
   report.previous_model = typeof previousModel === "string" && previousModel.trim() ? previousModel.trim() : null;
   report.model_changed = report.previous_model !== null && report.previous_model !== GEMINI_MODEL;
+  // The same for what the model was given. A report written before this was recorded
+  // comes from input 1, the title and description alone.
+  if (report.previous_model !== null) {
+    const recorded = Number(previousReport.classifier_input);
+    report.previous_classifier_input = Number.isInteger(recorded) && recorded > 0 ? recorded : 1;
+  }
+  report.classifier_input_changed =
+    report.previous_classifier_input !== null && report.previous_classifier_input !== CLASSIFIER_INPUT_VERSION;
   const stateBillLinks = {};
   const runId = createRun(db, report.started_at);
   report.run_id = runId;
@@ -604,7 +734,7 @@ async function main() {
   report.search_total = searchResults.length;
   console.log(`Found ${searchResults.length} results for "${PERSONHOOD_QUERY}".`);
 
-  const reviewAll = FORCE_REVIEW || report.bootstrap || report.model_changed;
+  const reviewAll = FORCE_REVIEW || report.bootstrap || report.model_changed || report.classifier_input_changed;
   const toReview = new Map();
   (reviewAll ? searchResults : diffResults(searchResults, previousMap)).forEach((bill) => {
     toReview.set(String(bill.bill_id), bill);
@@ -615,14 +745,31 @@ async function main() {
       if (!toReview.has(String(bill.bill_id))) toReview.set(String(bill.bill_id), bill);
     });
   }
-  if (report.model_changed) {
-    // One model for the whole data set: tracked bills are classified again too, including
-    // those from older sessions that the search no longer returns and the re-check skips.
+  if (report.model_changed || report.classifier_input_changed) {
+    // One model and one kind of input for the whole data set: tracked bills are classified
+    // again too, including those from older sessions that the search no longer returns and
+    // the re-check skips.
     Object.values(relevantBills).forEach((record) => {
       if (!toReview.has(String(record.bill_id))) toReview.set(String(record.bill_id), record);
     });
-    console.log(`Model changed from ${report.previous_model} to ${GEMINI_MODEL}: reviewing every search result and tracked bill.`);
+    if (report.model_changed) {
+      console.log(`Model changed from ${report.previous_model} to ${GEMINI_MODEL}: reviewing every search result and tracked bill.`);
+    }
+    if (report.classifier_input_changed) {
+      console.log(
+        `Classifier input changed from ${report.previous_classifier_input} to ${CLASSIFIER_INPUT_VERSION}: reviewing every search result and tracked bill.`
+      );
+    }
   }
+  // A bill the last published run could not tell about is tried again whatever its
+  // change_hash: its text may have been published since, or be readable this time.
+  const retried = (Array.isArray(previousReport.uncertain) ? previousReport.uncertain : []).filter((item) => item?.bill_id);
+  retried.forEach((item) => {
+    const key = String(item.bill_id);
+    if (toReview.has(key)) return;
+    toReview.set(key, relevantBills[key] || { bill_id: item.bill_id, state: item.state, bill_number: item.bill_number });
+  });
+  report.retried_count = retried.length;
   report.changed_considered = toReview.size;
 
   // Relevant bills that can still pass or die get re-checked every run, searched or not.
@@ -644,8 +791,21 @@ async function main() {
       const rawBillId = recordRawBill(db, runId, { ...bill, change_hash: detail.change_hash }, detail);
       const prior = relevantBills[String(bill.bill_id)];
       // Changed text on a tracked bill means its kind may have changed too.
-      const classify = review || (prior && prior.change_hash !== detail.change_hash);
-      fetched.push({ key: String(bill.bill_id), bill, detail, rawBillId, classify });
+      const classify = Boolean(review || (prior && prior.change_hash !== detail.change_hash));
+      let material = null;
+      if (classify) {
+        // One more LegiScan query, or two when the newest document cannot be read.
+        material = await loadBillText(detail.texts, {
+          fetchDocument: (docId) => {
+            report.text_stats.requested += 1;
+            return getBillTextDocument(docId);
+          },
+          cached: (doc) => cachedBillText(db, doc),
+          store: (doc, text) => storeBillText(db, detail.bill_id, doc, text)
+        });
+        noteMaterial(report, detail, material);
+      }
+      fetched.push({ key: String(bill.bill_id), bill, detail, rawBillId, classify, material });
     } catch (err) {
       console.error(`Failed to fetch bill ${bill.bill_id}:`, err.message);
       report.errors.push({ bill_id: bill.bill_id, message: err.message });
@@ -656,35 +816,36 @@ async function main() {
   const toClassify = fetched.filter((item) => item.classify);
   let results = new Map();
   if (GEMINI_USE_BATCH && toClassify.length) {
-    results = await classifyBatchWithGemini(
-      toClassify.map(({ key, detail }) => ({ key, bill: detail })),
-      `ai-personhood-${report.started_at}`,
-      report.usage
-    );
+    results = await classifyBatchWithGemini(toClassify, `ai-personhood-${report.started_at}`, report.usage);
   } else {
-    for (const { key, detail } of toClassify) {
+    for (const item of toClassify) {
       try {
-        results.set(key, { decision: await classifyWithGemini(detail, report.usage) });
+        results.set(item.key, { decision: await classifyWithGemini(item, report.usage) });
       } catch (err) {
-        results.set(key, { error: err });
+        results.set(item.key, { error: err });
       }
     }
   }
 
+  // A tracked bill keeps its kind and summary; LegiScan's status still moves its stage.
+  const keepWithStatus = (key, prior, detail, rawBillId) => {
+    const next = { ...prior, ...statusFields(detail) };
+    const before = billStage(prior, currentYear);
+    const after = billStage(next, currentYear);
+    if (before !== after) {
+      report.stage_changes.push({ state: next.state, bill_number: next.bill_number, from: before, to: after });
+    }
+    relevantBills[key] = next;
+    if (!stateBillLinks[next.state]) stateBillLinks[next.state] = [];
+    stateBillLinks[next.state].push(rawBillId);
+  };
+
   // 3) Update the tracked bills: new classifications, then status-only refreshes.
-  for (const { key, bill, detail, rawBillId, classify } of fetched) {
+  for (const { key, bill, detail, rawBillId, classify, material } of fetched) {
     const prior = relevantBills[key];
     try {
       if (!classify) {
-        const next = { ...prior, ...statusFields(detail) };
-        const before = billStage(prior, currentYear);
-        const after = billStage(next, currentYear);
-        if (before !== after) {
-          report.stage_changes.push({ state: next.state, bill_number: next.bill_number, from: before, to: after });
-        }
-        relevantBills[key] = next;
-        if (!stateBillLinks[next.state]) stateBillLinks[next.state] = [];
-        stateBillLinks[next.state].push(rawBillId);
+        keepWithStatus(key, prior, detail, rawBillId);
         continue;
       }
 
@@ -692,13 +853,29 @@ async function main() {
       if (!result) throw new Error("No Gemini result returned for this bill");
       if (result.error) throw result.error;
       const decision = result.decision;
-      const { citation } = recordClassification(db, runId, rawBillId, detail, decision);
-      const kind = decision.relevant ? kindFromCategory(decision.category) : null;
+      const verdict = decideOutcome(decision, { bill: detail, material });
 
-      if (!kind) {
-        const reason = decision.relevant
-          ? `relevant but no anti-personhood or functional provision (${decision.reason || "no reason given"})`
-          : decision.reason || "not relevant";
+      if (verdict.outcome === "uncertain") {
+        // No claim either way: a new bill is not added, and a tracked bill is neither
+        // dropped nor rewritten. The next run tries it again.
+        console.log(`Cannot tell ${detail.state} ${detail.bill_number}: ${verdict.reason}`);
+        report.uncertain.push({
+          bill_id: detail.bill_id,
+          state: detail.state,
+          bill_number: detail.bill_number,
+          reason: verdict.reason,
+          cause: verdict.cause,
+          text_available: material.judged_from === "text",
+          tracked: Boolean(prior)
+        });
+        if (prior) keepWithStatus(key, prior, detail, rawBillId);
+        else forgetRawBill(db, rawBillId);
+        continue;
+      }
+
+      const { citation } = recordClassification(db, runId, rawBillId, detail, decision);
+      if (verdict.outcome === "not_relevant") {
+        const reason = verdict.reason;
         console.log(`Skipping ${detail.state} ${detail.bill_number}: ${reason}`);
         report.skipped.push({ state: detail.state, bill_number: detail.bill_number, reason });
         if (prior) {
@@ -708,7 +885,8 @@ async function main() {
         continue;
       }
 
-      const record = toBillRecord(detail, decision, kind, citation);
+      const kind = verdict.kind;
+      const record = toBillRecord(detail, decision, kind, citation, material);
       if (prior) {
         const before = billStage(prior, currentYear);
         const after = billStage(record, currentYear);
@@ -728,7 +906,10 @@ async function main() {
         category: billCategory(record, currentYear),
         summary: record.summary,
         source: record.source,
-        citation
+        citation,
+        judged_from: record.judged_from,
+        excerpt: record.excerpt,
+        evidence: record.evidence
       });
       console.log(`Tracked ${record.state} ${record.bill_number}: ${kind}, ${billStage(record, currentYear)}`);
     } catch (err) {
@@ -749,11 +930,13 @@ async function main() {
 
   report.applied_count = report.applied_updates.length;
   report.skipped_count = report.skipped.length;
+  report.uncertain_count = report.uncertain.length;
   report.error_count = report.errors.length;
   saveRunReport(report);
 
-  // Bills that failed this run stay out of history so the next run retries them.
-  const failedBillIds = new Set(report.errors.map((item) => String(item.bill_id)));
+  // Bills that failed this run, or that it could not tell about, stay out of history so
+  // the next run takes them up again.
+  const failedBillIds = new Set([...report.errors, ...report.uncertain].map((item) => String(item.bill_id)));
   const historyPayload = {
     last_run: new Date().toISOString(),
     query: PERSONHOOD_QUERY,

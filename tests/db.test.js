@@ -57,6 +57,22 @@ describe("Database Migrations", () => {
     assert.ok(tableExists("state_snapshots"), "state_snapshots table should exist");
   });
 
+  test("the second migration adds the store of bill texts", () => {
+    const db = getDb();
+    const names = db.prepare("SELECT name FROM migrations ORDER BY name").all().map((row) => row.name);
+    assert.deepStrictEqual(names, ["001_init.sql", "002_bill_texts.sql"]);
+    db.prepare(
+      "INSERT OR REPLACE INTO bill_texts (doc_id, bill_id, text_hash, mime, doc_date, doc_type, content, fetched_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
+    ).run(7201, 720, "abc", "text/html", "2025-02-01", "Introduced", "SECTION 1.", "2026-12-10T00:00:00Z");
+    // One row per document: a newer copy replaces the older one.
+    db.prepare(
+      "INSERT OR REPLACE INTO bill_texts (doc_id, bill_id, text_hash, mime, doc_date, doc_type, content, fetched_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
+    ).run(7201, 720, "def", "text/html", "2025-02-01", "Introduced", "SECTION 1, corrected.", "2026-12-11T00:00:00Z");
+    assert.deepStrictEqual(db.prepare("SELECT text_hash, content FROM bill_texts WHERE doc_id = ?").all(7201), [
+      { text_hash: "def", content: "SECTION 1, corrected." }
+    ]);
+  });
+
   test("migrations should be idempotent (second run does nothing)", () => {
     const { applied } = applyMigrations();
     assert.strictEqual(applied.length, 0, "Should not apply any migrations on second run");
