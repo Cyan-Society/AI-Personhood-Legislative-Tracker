@@ -1,20 +1,21 @@
-name: Weekly Data Update
+name: Tracker Data Update
 
-# Every Sunday: pull LegiScan, classify, recompute the map, check the result.
+# Every day at 00:00 UTC: pull LegiScan, classify, recompute the map, check the result.
 # A run that passes its checks publishes to main, which the website reads.
 # A run that fails them goes to the tracker-held branch, main keeps the last good
-# data, and an issue says what to look at. See docs/automation.md.
+# data, and an issue says what to look at. A run that is held or breaks the same way as
+# the one before adds nothing to that issue. See docs/automation.md.
 # A manual run with `trial` ticked publishes nothing: it runs from the chosen branch and
 # uploads its result as an artifact.
 
 on:
   schedule:
-    # 00:00 UTC every Sunday
-    - cron: '0 0 * * 0'
+    # 00:00 UTC every day
+    - cron: '0 0 * * *'
   workflow_dispatch:
     inputs:
       accept_changes:
-        description: "Publish even if more states change than the weekly limit (after you have looked at the held run)"
+        description: "Publish even if more states change than the limit for one run (after you have looked at the held run)"
         type: boolean
         default: false
       force_review:
@@ -57,6 +58,9 @@ env:
     data/run-report.json
   HELD_BRANCH: tracker-held
   ISSUE_LABEL: tracker-run
+  # First line of every notice the run posts on its issue. scripts/lib/issue-notice.js
+  # finds the last notice by it.
+  NOTICE_MARKER: '<!-- tracker-run notice -->'
 
 jobs:
   update-legislation:
@@ -79,6 +83,7 @@ jobs:
         run: npm ci
 
       - name: Run tests
+        id: tests
         run: npm test
 
       - name: Snapshot what the site serves now
@@ -90,6 +95,7 @@ jobs:
           fi
 
       - name: Run update script
+        id: update
         env:
           LEGISCAN_API_KEY: ${{ secrets.LEGISCAN_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -126,6 +132,7 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
       - name: Publish to main
+        id: publish
         if: ${{ !inputs.trial && steps.check.outputs.result == 'pass' }}
         env:
           GH_TOKEN: ${{ github.token }}
@@ -134,7 +141,7 @@ jobs:
           if git diff --staged --quiet; then
             echo "No changes to publish."
           else
-            git commit -m "chore: weekly legislative data update [skip ci]"
+            git commit -m "chore: legislative data update [skip ci]"
             git push origin HEAD:main
           fi
           # A passing run supersedes any held one.
@@ -146,33 +153,43 @@ jobs:
           done
 
       - name: Hold the run and open an issue
+        id: hold
         if: ${{ !inputs.trial && steps.check.outputs.result == 'hold' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           git checkout -B "$HELD_BRANCH"
           git add $DATA_FILES
-          git commit --allow-empty -m "chore: held weekly legislative data update [skip ci]"
+          git commit --allow-empty -m "chore: held legislative data update [skip ci]"
           git push --force origin "$HELD_BRANCH"
 
-          gh label create "$ISSUE_LABEL" --color FBCA04 --description "Weekly tracker run needs a look" --force
+          gh label create "$ISSUE_LABEL" --color FBCA04 --description "Tracker run needs a look" --force
           {
-            echo "This week's tracker run did not publish. The website still shows the last published data."
+            echo "$NOTICE_MARKER"
+            echo "A tracker run did not publish. The website still shows the last published data."
             echo
             cat "$RUNNER_TEMP/check.md"
             echo
             echo "What changed: [compare main with $HELD_BRANCH]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$HELD_BRANCH), and data/run-report.md on that branch."
             echo
-            echo "To publish it after you've looked: Actions → Weekly Data Update → Run workflow, with accept_changes ticked. If the only problem is the change limit, next week's run publishes on its own when it comes out the same."
+            echo "To publish it after you've looked: Actions → Tracker Data Update → Run workflow, with accept_changes ticked. If the only problem is the change limit, the next day's run publishes on its own when it comes out the same."
+            echo
+            echo "The tracker runs every day. A later run that is held with the same result adds no comment here. This issue closes when a run publishes."
             echo
             echo "[Run log]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)"
           } > "$RUNNER_TEMP/issue.md"
 
+          # One open issue at a time, and no repeats on it: when its last notice already
+          # says what this run would say, the issue is left as it is. If that cannot be
+          # worked out, the notice is posted.
           existing=$(gh issue list --label "$ISSUE_LABEL" --state open --json number --jq '.[0].number // empty')
-          if [ -n "$existing" ]; then
-            gh issue comment "$existing" --body-file "$RUNNER_TEMP/issue.md"
-          else
+          if [ -z "$existing" ]; then
             gh issue create --title "Tracker run held for review" --label "$ISSUE_LABEL" --body-file "$RUNNER_TEMP/issue.md"
+          elif gh issue view "$existing" --json body,comments > "$RUNNER_TEMP/issue.json" &&
+            node scripts/same-notice.js --issue "$RUNNER_TEMP/issue.json" --notice "$RUNNER_TEMP/issue.md"; then
+            echo "Issue #$existing already says this. No new comment."
+          else
+            gh issue comment "$existing" --body-file "$RUNNER_TEMP/issue.md"
           fi
 
       # A trial run ends here. Its data folder (without the local database) and the check's
@@ -214,12 +231,32 @@ jobs:
         if: ${{ failure() && !inputs.trial }}
         env:
           GH_TOKEN: ${{ github.token }}
+          # The step that failed, by the name the run log shows.
+          FAILED_STEP: >-
+            ${{ steps.tests.outcome == 'failure' && 'Run tests'
+            || steps.update.outcome == 'failure' && 'Run update script'
+            || steps.check.outcome == 'failure' && 'Check the run'
+            || steps.publish.outcome == 'failure' && 'Publish to main'
+            || steps.hold.outcome == 'failure' && 'Hold the run and open an issue'
+            || 'a setup step' }}
         run: |
-          gh label create "$ISSUE_LABEL" --color FBCA04 --description "Weekly tracker run needs a look" --force
-          body="The weekly tracker run stopped with an error, so nothing was published. The website still shows the last published data. [Run log]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)"
+          gh label create "$ISSUE_LABEL" --color FBCA04 --description "Tracker run needs a look" --force
+          {
+            echo "$NOTICE_MARKER"
+            echo "A tracker run stopped with an error. Failed step: $FAILED_STEP. The website shows the last published data."
+            echo
+            echo "The tracker runs every day. A later run that stops at the same step adds no comment here. This issue closes when a run publishes."
+            echo
+            echo "[Run log]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)"
+          } > "$RUNNER_TEMP/issue.md"
+
+          # The same rule as for a held run: no repeats on the open issue.
           existing=$(gh issue list --label "$ISSUE_LABEL" --state open --json number --jq '.[0].number // empty')
-          if [ -n "$existing" ]; then
-            gh issue comment "$existing" --body "$body"
+          if [ -z "$existing" ]; then
+            gh issue create --title "Tracker run failed" --label "$ISSUE_LABEL" --body-file "$RUNNER_TEMP/issue.md"
+          elif gh issue view "$existing" --json body,comments > "$RUNNER_TEMP/issue.json" &&
+            node scripts/same-notice.js --issue "$RUNNER_TEMP/issue.json" --notice "$RUNNER_TEMP/issue.md"; then
+            echo "Issue #$existing already says this. No new comment."
           else
-            gh issue create --title "Tracker run failed" --label "$ISSUE_LABEL" --body "$body"
+            gh issue comment "$existing" --body-file "$RUNNER_TEMP/issue.md"
           fi

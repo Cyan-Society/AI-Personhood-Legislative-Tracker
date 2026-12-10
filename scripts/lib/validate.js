@@ -1,6 +1,6 @@
 /**
  * validate.js
- * Decides whether a weekly run may publish. A run that fails any check is held
+ * Decides whether a run may publish. A run that fails any check is held
  * for a person to look at, and the site keeps the last published data.
  */
 
@@ -125,9 +125,10 @@ function validateRun({ published, candidate, held = null, acceptChanges = false,
   const capExceeded = changes.length > maxChanges;
   let capNote = null;
   if (capExceeded) {
-    if (acceptChanges) capNote = `${changes.length} states changed; published because the run was started with accept_changes`;
-    else if (reproduced) capNote = `${changes.length} states changed; published because the next run reproduced the held result`;
-    else problems.push(`${changes.length} states changed category, more than the weekly limit of ${maxChanges}`);
+    const overLimit = `${changes.length} states changed category, more than the limit of ${maxChanges} for one run`;
+    if (acceptChanges) capNote = `${overLimit}. That is allowed here because the run was started with accept_changes.`;
+    else if (reproduced) capNote = `${overLimit}. That is allowed here because this run came out the same as the last held run.`;
+    else problems.push(overLimit);
   }
 
   return {

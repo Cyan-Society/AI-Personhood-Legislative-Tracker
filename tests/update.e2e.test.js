@@ -71,7 +71,7 @@ function validate(publishedDir, candidateDir) {
   ], { env: { PATH: process.env.PATH } }).toString();
 }
 
-describe("weekly update, end to end with stubbed APIs", () => {
+describe("update, end to end with stubbed APIs", () => {
   const baseline = {
     "US-CA": { category: "NO_SPECIFIC_ACTION", summary: "None in 2025.", source: "2025 report", citation: "2025 report" },
     "US-ID": { category: "ENACTED_ANTI_PERSONHOOD", summary: "I.C. 5-346.", source: "2025 report", citation: "2025 report" },
@@ -205,7 +205,7 @@ describe("weekly update, end to end with stubbed APIs", () => {
 
     const calls = runUpdate(dir, laterFixture);
     // MO HB721 is tracked, final and from an older session: no search returns it and the
-    // weekly re-check skips it, so only the model change sends it to Gemini.
+    // re-check of open bills skips it, so only the model change sends it to Gemini.
     assert.deepStrictEqual(geminiCalls(calls).map((c) => c.bill).sort(), ALL_BILLS);
     geminiCalls(calls).forEach((call) => assert.strictEqual(call.model, "gemini-4-hydrogen"));
     const fetchedIds = calls.filter((c) => c.op === "getBill").map((c) => c.id).sort();

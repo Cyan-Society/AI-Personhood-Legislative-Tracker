@@ -48,7 +48,7 @@ npm run update
 4.  **Snapshot:** Updates the current status for each state in the `state_snapshots` table.
 5.  **Export:** Generates a static JSON file (`data/state-legislation.json`) and reports (`data/run-report.json`, `data/run-report.md`). The report's `usage` block adds up the tokens Gemini used in the run (`docs/automation.md`, "Token use and cost").
 
-The weekly GitHub Action, its checks, and how to try a branch with a trial run are described in `docs/automation.md`.
+The daily GitHub Action, its checks, and how to try a branch with a trial run are described in `docs/automation.md`.
 
 ## Database Management (LiteSQL)
 

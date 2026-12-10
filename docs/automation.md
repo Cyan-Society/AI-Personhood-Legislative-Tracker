@@ -1,6 +1,6 @@
-# Weekly automation
+# Automation
 
-The tracker updates itself every Sunday at 00:00 UTC (`.github/workflows/weekly-update.yml`). Nobody edits the data by hand.
+The tracker updates itself every day at 00:00 UTC. The workflow is `.github/workflows/weekly-update.yml`, shown in Actions as "Tracker Data Update". Nobody edits the data by hand.
 
 ## What a run does
 
@@ -10,6 +10,16 @@ The tracker updates itself every Sunday at 00:00 UTC (`.github/workflows/weekly-
 4. Recomputes every state from scratch: the best-ranked of its 2025 report entry (`data/baseline-2025-report.json`) and its bills (`data/relevant-bills.json`).
 5. Writes `data/state-legislation.json` (the map), `data/site-summary.json` (counts and names for the website's text), the run report and the search history.
 6. Checks the result (`scripts/validate-run.js`) and either publishes it or holds it.
+
+## The daily schedule
+
+A run starts every day at 00:00 UTC. GitHub can start it some minutes late.
+
+- A run that passes its checks publishes on its own. Nobody has to approve it.
+- On most days no bill is new or changed. The run then sends nothing to Gemini, re-checks the tracked bills that can still pass or die, and publishes the same map. Only the dates in the data files change.
+- A new or changed bill is classified on the day the search first shows it. The classification is one Batch API job, and the run waits for it for up to 5 hours.
+- Runs go one at a time. If a run is still going at 00:00 UTC, the next one waits for it.
+- A held run stays off the site. Every run starts from the published data, so the next day's run does the held run's work again and can publish in its place.
 
 ## The model
 
@@ -28,7 +38,7 @@ Every run writes the name of its model into `data/run-report.json`. The next run
 
 This keeps every published classification the work of one model. Nobody has to start it.
 
-The usual checks still decide whether that run publishes. A new model can judge a bill differently, so more than 3 states may change category, and the run is then held like any other. While it is held, `main` still names the old model, so the next run reviews everything again.
+The usual checks still decide whether that run publishes. A new model can judge a bill differently, so more than 3 states may change category, and the run is then held like any other. While it is held, `main` still names the old model, so each day's run reviews everything again until one publishes.
 
 `FORCE_REVIEW=1` (the `force_review` box) is not needed for a model change. It re-classifies every bill the search returns and leaves tracked bills that the search no longer returns as they are.
 
@@ -84,22 +94,35 @@ A run publishes to `main` only if all of these hold:
 - every bill-based entry matches LegiScan's status for that bill, and every enacted or functional entry cites a passed bill;
 - no bill summary on the map names a stage itself ("active legislation", "pending", "failed" and similar), since that can contradict the label;
 - `site-summary.json` agrees with the map;
-- at most 3 states changed category, unless the run reproduces the last held run or was started with `accept_changes`.
+- at most 3 states changed category in one run, unless the run comes out the same as the last held run or was started with `accept_changes`. "The same" means the same category for every state.
 
-Otherwise the run goes to the `tracker-held` branch, `main` and the website keep the last published data, and an issue labelled `tracker-run` says what failed. A crash opens the same issue.
+Otherwise the run is held: it goes to the `tracker-held` branch, and `main` and the website keep the last published data.
+
+So a run that changes more than 3 states waits one day. If the next day's run comes out the same, it publishes. A run held for any other reason stays held until a later run passes every check.
+
+## The issue for a held or broken run
+
+A run that is held, or that stops with an error, is reported in an issue labelled `tracker-run`. There is one open issue at a time.
+
+- The first such run opens the issue. It says what failed and links to the run log.
+- A later run adds a comment only when it has something new to say: other state changes, other problems, or an error at another step. A run that is held with the same result, or that stops at the same step, adds nothing. A run that fails the same way every day leaves one notice, not one a day.
+- The issue stays open while runs are held or broken. It closes by itself when a run publishes.
+- If the issue was closed by hand and a run is held or broken again, that run opens a new issue.
+
+To decide, the run compares its notice with the last notice on the issue, leaving out the link to the run log (`scripts/same-notice.js`). If it cannot read the issue, it posts the notice.
 
 ## Reviewing a held run
 
-1. Open the issue and follow the compare link to see what changed; `data/run-report.md` on `tracker-held` lists each state and bill change.
-2. If it looks right: Actions → Weekly Data Update → Run workflow, tick `accept_changes`. That run repeats the update and publishes if every other check passes.
-3. If the only problem was the change limit, doing nothing also works: next week's run publishes on its own when it comes out the same.
+1. Open the issue and follow the compare link to see what changed; `data/run-report.md` on `tracker-held` lists each state and bill change. The branch always holds the newest held run.
+2. If it looks right: Actions → Tracker Data Update → Run workflow, tick `accept_changes`. That run repeats the update and publishes if every other check passes.
+3. If the only problem was the change limit, doing nothing also works: the next day's run publishes on its own when it comes out the same.
 
 ## Trying a branch with a trial run
 
 A trial run shows what a branch would do with real LegiScan and Gemini calls. It publishes nothing.
 
 1. Push the branch to GitHub.
-2. Actions → Weekly Data Update → Run workflow. Under "Use workflow from", choose the branch. Tick `trial`.
+2. Actions → Tracker Data Update → Run workflow. Under "Use workflow from", choose the branch. Tick `trial`.
 3. When the run ends, open its page and download the artifact. Its name is `tracker-trial-` followed by the run's id.
 
 The artifact holds:
@@ -107,7 +130,7 @@ The artifact holds:
 - `data/`: the data folder as the run left it, without the local database;
 - `validation.md`: the branch and commit, the model and thinking level the run used, and the result of the checks. "Result: published" there means a real run would have published. "Result: held" means it would have been held.
 
-A trial run uses the branch's code and starts from the branch's copy of `data/`. It makes the same LegiScan and Gemini calls as a weekly run. It does not commit or push, does not touch `main` or `tracker-held`, and does not open, close or comment on an issue. If it stops with an error, the job fails and its log says why.
+A trial run uses the branch's code and starts from the branch's copy of `data/`. It makes the same LegiScan and Gemini calls as a scheduled run. It does not commit or push, does not touch `main` or `tracker-held`, and does not open, close or comment on an issue. If it stops with an error, the job fails and its log says why.
 
 `accept_changes` and `force_review` work in a trial run as they do in a real one. A trial run does not wait for any other run, and no run waits for it, so two trial runs started together run side by side.
 

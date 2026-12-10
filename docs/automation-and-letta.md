@@ -13,7 +13,7 @@
 
 - **Mission:** Track and interpret state bills impacting AI personhood; surface advocacy-relevant changes; produce concise updates for the choropleth, blog/newsletters, and review notes.
 - **Responsibilities:**
-  1. Review weekly LegiScan + Gemini output (classified bills and skip reasons).
+  1. Review each run's LegiScan + Gemini output (classified bills and skip reasons).
   2. Flag borderline cases; suggest prompt/query tweaks with rationale.
   3. Draft short human-facing summaries for new/updated relevant bills.
   4. Maintain memory of prior edge cases for consistent judgments over time.
@@ -22,7 +22,7 @@
   - Aligned with AI personhood advocacy.
   - Recommend only; no auto data mutations unless explicitly allowed.
   - Keep brief logs of decisions/reasons for auditability.
-- **Inputs:** Weekly outputs (`state-legislation.json`, run logs/skip reasons, history).
+- **Inputs:** Each run's outputs (`state-legislation.json`, run logs/skip reasons, history).
 - **Outputs:** Markdown note per run (borderline list, suggested tweaks, draft snippets), optional “rule hints.”
 
 ## Future Steps

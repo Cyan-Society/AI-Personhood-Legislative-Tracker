@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * Checks a finished weekly run before it publishes.
+ * Checks a finished run before it publishes.
  *   node scripts/validate-run.js --published DIR --candidate DIR [--held DIR]
  *     [--accept-changes] [--max-changes N] [--summary FILE]
  * Prints the outcome, writes result=pass|hold to $GITHUB_OUTPUT when set, and exits 0

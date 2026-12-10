@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * Weekly automation to refresh the AI personhood choropleth.
+ * Automation to refresh the AI personhood choropleth. The workflow runs it once a day.
  * Steps:
  * 1) Pull LegiScan search results for "personhood" across all states.
  * 2) Diff against the prior run to isolate new/changed bills. When the last published
@@ -434,7 +434,7 @@ function saveRunReport(report) {
   saveJson(RUN_REPORT_JSON, report);
 
   const lines = [];
-  lines.push(`# Weekly AI Personhood Run Report`);
+  lines.push(`# AI Personhood Run Report`);
   lines.push(`- Run started: ${report.started_at}`);
   lines.push(`- Query: ${report.query}`);
   lines.push(`- Model: ${report.model}`);

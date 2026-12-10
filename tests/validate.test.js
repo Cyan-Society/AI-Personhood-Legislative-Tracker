@@ -91,6 +91,34 @@ describe("validateRun", () => {
     assert.strictEqual(validateRun({ published, candidate, held: different, currentYear: YEAR }).result, "hold");
   });
 
+  test("the note about a limit that was not applied is true whether the run publishes or is held", () => {
+    const state = {
+      ...published.state,
+      "US-MO": entry("FAILED_ATTEMPTS"),
+      "US-OH": entry("FAILED_ATTEMPTS"),
+      "US-SC": entry("FAILED_ATTEMPTS"),
+      "US-TN": entry("FAILED_ATTEMPTS")
+    };
+    const overLimit = "4 states changed category, more than the limit of 3 for one run";
+    const reproduced = validateRun({ published, candidate: candidateFrom(state), held: { state }, currentYear: YEAR });
+    assert.strictEqual(reproduced.result, "pass");
+    assert.strictEqual(reproduced.capNote, `${overLimit}. That is allowed here because this run came out the same as the last held run.`);
+    const accepted = validateRun({ published, candidate: candidateFrom(state), acceptChanges: true, currentYear: YEAR });
+    assert.strictEqual(accepted.capNote, `${overLimit}. That is allowed here because the run was started with accept_changes.`);
+
+    // Reproduced, but a bill failed: the run is held for that, and the note must not say it published.
+    const heldAnyway = validateRun({
+      published,
+      candidate: candidateFrom(state, {}, { error_count: 1 }),
+      held: { state },
+      currentYear: YEAR
+    });
+    assert.strictEqual(heldAnyway.result, "hold");
+    assert.deepStrictEqual(heldAnyway.problems, ["1 bill(s) failed to fetch or classify"]);
+    assert.strictEqual(heldAnyway.capNote, reproduced.capNote);
+    assert.doesNotMatch(heldAnyway.capNote, /publish/);
+  });
+
   test("a full review after a model change gets the same checks as any other run", () => {
     const modelChange = { model: "gemini-4-hydrogen", previous_model: "gemini-3.8-flash", model_changed: true };
 
@@ -109,7 +137,7 @@ describe("validateRun", () => {
     const candidate = candidateFrom(many, {}, modelChange);
     const held = validateRun({ published, candidate, currentYear: YEAR });
     assert.strictEqual(held.result, "hold");
-    assert.ok(held.problems.some((p) => p.includes("more than the weekly limit of 3")));
+    assert.ok(held.problems.some((p) => p.includes("more than the limit of 3 for one run")));
     assert.strictEqual(validateRun({ published, candidate, held: { state: many }, currentYear: YEAR }).result, "pass");
     assert.strictEqual(validateRun({ published, candidate, acceptChanges: true, currentYear: YEAR }).result, "pass");
 

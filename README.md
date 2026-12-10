@@ -54,7 +54,7 @@ Example:
 
 ## ⚙️ Development & Testing
 *   **Full Details:** Refer to `GEMINI.md` for in-depth technical documentation.
-*   **Weekly Run:** `docs/automation.md` explains the weekly GitHub Action, the Gemini model it uses (`gemini-4-hydrogen` by default), and how to try a branch with a trial run that publishes nothing.
+*   **Daily Run:** `docs/automation.md` explains the daily GitHub Action, the Gemini model it uses (`gemini-4-hydrogen` by default), and how to try a branch with a trial run that publishes nothing.
 *   **Run Tests:**
     ```bash
     npm test
