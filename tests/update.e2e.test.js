@@ -95,6 +95,9 @@ describe("weekly update, end to end with stubbed APIs", () => {
   // The same search after Ohio's session has ended.
   const laterFixture = { ...firstFixture, bills: { ...bills, 300: { ...ohOpen, session: session({ sine_die: 1 }) } } };
   const ALL_BILLS = ["CA SB1159", "MO HB721", "NJ A1374", "NY A06545", "OH HB469"];
+  // Five replies, each reporting the stub's default usage (200 in, 30 out, 500 thinking, 730 total).
+  const FIVE_REPLIES = { requests: 5, input_tokens: 1000, output_tokens: 150, thinking_tokens: 2500, total_tokens: 3650, requests_without_usage: 0 };
+  const NO_REPLIES = { requests: 0, input_tokens: 0, output_tokens: 0, thinking_tokens: 0, total_tokens: 0, requests_without_usage: 0 };
   const geminiCalls = (calls) => calls.filter((c) => c.api === "gemini");
   let dir;
   let firstCalls;
@@ -135,6 +138,13 @@ describe("weekly update, end to end with stubbed APIs", () => {
     // No earlier report, so there is no model to compare with.
     assert.strictEqual(report.previous_model, null);
     assert.strictEqual(report.model_changed, false);
+  });
+
+  test("the report adds up the tokens Gemini used", () => {
+    assert.deepStrictEqual(read(dir, "run-report.json").usage, FIVE_REPLIES);
+    const markdown = fs.readFileSync(path.join(dir, "data", "run-report.md"), "utf8");
+    assert.match(markdown, /^- Gemini replies: 5 \(0 without token counts\)$/m);
+    assert.match(markdown, /^- Gemini tokens: 1000 input, 150 output, 2500 thinking, 3650 total$/m);
   });
 
   test("states follow LegiScan status, not Gemini's stage guess", () => {
@@ -183,6 +193,8 @@ describe("weekly update, end to end with stubbed APIs", () => {
     assert.strictEqual(read(dir, "state-legislation.json")["US-OH"].category, "FAILED_ATTEMPTS");
     assert.strictEqual(report.previous_model, "gemini-4-hydrogen");
     assert.strictEqual(report.model_changed, false);
+    // Nothing went to Gemini, so nothing was used.
+    assert.deepStrictEqual(report.usage, NO_REPLIES);
   });
 
   test("a run after a model change classifies every search result and every tracked bill again", () => {
@@ -284,10 +296,43 @@ describe("weekly update, end to end with stubbed APIs", () => {
     const report = read(repo, "run-report.json");
     assert.strictEqual(report.gemini_batch, true);
     assert.strictEqual(report.error_count, 0);
+    // Usage is read from each response inside the finished batch job.
+    assert.deepStrictEqual(report.usage, FIVE_REPLIES);
     assert.deepStrictEqual(Object.keys(read(repo, "relevant-bills.json").bills), ["100", "200", "300", "400"]);
     const state = read(repo, "state-legislation.json");
     assert.strictEqual(state["US-CA"].category, "ENACTED_ANTI_PERSONHOOD");
     assert.strictEqual(state["US-MO"].category, "FAILED_ATTEMPTS");
     assert.strictEqual(state["US-OH"].category, "PENDING_LEGISLATION");
   });
+
+  for (const [name, batch] of [["direct calls", "0"], ["a batch job", "1"]]) {
+    test(`token usage with ${name}: a reply without counts is not zero, and an unusable reply still counts`, () => {
+      const repo = seededRepo();
+      runUpdate(
+        repo,
+        {
+          ...firstFixture,
+          // Ohio's reply cannot be used, but it was still a reply.
+          classifications: { ...classifications, "OH HB469": { relevant: "maybe" } },
+          // New Jersey's reply reports no usage at all; Missouri's leaves the thinking count out.
+          usage: { "NJ A1374": null, "MO HB721": { promptTokenCount: 10, candidatesTokenCount: 2, totalTokenCount: 12 } }
+        },
+        { GEMINI_BATCH: batch }
+      );
+      const report = read(repo, "run-report.json");
+      assert.strictEqual(report.error_count, 1);
+      assert.deepStrictEqual(report.usage, {
+        requests: 5,
+        input_tokens: 3 * 200 + 10,
+        output_tokens: 3 * 30 + 2,
+        thinking_tokens: 3 * 500,
+        total_tokens: 3 * 730 + 12,
+        requests_without_usage: 1
+      });
+      assert.match(
+        fs.readFileSync(path.join(repo, "data", "run-report.md"), "utf8"),
+        /^- Gemini replies: 5 \(1 without token counts\)$/m
+      );
+    });
+  }
 });

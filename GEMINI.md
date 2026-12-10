@@ -46,7 +46,7 @@ npm run update
 2.  **Classify:** Uses the Gemini API to classify the relevance and status of the fetched bills. If the model differs from the one named in the last `data/run-report.json`, every search result and every tracked bill is classified again, and the report records `model_changed` and `previous_model`.
 3.  **Store:** Saves the results into the SQLite database (`raw_bills`, `classifications`, `runs`).
 4.  **Snapshot:** Updates the current status for each state in the `state_snapshots` table.
-5.  **Export:** Generates a static JSON file (`data/state-legislation.json`) and reports (`data/run-report.json`, `data/run-report.md`).
+5.  **Export:** Generates a static JSON file (`data/state-legislation.json`) and reports (`data/run-report.json`, `data/run-report.md`). The report's `usage` block adds up the tokens Gemini used in the run (`docs/automation.md`, "Token use and cost").
 
 The weekly GitHub Action, its checks, and how to try a branch with a trial run are described in `docs/automation.md`.
 

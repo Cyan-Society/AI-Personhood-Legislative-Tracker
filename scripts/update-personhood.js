@@ -37,6 +37,8 @@ const {
   resolveThinkingLevel,
   buildGenerateContentRequest,
   parseClassification,
+  newUsageTotals,
+  addUsage,
   buildBatchBody,
   readBatchStatus,
   readBatchResults
@@ -350,17 +352,19 @@ function buildClassificationRequest(bill) {
   return buildGenerateContentRequest(buildClassificationPrompt(bill), GEMINI_THINKING_LEVEL);
 }
 
-async function classifyWithGemini(bill) {
+// Every reply is added to `usage` before it is parsed: a reply that cannot be used was billed too.
+async function classifyWithGemini(bill, usage) {
   const data = await geminiRequest(`models/${GEMINI_MODEL}:generateContent`, {
     method: "POST",
     body: buildClassificationRequest(bill)
   });
+  addUsage(usage, data);
   return parseClassification(data);
 }
 
 // Classifies every bill in one Batch API job. Returns Map(key -> { decision } | { error }).
 // Throws if the job fails, is cancelled or expires, or runs past GEMINI_BATCH_MAX_WAIT_MINUTES.
-async function classifyBatchWithGemini(items, displayName) {
+async function classifyBatchWithGemini(items, displayName, usage) {
   const body = buildBatchBody(
     items.map(({ key, bill }) => ({ key, request: buildClassificationRequest(bill) })),
     displayName
@@ -411,6 +415,7 @@ async function classifyBatchWithGemini(items, displayName) {
       results.set(key, { error: new Error(`Gemini batch request failed: ${item.error.message || JSON.stringify(item.error)}`) });
       return;
     }
+    if (item.response) addUsage(usage, item.response);
     try {
       results.set(key, { decision: parseClassification(item.response) });
     } catch (err) {
@@ -446,6 +451,11 @@ function saveRunReport(report) {
   lines.push(`- Relevant: ${report.applied_count}`);
   lines.push(`- Skipped: ${report.skipped_count}`);
   lines.push(`- Errors: ${report.error_count}`);
+  const usage = report.usage;
+  lines.push(`- Gemini replies: ${usage.requests} (${usage.requests_without_usage} without token counts)`);
+  lines.push(
+    `- Gemini tokens: ${usage.input_tokens} input, ${usage.output_tokens} output, ${usage.thinking_tokens} thinking, ${usage.total_tokens} total`
+  );
 
   const section = (title, items, format) => {
     lines.push(`\n## ${title}`);
@@ -563,6 +573,7 @@ async function main() {
     applied_count: 0,
     skipped_count: 0,
     error_count: 0,
+    usage: newUsageTotals(),
     applied_updates: [],
     stage_changes: [],
     removed: [],
@@ -647,12 +658,13 @@ async function main() {
   if (GEMINI_USE_BATCH && toClassify.length) {
     results = await classifyBatchWithGemini(
       toClassify.map(({ key, detail }) => ({ key, bill: detail })),
-      `ai-personhood-${report.started_at}`
+      `ai-personhood-${report.started_at}`,
+      report.usage
     );
   } else {
     for (const { key, detail } of toClassify) {
       try {
-        results.set(key, { decision: await classifyWithGemini(detail) });
+        results.set(key, { decision: await classifyWithGemini(detail, report.usage) });
       } catch (err) {
         results.set(key, { error: err });
       }

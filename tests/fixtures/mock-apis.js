@@ -3,12 +3,15 @@
  * from MOCK_API_FIXTURE (a JSON file) and logs every call to MOCK_API_LOG.
  * Each Gemini log entry carries the model and method from the request path and the
  * thinking level from the request body.
+ * Every Gemini reply reports DEFAULT_USAGE, unless the fixture's `usage` names the bill:
+ * an object there is reported as given, and null leaves usageMetadata out of the reply.
  */
 const fs = require("fs");
 
 const fixture = JSON.parse(fs.readFileSync(process.env.MOCK_API_FIXTURE, "utf8"));
 const log = (entry) => fs.appendFileSync(process.env.MOCK_API_LOG, `${JSON.stringify(entry)}\n`);
 const json = (body) => ({ ok: true, status: 200, json: async () => body, text: async () => JSON.stringify(body) });
+const DEFAULT_USAGE = { promptTokenCount: 200, candidatesTokenCount: 30, thoughtsTokenCount: 500, totalTokenCount: 730 };
 
 // Answers one generateContent request from the fixture and logs it.
 function classify(request, model, method) {
@@ -22,7 +25,10 @@ function classify(request, model, method) {
     thinking: request.generationConfig?.thinkingConfig?.thinkingLevel ?? null,
     bill
   });
-  return { candidates: [{ content: { parts: [{ text: JSON.stringify(fixture.classifications[bill]) }] } }] };
+  const reply = { candidates: [{ content: { parts: [{ text: JSON.stringify(fixture.classifications[bill]) }] } }] };
+  const usage = fixture.usage && bill in fixture.usage ? fixture.usage[bill] : DEFAULT_USAGE;
+  if (usage) reply.usageMetadata = usage;
+  return reply;
 }
 
 global.fetch = async (url, options = {}) => {

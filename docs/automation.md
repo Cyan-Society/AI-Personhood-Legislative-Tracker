@@ -32,6 +32,34 @@ The usual checks still decide whether that run publishes. A new model can judge 
 
 `FORCE_REVIEW=1` (the `force_review` box) is not needed for a model change. It re-classifies every bill the search returns and leaves tracked bills that the search no longer returns as they are.
 
+## Token use and cost
+
+Each reply from Gemini says how many tokens the request used. A run adds these up and writes the totals to `data/run-report.json` under `usage`. `data/run-report.md` shows the same numbers in two lines.
+
+| Report field | Gemini's field | What it counts |
+| --- | --- | --- |
+| `requests` | | Replies received from Gemini, usable or not |
+| `input_tokens` | `promptTokenCount` | The prompt |
+| `output_tokens` | `candidatesTokenCount` | The answer, without the thinking |
+| `thinking_tokens` | `thoughtsTokenCount` | The model's thinking |
+| `total_tokens` | `totalTokenCount` | Everything Gemini counted for the request |
+| `requests_without_usage` | | Replies that gave no token counts |
+
+- `output_tokens` does not include thinking. Google bills thinking at the output price, so the billed output is `output_tokens` plus `thinking_tokens`.
+- A reply that could not be used is still counted, because Google bills it.
+- A reply without token counts adds nothing to the token totals. It is counted in `requests_without_usage`. When that number is above zero, the totals are lower than what the run really used.
+- A request that got no reply, or an error in place of a reply, is not counted.
+- A run that classifies nothing reports zero everywhere.
+
+The report holds no prices, because prices change. To work out what a run cost, look up the run's model (`model` in the report) on [Google's pricing page](https://aistudio.google.com/docs/pricing). Prices there are per million tokens.
+
+```
+cost = input_tokens / 1,000,000 × input price
+     + (output_tokens + thinking_tokens) / 1,000,000 × output price
+```
+
+Use the Batch prices when the report says `gemini_batch: true`, and the standard prices when it says `false`.
+
 ## How a bill's stage is decided
 
 LegiScan's own record decides the stage; Gemini's guess about the stage is ignored. Gemini is not shown the bill's status at all: it writes a one-sentence digest of what the bill does, and the run puts the stage label from LegiScan in front of it ("HB3546 (Failed 2026): ...").

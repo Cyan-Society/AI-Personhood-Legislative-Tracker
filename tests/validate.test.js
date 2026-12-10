@@ -120,6 +120,14 @@ describe("validateRun", () => {
     assert.ok(wordedOutcome.problems.some((p) => p.includes('summary says "enacted"')));
   });
 
+  test("a report that carries token usage is accepted as before", () => {
+    const usage = { requests: 5, input_tokens: 1000, output_tokens: 150, thinking_tokens: 2500, total_tokens: 3650, requests_without_usage: 1 };
+    const bills = { 10: passedBill };
+    const state = computeStateData(published.state, bills, YEAR);
+    const outcome = validateRun({ published, candidate: candidateFrom(state, bills, { usage }), currentYear: YEAR });
+    assert.strictEqual(outcome.result, "pass", outcome.problems.join("; "));
+  });
+
   test("a site summary that disagrees with the map is held", () => {
     const candidate = candidateFrom(published.state);
     candidate.siteSummary.counts.ENACTED_ANTI_PERSONHOOD = 5;

@@ -92,6 +92,46 @@ function parseClassification(response) {
   };
 }
 
+// Token counts for a run, added up from the usageMetadata of each Gemini reply:
+//   input_tokens     promptTokenCount
+//   output_tokens    candidatesTokenCount (the answer itself, without thinking)
+//   thinking_tokens  thoughtsTokenCount (billed at the output price)
+//   total_tokens     totalTokenCount
+// requests counts every reply received, usable or not, because each one was billed.
+function newUsageTotals() {
+  return {
+    requests: 0,
+    input_tokens: 0,
+    output_tokens: 0,
+    thinking_tokens: 0,
+    total_tokens: 0,
+    requests_without_usage: 0
+  };
+}
+
+const tokenCount = (value) => (Number.isFinite(Number(value)) && Number(value) > 0 ? Number(value) : 0);
+
+// Adds one reply to the totals. A reply that reports no token counts goes into
+// requests_without_usage and leaves the token totals alone: unknown is not zero.
+// A count that a reply leaves out (thoughtsTokenCount, when there was no thinking) is zero.
+function addUsage(totals, response) {
+  totals.requests += 1;
+  const usage = response?.usageMetadata;
+  const input = tokenCount(usage?.promptTokenCount);
+  const output = tokenCount(usage?.candidatesTokenCount);
+  const thinking = tokenCount(usage?.thoughtsTokenCount);
+  const total = tokenCount(usage?.totalTokenCount) || input + output + thinking;
+  if (!total) {
+    totals.requests_without_usage += 1;
+    return totals;
+  }
+  totals.input_tokens += input;
+  totals.output_tokens += output;
+  totals.thinking_tokens += thinking;
+  totals.total_tokens += total;
+  return totals;
+}
+
 function buildBatchBody(requests, displayName) {
   return {
     batch: {
@@ -141,6 +181,8 @@ module.exports = {
   resolveThinkingLevel,
   buildGenerateContentRequest,
   parseClassification,
+  newUsageTotals,
+  addUsage,
   buildBatchBody,
   readBatchStatus,
   readBatchResults

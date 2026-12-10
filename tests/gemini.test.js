@@ -6,6 +6,8 @@ const {
   resolveThinkingLevel,
   buildGenerateContentRequest,
   parseClassification,
+  newUsageTotals,
+  addUsage,
   buildBatchBody,
   readBatchStatus,
   readBatchResults
@@ -124,6 +126,63 @@ describe("Gemini helpers", () => {
     test("should reject a relevant value that is not a boolean", () => {
       assert.throws(() => parseClassification(modelReply('{"relevant": "false"}')), /true or false/);
       assert.throws(() => parseClassification(modelReply('{"category": "pending"}')), /true or false/);
+    });
+  });
+
+  describe("addUsage", () => {
+    const usage = (usageMetadata) => ({ ...modelReply("{}"), usageMetadata });
+
+    test("should start from zero", () => {
+      assert.deepStrictEqual(newUsageTotals(), {
+        requests: 0,
+        input_tokens: 0,
+        output_tokens: 0,
+        thinking_tokens: 0,
+        total_tokens: 0,
+        requests_without_usage: 0
+      });
+    });
+
+    test("should add up the counts of each reply, with thinking apart from output", () => {
+      const totals = newUsageTotals();
+      addUsage(totals, usage({ promptTokenCount: 1964, candidatesTokenCount: 797, thoughtsTokenCount: 2001, totalTokenCount: 4762 }));
+      addUsage(totals, usage({ promptTokenCount: 100, candidatesTokenCount: 20, thoughtsTokenCount: 300, totalTokenCount: 420 }));
+      assert.deepStrictEqual(totals, {
+        requests: 2,
+        input_tokens: 2064,
+        output_tokens: 817,
+        thinking_tokens: 2301,
+        total_tokens: 5182,
+        requests_without_usage: 0
+      });
+    });
+
+    test("should read a count the reply leaves out as zero", () => {
+      const totals = addUsage(newUsageTotals(), usage({ promptTokenCount: 50, candidatesTokenCount: 10, totalTokenCount: 60 }));
+      assert.strictEqual(totals.thinking_tokens, 0);
+      assert.strictEqual(totals.total_tokens, 60);
+      assert.strictEqual(totals.requests_without_usage, 0);
+    });
+
+    test("should count a reply without token counts apart, not as zero tokens", () => {
+      const totals = newUsageTotals();
+      addUsage(totals, usage({ promptTokenCount: 50, candidatesTokenCount: 10, totalTokenCount: 60 }));
+      addUsage(totals, modelReply("{}"));
+      addUsage(totals, usage({}));
+      addUsage(totals, undefined);
+      assert.deepStrictEqual(totals, {
+        requests: 4,
+        input_tokens: 50,
+        output_tokens: 10,
+        thinking_tokens: 0,
+        total_tokens: 60,
+        requests_without_usage: 3
+      });
+    });
+
+    test("should fall back to the sum of the parts when the total is left out", () => {
+      const totals = addUsage(newUsageTotals(), usage({ promptTokenCount: 50, candidatesTokenCount: 10, thoughtsTokenCount: 40 }));
+      assert.strictEqual(totals.total_tokens, 100);
     });
   });
 
