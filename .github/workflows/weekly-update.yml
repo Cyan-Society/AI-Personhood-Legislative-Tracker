@@ -25,10 +25,22 @@ on:
         description: "Trial run: update and check from the branch chosen above, upload the result as an artifact, publish nothing"
         type: boolean
         default: false
+      thinking_level:
+        description: "Gemini thinking level for this run only (default: the level set in the code)"
+        type: choice
+        default: default
+        options:
+          - default
+          - LOW
+          - MEDIUM
+          - HIGH
+          - XHIGH
 
-# Trial runs queue only behind each other, so they cannot delay or displace a weekly run.
+# Real runs go one at a time. A trial run changes nothing outside its own runner, so each one
+# has a group of its own: it neither waits for another run nor makes one wait, and two trials
+# started together (say, at two thinking levels) run side by side.
 concurrency:
-  group: ${{ inputs.trial && 'weekly-update-trial' || 'weekly-update' }}
+  group: ${{ inputs.trial && format('weekly-update-trial-{0}', github.run_id) || 'weekly-update' }}
   cancel-in-progress: false
 
 permissions:
@@ -83,7 +95,15 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           LITESQL_URL: ./data/personhood.db
           FORCE_REVIEW: ${{ inputs.force_review && '1' || '0' }}
+          THINKING_LEVEL_INPUT: ${{ inputs.thinking_level }}
         run: |
+          # A level chosen on a manual run applies to this run only. A scheduled run has no
+          # inputs, and "default" sets nothing, so both use the level set in the code.
+          # GEMINI_THINKING_LEVEL is never set to an empty value here: empty means the
+          # model's own default, not the code's.
+          if [ -n "$THINKING_LEVEL_INPUT" ] && [ "$THINKING_LEVEL_INPUT" != "default" ]; then
+            export GEMINI_THINKING_LEVEL="$THINKING_LEVEL_INPUT"
+          fi
           npm run migrate
           npm run backfill:litesql
           npm run update
@@ -163,8 +183,13 @@ jobs:
           mkdir -p "$RUNNER_TEMP/trial"
           cp -r data "$RUNNER_TEMP/trial/data"
           rm -f "$RUNNER_TEMP/trial/data/"*.db*
+          # The model and thinking level the run really used, so two trials can be told apart.
+          settings=$(node -e 'const r = require("./data/run-report.json"); console.log(`Model: ${r.model}. Thinking level: ${r.thinking_level || "the model default"}.`)')
           {
             echo "Trial run of $GITHUB_REF_NAME at $(git rev-parse HEAD). Nothing was published, held or filed."
+            echo
+            echo "$settings"
+            echo
             echo "Below, \"published\" means a real run would have published, and \"held\" means it would have been held."
             echo
             cat "$RUNNER_TEMP/check.md"
@@ -172,6 +197,8 @@ jobs:
           {
             echo
             echo "Trial run: nothing was published, held or filed. The result is in the artifact tracker-trial-$GITHUB_RUN_ID."
+            echo
+            echo "$settings"
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload the trial result

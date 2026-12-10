@@ -13,7 +13,7 @@ The tracker updates itself every Sunday at 00:00 UTC (`.github/workflows/weekly-
 
 ## The model
 
-Bills are classified by Google's `gemini-4-hydrogen` at thinking level `HIGH`, in one Batch API job per run. The workflow sets neither value, so it uses the defaults in `scripts/update-personhood.js`.
+Bills are classified by Google's `gemini-4-hydrogen` at thinking level `HIGH`, in one Batch API job per run. A scheduled run sets neither value, so it uses the defaults in `scripts/update-personhood.js`. A manual run can pick another thinking level for that one run (see "Comparing thinking levels" below).
 
 - `GEMINI_MODEL` names another model.
 - `GEMINI_THINKING_LEVEL` is `LOW`, `MEDIUM`, `HIGH` or `XHIGH` for a Gemini 4 model. Leave it empty to use the model's own default. Any other value stops the run before it makes a request.
@@ -105,11 +105,25 @@ A trial run shows what a branch would do with real LegiScan and Gemini calls. It
 The artifact holds:
 
 - `data/`: the data folder as the run left it, without the local database;
-- `validation.md`: the result of the checks. "Result: published" there means a real run would have published. "Result: held" means it would have been held.
+- `validation.md`: the branch and commit, the model and thinking level the run used, and the result of the checks. "Result: published" there means a real run would have published. "Result: held" means it would have been held.
 
 A trial run uses the branch's code and starts from the branch's copy of `data/`. It makes the same LegiScan and Gemini calls as a weekly run. It does not commit or push, does not touch `main` or `tracker-held`, and does not open, close or comment on an issue. If it stops with an error, the job fails and its log says why.
 
-`accept_changes` and `force_review` work in a trial run as they do in a real one. A trial run does not wait for a weekly run, and a weekly run does not wait for a trial run.
+`accept_changes` and `force_review` work in a trial run as they do in a real one. A trial run does not wait for any other run, and no run waits for it, so two trial runs started together run side by side.
+
+### Comparing thinking levels
+
+The Run workflow form has a `thinking_level` list: `default`, `LOW`, `MEDIUM`, `HIGH` and `XHIGH`. The choice sets `GEMINI_THINKING_LEVEL` for that one run. `default` leaves it unset, so the run uses the level set in the code (`HIGH`). A scheduled run always uses the level set in the code.
+
+To compare two levels, for example `HIGH` and `XHIGH`:
+
+1. Start two trial runs from the same branch, one per level. Tick `trial` in both.
+2. Download both artifacts. Each has its own run's id in its name. `validation.md` names the model and the thinking level, and so does `data/run-report.json` (`model`, `thinking_level`).
+3. Compare the two `data/` folders: `state-legislation.json` for the map, `relevant-bills.json` for each bill's classification, and `usage` in `run-report.json` for the tokens each level used.
+
+A trial run classifies what a real run from that branch would classify. On a first run or after a model change, that is every bill. Otherwise it is only new or changed bills, and you tick `force_review` in both runs to send every bill the search returns to the model.
+
+`thinking_level` also works without `trial`. Such a run publishes what the chosen level decided, and later runs go back to the level in the code. Leave it at `default` unless the run is a trial.
 
 ## Testing locally
 
