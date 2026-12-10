@@ -66,6 +66,23 @@ Otherwise the run goes to the `tracker-held` branch, `main` and the website keep
 2. If it looks right: Actions → Weekly Data Update → Run workflow, tick `accept_changes`. That run repeats the update and publishes if every other check passes.
 3. If the only problem was the change limit, doing nothing also works: next week's run publishes on its own when it comes out the same.
 
+## Trying a branch with a trial run
+
+A trial run shows what a branch would do with real LegiScan and Gemini calls. It publishes nothing.
+
+1. Push the branch to GitHub.
+2. Actions → Weekly Data Update → Run workflow. Under "Use workflow from", choose the branch. Tick `trial`.
+3. When the run ends, open its page and download the artifact. Its name is `tracker-trial-` followed by the run's id.
+
+The artifact holds:
+
+- `data/`: the data folder as the run left it, without the local database;
+- `validation.md`: the result of the checks. "Result: published" there means a real run would have published. "Result: held" means it would have been held.
+
+A trial run uses the branch's code and starts from the branch's copy of `data/`. It makes the same LegiScan and Gemini calls as a weekly run. It does not commit or push, does not touch `main` or `tracker-held`, and does not open, close or comment on an issue. If it stops with an error, the job fails and its log says why.
+
+`accept_changes` and `force_review` work in a trial run as they do in a real one. A trial run does not wait for a weekly run, and a weekly run does not wait for a trial run.
+
 ## Testing locally
 
 `npm test` runs the unit tests and an end-to-end run against stubbed LegiScan and Gemini APIs. No keys are needed.

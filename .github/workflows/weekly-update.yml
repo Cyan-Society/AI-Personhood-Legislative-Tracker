@@ -4,6 +4,8 @@ name: Weekly Data Update
 # A run that passes its checks publishes to main, which the website reads.
 # A run that fails them goes to the tracker-held branch, main keeps the last good
 # data, and an issue says what to look at. See docs/automation.md.
+# A manual run with `trial` ticked publishes nothing: it runs from the chosen branch and
+# uploads its result as an artifact.
 
 on:
   schedule:
@@ -19,9 +21,14 @@ on:
         description: "Re-classify every bill, not only new or changed ones"
         type: boolean
         default: false
+      trial:
+        description: "Trial run: update and check from the branch chosen above, upload the result as an artifact, publish nothing"
+        type: boolean
+        default: false
 
+# Trial runs queue only behind each other, so they cannot delay or displace a weekly run.
 concurrency:
-  group: weekly-update
+  group: ${{ inputs.trial && 'weekly-update-trial' || 'weekly-update' }}
   cancel-in-progress: false
 
 permissions:
@@ -43,10 +50,11 @@ jobs:
   update-legislation:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout main
+      # Always main, except a trial run, which checks out the branch it was started on.
+      - name: Checkout main (or the chosen branch for a trial run)
         uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ inputs.trial && github.ref || 'main' }}
           fetch-depth: 0
 
       - name: Setup Node.js
@@ -92,12 +100,13 @@ jobs:
           cat "$RUNNER_TEMP/check.md" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Configure git
+        if: ${{ !inputs.trial }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
       - name: Publish to main
-        if: steps.check.outputs.result == 'pass'
+        if: ${{ !inputs.trial && steps.check.outputs.result == 'pass' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -117,7 +126,7 @@ jobs:
           done
 
       - name: Hold the run and open an issue
-        if: steps.check.outputs.result == 'hold'
+        if: ${{ !inputs.trial && steps.check.outputs.result == 'hold' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -146,8 +155,36 @@ jobs:
             gh issue create --title "Tracker run held for review" --label "$ISSUE_LABEL" --body-file "$RUNNER_TEMP/issue.md"
           fi
 
+      # A trial run ends here. Its data folder (without the local database) and the check's
+      # verdict go into an artifact; nothing is committed, pushed or filed.
+      - name: Collect the trial result
+        if: ${{ inputs.trial }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/trial"
+          cp -r data "$RUNNER_TEMP/trial/data"
+          rm -f "$RUNNER_TEMP/trial/data/"*.db*
+          {
+            echo "Trial run of $GITHUB_REF_NAME at $(git rev-parse HEAD). Nothing was published, held or filed."
+            echo "Below, \"published\" means a real run would have published, and \"held\" means it would have been held."
+            echo
+            cat "$RUNNER_TEMP/check.md"
+          } > "$RUNNER_TEMP/trial/validation.md"
+          {
+            echo
+            echo "Trial run: nothing was published, held or filed. The result is in the artifact tracker-trial-$GITHUB_RUN_ID."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the trial result
+        if: ${{ inputs.trial }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: tracker-trial-${{ github.run_id }}
+          path: ${{ runner.temp }}/trial
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Open an issue if the run broke
-        if: failure()
+        if: ${{ failure() && !inputs.trial }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
