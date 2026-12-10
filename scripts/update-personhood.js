@@ -4,7 +4,8 @@
  * Weekly automation to refresh the AI personhood choropleth.
  * Steps:
  * 1) Pull LegiScan search results for "personhood" across all states.
- * 2) Diff against the prior run to isolate new/changed bills.
+ * 2) Diff against the prior run to isolate new/changed bills. When the last published
+ *    run used another model, every search result and tracked bill is reviewed instead.
  * 3) Use Gemini to filter for AI-personhood context and assign a category
  *    (one Batch API job per run by default; GEMINI_BATCH=0 for direct calls).
  * 4) Keep every relevant bill in data/relevant-bills.json and re-check the ones still alive,
@@ -33,6 +34,7 @@ const {
 } = require("./lib/bill-status");
 const {
   buildClassificationPrompt,
+  resolveThinkingLevel,
   buildGenerateContentRequest,
   parseClassification,
   buildBatchBody,
@@ -78,10 +80,13 @@ function resolveOpSecret(ref) {
 const LEGISCAN_API_KEY = process.env.LEGISCAN_API_KEY || process.env.LEGISCAN_KEY;
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
 const FORCE_REVIEW = ["1", "true", "yes"].includes(String(process.env.FORCE_REVIEW || "").toLowerCase());
-const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash";
+const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-4-hydrogen";
 const GEMINI_BASE = process.env.GEMINI_API_BASE || "https://generativelanguage.googleapis.com";
-// Gemini 3+ only; set GEMINI_THINKING_LEVEL to an empty value when using an older model.
-const GEMINI_THINKING_LEVEL = process.env.GEMINI_THINKING_LEVEL ?? "HIGH";
+// gemini-4-hydrogen takes LOW, MEDIUM, HIGH (its default) or XHIGH; an empty value leaves
+// the model's default. Checked here for every gemini-4-* model, before any request, so a
+// typo stops the run at once and not hours into a batch job. Other model names take the
+// value as given.
+const GEMINI_THINKING_LEVEL = resolveThinkingLevel(GEMINI_MODEL, process.env.GEMINI_THINKING_LEVEL ?? "HIGH");
 // Batch API: half price, asynchronous (24-hour target, usually much faster).
 const GEMINI_USE_BATCH = !["0", "false", "no"].includes(String(process.env.GEMINI_BATCH ?? "1").toLowerCase());
 const GEMINI_BATCH_POLL_SECONDS = Math.max(5, Number(process.env.GEMINI_BATCH_POLL_SECONDS) || 30);
@@ -428,6 +433,11 @@ function saveRunReport(report) {
   lines.push(`- Run started: ${report.started_at}`);
   lines.push(`- Query: ${report.query}`);
   lines.push(`- Model: ${report.model}`);
+  lines.push(
+    report.model_changed
+      ? `- Model changed: true (was ${report.previous_model}; every search result and tracked bill was classified again)`
+      : `- Model changed: false`
+  );
   lines.push(`- Force review: ${report.force_review}`);
   lines.push(`- First run with tracked bills: ${report.bootstrap}`);
   lines.push(`- Total results: ${report.search_total}`);
@@ -541,6 +551,8 @@ async function main() {
     started_at: new Date().toISOString(),
     query: PERSONHOOD_QUERY,
     model: GEMINI_MODEL,
+    previous_model: null,
+    model_changed: false,
     thinking_level: GEMINI_THINKING_LEVEL || null,
     gemini_batch: GEMINI_USE_BATCH,
     force_review: FORCE_REVIEW,
@@ -567,6 +579,11 @@ async function main() {
   const relevantBills = { ...(storedBills || {}) };
   // First run with this file: every known bill gets classified once.
   report.bootstrap = storedBills === null;
+  // The model named in the report this run starts from, which is the published one.
+  // A different model now means the stored classifications are another model's work.
+  const previousModel = loadJson(RUN_REPORT_JSON, {})?.model;
+  report.previous_model = typeof previousModel === "string" && previousModel.trim() ? previousModel.trim() : null;
+  report.model_changed = report.previous_model !== null && report.previous_model !== GEMINI_MODEL;
   const stateBillLinks = {};
   const runId = createRun(db, report.started_at);
   report.run_id = runId;
@@ -576,7 +593,7 @@ async function main() {
   report.search_total = searchResults.length;
   console.log(`Found ${searchResults.length} results for "${PERSONHOOD_QUERY}".`);
 
-  const reviewAll = FORCE_REVIEW || report.bootstrap;
+  const reviewAll = FORCE_REVIEW || report.bootstrap || report.model_changed;
   const toReview = new Map();
   (reviewAll ? searchResults : diffResults(searchResults, previousMap)).forEach((bill) => {
     toReview.set(String(bill.bill_id), bill);
@@ -586,6 +603,14 @@ async function main() {
     Object.values(toHistoryMap(previousHistory)).forEach((bill) => {
       if (!toReview.has(String(bill.bill_id))) toReview.set(String(bill.bill_id), bill);
     });
+  }
+  if (report.model_changed) {
+    // One model for the whole data set: tracked bills are classified again too, including
+    // those from older sessions that the search no longer returns and the re-check skips.
+    Object.values(relevantBills).forEach((record) => {
+      if (!toReview.has(String(record.bill_id))) toReview.set(String(record.bill_id), record);
+    });
+    console.log(`Model changed from ${report.previous_model} to ${GEMINI_MODEL}: reviewing every search result and tracked bill.`);
   }
   report.changed_considered = toReview.size;
 

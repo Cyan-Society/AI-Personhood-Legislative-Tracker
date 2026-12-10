@@ -37,7 +37,11 @@ function makeRepo() {
   return dir;
 }
 
-function runUpdate(dir, fixture) {
+const readCalls = (dir) =>
+  fs.readFileSync(path.join(dir, "calls.log"), "utf8").trim().split("\n").filter(Boolean).map((line) => JSON.parse(line));
+
+// Runs the update against the stubs and returns the logged API calls. Throws if the run exits nonzero.
+function runUpdate(dir, fixture, env = {}) {
   const fixturePath = path.join(dir, "fixture.json");
   const logPath = path.join(dir, "calls.log");
   fs.writeFileSync(fixturePath, JSON.stringify(fixture));
@@ -51,11 +55,20 @@ function runUpdate(dir, fixture) {
       GEMINI_BATCH: "0",
       LITESQL_URL: path.join(dir, "test.db"),
       MOCK_API_FIXTURE: fixturePath,
-      MOCK_API_LOG: logPath
+      MOCK_API_LOG: logPath,
+      ...env
     },
     stdio: "pipe"
   });
-  return fs.readFileSync(logPath, "utf8").trim().split("\n").filter(Boolean).map((line) => JSON.parse(line));
+  return readCalls(dir);
+}
+
+function validate(publishedDir, candidateDir) {
+  return execFileSync(process.execPath, [
+    path.join(REPO, "scripts", "validate-run.js"),
+    "--published", publishedDir,
+    "--candidate", candidateDir
+  ], { env: { PATH: process.env.PATH } }).toString();
 }
 
 describe("weekly update, end to end with stubbed APIs", () => {
@@ -78,29 +91,50 @@ describe("weekly update, end to end with stubbed APIs", () => {
     "NJ A1374": { relevant: false, category: "NO_SPECIFIC_ACTION", summary: "", reason: "immigration terms" }
   };
   const bills = { 100: moOld, 200: caLaw, 300: ohOpen, 400: nyFunctional, 500: njOff };
+  const firstFixture = { search: [caLaw, ohOpen, nyFunctional, njOff].map(searchRow), bills, classifications };
+  // The same search after Ohio's session has ended.
+  const laterFixture = { ...firstFixture, bills: { ...bills, 300: { ...ohOpen, session: session({ sine_die: 1 }) } } };
+  const ALL_BILLS = ["CA SB1159", "MO HB721", "NJ A1374", "NY A06545", "OH HB469"];
+  const geminiCalls = (calls) => calls.filter((c) => c.api === "gemini");
   let dir;
   let firstCalls;
 
-  before(() => {
-    dir = makeRepo();
-    write(dir, "baseline-2025-report.json", baseline);
-    write(dir, "state-legislation.json", {
+  // A repository as the first run finds it: a baseline, a published map and one older bill in history.
+  function seededRepo() {
+    const repo = makeRepo();
+    write(repo, "baseline-2025-report.json", baseline);
+    write(repo, "state-legislation.json", {
       ...baseline,
       "US-MO": { category: "PENDING_LEGISLATION", summary: "HB721.", source: moOld.url, citation: moOld.url },
       "US-OH": { category: "PENDING_LEGISLATION", summary: "HB469.", source: ohOpen.url, citation: ohOpen.url }
     });
-    write(dir, "legiscan-personhood-history.json", { bills: { 100: { ...searchRow(moOld), change_hash: "old" } } });
-    firstCalls = runUpdate(dir, {
-      search: [caLaw, ohOpen, nyFunctional, njOff].map(searchRow),
-      bills,
-      classifications
-    });
+    write(repo, "legiscan-personhood-history.json", { bills: { 100: { ...searchRow(moOld), change_hash: "old" } } });
+    return repo;
+  }
+
+  before(() => {
+    dir = seededRepo();
+    firstCalls = runUpdate(dir, firstFixture);
   });
 
   test("the first run classifies searched bills and older bills from history", () => {
-    const classified = firstCalls.filter((c) => c.api === "gemini").map((c) => c.bill).sort();
-    assert.deepStrictEqual(classified, ["CA SB1159", "MO HB721", "NJ A1374", "NY A06545", "OH HB469"]);
+    const classified = geminiCalls(firstCalls).map((c) => c.bill).sort();
+    assert.deepStrictEqual(classified, ALL_BILLS);
     assert.strictEqual(read(dir, "run-report.json").bootstrap, true);
+  });
+
+  test("requests go to gemini-4-hydrogen at thinking level HIGH by default", () => {
+    geminiCalls(firstCalls).forEach((call) => {
+      assert.strictEqual(call.model, "gemini-4-hydrogen");
+      assert.strictEqual(call.method, "generateContent");
+      assert.strictEqual(call.thinking, "HIGH");
+    });
+    const report = read(dir, "run-report.json");
+    assert.strictEqual(report.model, "gemini-4-hydrogen");
+    assert.strictEqual(report.thinking_level, "HIGH");
+    // No earlier report, so there is no model to compare with.
+    assert.strictEqual(report.previous_model, null);
+    assert.strictEqual(report.model_changed, false);
   });
 
   test("states follow LegiScan status, not Gemini's stage guess", () => {
@@ -131,29 +165,129 @@ describe("weekly update, end to end with stubbed APIs", () => {
         "US-OH": { category: "PENDING_LEGISLATION", summary: "x", source: "x" }
       })
     );
-    const out = execFileSync(process.execPath, [
-      path.join(REPO, "scripts", "validate-run.js"),
-      "--published", published,
-      "--candidate", path.join(dir, "data")
-    ], { env: { PATH: process.env.PATH } }).toString();
+    const out = validate(published, path.join(dir, "data"));
     assert.match(out, /Result: published/);
     assert.match(out, /US-CA: NO_SPECIFIC_ACTION → ENACTED_ANTI_PERSONHOOD/);
     assert.match(out, /US-MO: PENDING_LEGISLATION → FAILED_ATTEMPTS/);
   });
 
   test("a later run re-checks open bills and moves a state when its session ends", () => {
-    const calls = runUpdate(dir, {
-      search: [caLaw, ohOpen, nyFunctional, njOff].map(searchRow),
-      bills: { ...bills, 300: { ...ohOpen, session: session({ sine_die: 1 }) } },
-      classifications
-    });
-    // Unchanged hashes: no Gemini calls. Only the open bills are re-fetched.
-    assert.deepStrictEqual(calls.filter((c) => c.api === "gemini"), []);
+    const calls = runUpdate(dir, laterFixture);
+    // Unchanged hashes and the same model: no Gemini calls. Only the open bills are re-fetched.
+    assert.deepStrictEqual(geminiCalls(calls), []);
     const fetchedIds = calls.filter((c) => c.op === "getBill").map((c) => c.id).sort();
     assert.deepStrictEqual(fetchedIds, ["300", "400"]);
     const report = read(dir, "run-report.json");
     assert.deepStrictEqual(report.stage_changes, [{ state: "OH", bill_number: "HB469", from: "PENDING", to: "FAILED" }]);
     assert.deepStrictEqual(report.state_changes, [{ state: "OH", from: "PENDING_LEGISLATION", to: "FAILED_ATTEMPTS" }]);
     assert.strictEqual(read(dir, "state-legislation.json")["US-OH"].category, "FAILED_ATTEMPTS");
+    assert.strictEqual(report.previous_model, "gemini-4-hydrogen");
+    assert.strictEqual(report.model_changed, false);
+  });
+
+  test("a run after a model change classifies every search result and every tracked bill again", () => {
+    // The published report names another model, as it does on the first run after a switch.
+    const published = fs.mkdtempSync(path.join(os.tmpdir(), "tracker-published-"));
+    fs.copyFileSync(path.join(dir, "data", "state-legislation.json"), path.join(published, "state-legislation.json"));
+    write(dir, "run-report.json", { ...read(dir, "run-report.json"), model: "gemini-3.8-flash" });
+
+    const calls = runUpdate(dir, laterFixture);
+    // MO HB721 is tracked, final and from an older session: no search returns it and the
+    // weekly re-check skips it, so only the model change sends it to Gemini.
+    assert.deepStrictEqual(geminiCalls(calls).map((c) => c.bill).sort(), ALL_BILLS);
+    geminiCalls(calls).forEach((call) => assert.strictEqual(call.model, "gemini-4-hydrogen"));
+    const fetchedIds = calls.filter((c) => c.op === "getBill").map((c) => c.id).sort();
+    assert.deepStrictEqual(fetchedIds, ["100", "200", "300", "400", "500"]);
+
+    const report = read(dir, "run-report.json");
+    assert.strictEqual(report.model, "gemini-4-hydrogen");
+    assert.strictEqual(report.previous_model, "gemini-3.8-flash");
+    assert.strictEqual(report.model_changed, true);
+    assert.strictEqual(report.force_review, false);
+    assert.strictEqual(report.changed_considered, 5);
+    assert.strictEqual(report.refreshed_count, 0);
+    assert.strictEqual(report.error_count, 0);
+    assert.match(fs.readFileSync(path.join(dir, "data", "run-report.md"), "utf8"), /Model changed: true \(was gemini-3\.8-flash;/);
+
+    // Same answers from the new model: the same bills stay tracked and the run passes its checks.
+    assert.deepStrictEqual(Object.keys(read(dir, "relevant-bills.json").bills), ["100", "200", "300", "400"]);
+    assert.deepStrictEqual(report.state_changes, []);
+    const out = validate(published, path.join(dir, "data"));
+    assert.match(out, /Result: published/);
+    assert.match(out, /State changes:\n- None/);
+  });
+
+  test("the run after that review is back to new or changed bills only", () => {
+    const calls = runUpdate(dir, laterFixture);
+    assert.deepStrictEqual(geminiCalls(calls), []);
+    const report = read(dir, "run-report.json");
+    assert.strictEqual(report.previous_model, "gemini-4-hydrogen");
+    assert.strictEqual(report.model_changed, false);
+    assert.match(fs.readFileSync(path.join(dir, "data", "run-report.md"), "utf8"), /Model changed: false/);
+  });
+
+  test("a bill the new model no longer finds relevant leaves the tracked bills, and the checks still decide", () => {
+    const repo = seededRepo();
+    runUpdate(repo, firstFixture);
+    const published = fs.mkdtempSync(path.join(os.tmpdir(), "tracker-published-"));
+    fs.copyFileSync(path.join(repo, "data", "state-legislation.json"), path.join(published, "state-legislation.json"));
+    write(repo, "run-report.json", { ...read(repo, "run-report.json"), model: "gemini-3.8-flash" });
+
+    runUpdate(repo, {
+      ...firstFixture,
+      classifications: { ...classifications, "MO HB721": { relevant: false, category: "NO_SPECIFIC_ACTION", summary: "", reason: "not about AI" } }
+    });
+    const report = read(repo, "run-report.json");
+    assert.strictEqual(report.model_changed, true);
+    assert.deepStrictEqual(report.removed, [{ state: "MO", bill_number: "HB721", reason: "not about AI" }]);
+    assert.deepStrictEqual(Object.keys(read(repo, "relevant-bills.json").bills), ["200", "300", "400"]);
+    // Missouri had only that bill, so it leaves the map, and a state leaving the map is held.
+    const out = validate(published, path.join(repo, "data"));
+    assert.match(out, /Result: held/);
+    assert.match(out, /US-MO: removed from the map/);
+  });
+
+  test("GEMINI_MODEL still overrides the default, and other models take the thinking level as given", () => {
+    const repo = seededRepo();
+    const calls = runUpdate(repo, firstFixture, { GEMINI_MODEL: "gemini-3.8-flash", GEMINI_THINKING_LEVEL: "minimal" });
+    assert.strictEqual(geminiCalls(calls).length, 5);
+    geminiCalls(calls).forEach((call) => {
+      assert.strictEqual(call.model, "gemini-3.8-flash");
+      assert.strictEqual(call.thinking, "MINIMAL");
+    });
+    assert.strictEqual(read(repo, "run-report.json").model, "gemini-3.8-flash");
+  });
+
+  test("a thinking level the model rejects stops the run before any request", () => {
+    const repo = seededRepo();
+    let failure = null;
+    try {
+      runUpdate(repo, firstFixture, { GEMINI_THINKING_LEVEL: "MINIMAL" });
+    } catch (err) {
+      failure = err;
+    }
+    assert.ok(failure, "the run should have stopped");
+    assert.match(String(failure.stderr), /Thinking level "MINIMAL" is not valid for gemini-4-hydrogen/);
+    assert.deepStrictEqual(readCalls(repo), []);
+    assert.strictEqual(fs.existsSync(path.join(repo, "data", "run-report.json")), false);
+  });
+
+  test("the Batch API path classifies through one finished batch job", () => {
+    const repo = seededRepo();
+    const calls = runUpdate(repo, firstFixture, { GEMINI_BATCH: "1" });
+    assert.deepStrictEqual(geminiCalls(calls).map((c) => c.bill).sort(), ALL_BILLS);
+    geminiCalls(calls).forEach((call) => {
+      assert.strictEqual(call.model, "gemini-4-hydrogen");
+      assert.strictEqual(call.method, "batchGenerateContent");
+      assert.strictEqual(call.thinking, "HIGH");
+    });
+    const report = read(repo, "run-report.json");
+    assert.strictEqual(report.gemini_batch, true);
+    assert.strictEqual(report.error_count, 0);
+    assert.deepStrictEqual(Object.keys(read(repo, "relevant-bills.json").bills), ["100", "200", "300", "400"]);
+    const state = read(repo, "state-legislation.json");
+    assert.strictEqual(state["US-CA"].category, "ENACTED_ANTI_PERSONHOOD");
+    assert.strictEqual(state["US-MO"].category, "FAILED_ATTEMPTS");
+    assert.strictEqual(state["US-OH"].category, "PENDING_LEGISLATION");
   });
 });

@@ -37,8 +37,28 @@ function buildClassificationPrompt(bill) {
   ].join("\n");
 }
 
-// thinkingLevel is LOW, MEDIUM or HIGH and only works on Gemini 3+ models;
-// pass an empty value to leave thinking at the model default.
+// The thinking levels gemini-4-hydrogen accepts on generateContent (Google's model
+// guide, read 2026-12-10). HIGH is its default. MINIMAL, which older models took,
+// gets an HTTP 400. The same list is applied to every gemini-4-* model name, though
+// Google's notes say some of them (Carbon, Argon) stop at HIGH.
+const GEMINI_4_THINKING_LEVELS = ["LOW", "MEDIUM", "HIGH", "XHIGH"];
+
+// Returns the thinking level to send for a model, or "" to leave the model's default.
+// For a gemini-4-* model the level must be LOW, MEDIUM, HIGH or XHIGH (any case) or
+// empty; anything else throws, so a typo stops the run before the first request.
+// Other model names take the level as given, with no check.
+function resolveThinkingLevel(model, level) {
+  if (!/^gemini-4-/i.test(String(model ?? "").trim())) return level ?? "";
+  const wanted = String(level ?? "").trim().toUpperCase();
+  if (!wanted || GEMINI_4_THINKING_LEVELS.includes(wanted)) return wanted;
+  throw new Error(
+    `Thinking level "${level}" is not valid for ${model}: set GEMINI_THINKING_LEVEL to ` +
+      `${GEMINI_4_THINKING_LEVELS.join(", ")}, or leave it empty for the model's default`
+  );
+}
+
+// thinkingLevel is sent in upper case; an empty value leaves thinking at the model's
+// default. See resolveThinkingLevel for the levels a model accepts.
 function buildGenerateContentRequest(prompt, thinkingLevel) {
   const request = { contents: [{ parts: [{ text: prompt }] }] };
   if (thinkingLevel) {
@@ -50,11 +70,16 @@ function buildGenerateContentRequest(prompt, thinkingLevel) {
 }
 
 function parseClassification(response) {
+  const candidate = response?.candidates?.[0];
   const rawText =
-    response?.candidates?.[0]?.content?.parts
+    candidate?.content?.parts
       ?.filter((part) => !part.thought)
       .map((part) => part.text)
       .join("") || "";
+  if (!rawText.trim()) {
+    // finishReason says why: MAX_TOKENS, SAFETY, RECITATION and so on.
+    throw new Error(`Gemini reply has no text (finishReason: ${candidate?.finishReason || "not given"})`);
+  }
   const parsed = JSON.parse(extractJson(rawText));
   if (typeof parsed.relevant !== "boolean") {
     throw new Error(`Gemini reply must set relevant to true or false, got ${JSON.stringify(parsed.relevant)}`);
@@ -111,7 +136,9 @@ function readBatchResults(operation) {
 }
 
 module.exports = {
+  GEMINI_4_THINKING_LEVELS,
   buildClassificationPrompt,
+  resolveThinkingLevel,
   buildGenerateContentRequest,
   parseClassification,
   buildBatchBody,

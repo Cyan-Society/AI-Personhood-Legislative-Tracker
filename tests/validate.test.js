@@ -91,6 +91,35 @@ describe("validateRun", () => {
     assert.strictEqual(validateRun({ published, candidate, held: different, currentYear: YEAR }).result, "hold");
   });
 
+  test("a full review after a model change gets the same checks as any other run", () => {
+    const modelChange = { model: "gemini-4-hydrogen", previous_model: "gemini-3.8-flash", model_changed: true };
+
+    const bills = { 10: passedBill };
+    const small = computeStateData(published.state, bills, YEAR);
+    const smallOutcome = validateRun({ published, candidate: candidateFrom(small, bills, modelChange), currentYear: YEAR });
+    assert.strictEqual(smallOutcome.result, "pass", smallOutcome.problems.join("; "));
+
+    const many = {
+      ...published.state,
+      "US-MO": entry("FAILED_ATTEMPTS"),
+      "US-OH": entry("FAILED_ATTEMPTS"),
+      "US-SC": entry("FAILED_ATTEMPTS"),
+      "US-TN": entry("FAILED_ATTEMPTS")
+    };
+    const candidate = candidateFrom(many, {}, modelChange);
+    const held = validateRun({ published, candidate, currentYear: YEAR });
+    assert.strictEqual(held.result, "hold");
+    assert.ok(held.problems.some((p) => p.includes("more than the weekly limit of 3")));
+    assert.strictEqual(validateRun({ published, candidate, held: { state: many }, currentYear: YEAR }).result, "pass");
+    assert.strictEqual(validateRun({ published, candidate, acceptChanges: true, currentYear: YEAR }).result, "pass");
+
+    const worded = { 10: { ...passedBill, summary: "This enacted bill says AI is not a person." } };
+    const wordedState = computeStateData(published.state, worded, YEAR);
+    const wordedOutcome = validateRun({ published, candidate: candidateFrom(wordedState, worded, modelChange), currentYear: YEAR });
+    assert.strictEqual(wordedOutcome.result, "hold");
+    assert.ok(wordedOutcome.problems.some((p) => p.includes('summary says "enacted"')));
+  });
+
   test("a site summary that disagrees with the map is held", () => {
     const candidate = candidateFrom(published.state);
     candidate.siteSummary.counts.ENACTED_ANTI_PERSONHOOD = 5;

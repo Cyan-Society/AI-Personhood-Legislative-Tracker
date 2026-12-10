@@ -1,7 +1,9 @@
 const { test, describe } = require("node:test");
 const assert = require("node:assert");
 const {
+  GEMINI_4_THINKING_LEVELS,
   buildClassificationPrompt,
+  resolveThinkingLevel,
   buildGenerateContentRequest,
   parseClassification,
   buildBatchBody,
@@ -29,6 +31,45 @@ describe("Gemini helpers", () => {
       assert.doesNotMatch(prompt, /"status"|"status_date"|"completed"|"last_action"/);
       assert.doesNotMatch(prompt, /General Order/);
       assert.match(prompt, /Do not say whether the bill is active, pending/);
+    });
+  });
+
+  describe("resolveThinkingLevel", () => {
+    test("should accept the four Gemini 4 levels in any case and return them in upper case", () => {
+      assert.deepStrictEqual(GEMINI_4_THINKING_LEVELS, ["LOW", "MEDIUM", "HIGH", "XHIGH"]);
+      for (const level of GEMINI_4_THINKING_LEVELS) {
+        assert.strictEqual(resolveThinkingLevel("gemini-4-hydrogen", level), level);
+        assert.strictEqual(resolveThinkingLevel("gemini-4-hydrogen", level.toLowerCase()), level);
+      }
+      assert.strictEqual(resolveThinkingLevel("gemini-4-hydrogen", " xHigh "), "XHIGH");
+      // The rule covers every gemini-4-* name, not only the default model.
+      assert.strictEqual(resolveThinkingLevel("gemini-4-other", "medium"), "MEDIUM");
+      assert.throws(() => resolveThinkingLevel("gemini-4-other", "MINIMAL"), /not valid for gemini-4-other/);
+    });
+
+    test("should accept an empty value as the model's default", () => {
+      for (const empty of ["", "  ", undefined, null]) {
+        assert.strictEqual(resolveThinkingLevel("gemini-4-hydrogen", empty), "");
+      }
+      assert.strictEqual(buildGenerateContentRequest("hi", resolveThinkingLevel("gemini-4-hydrogen", "")).generationConfig, undefined);
+    });
+
+    test("should reject anything else for a Gemini 4 model, naming the value and the model", () => {
+      for (const bad of ["MINIMAL", "minimal", "HIHG", "X-HIGH", "none", "0", "16384"]) {
+        assert.throws(
+          () => resolveThinkingLevel("gemini-4-hydrogen", bad),
+          (err) => err.message.includes(`"${bad}"`) && /gemini-4-hydrogen/.test(err.message) && /LOW, MEDIUM, HIGH, XHIGH/.test(err.message),
+          bad
+        );
+      }
+    });
+
+    test("should pass the level through unchanged for other models", () => {
+      assert.strictEqual(resolveThinkingLevel("gemini-3.8-flash", "MINIMAL"), "MINIMAL");
+      assert.strictEqual(resolveThinkingLevel("gemini-3.8-flash", "high"), "high");
+      assert.strictEqual(resolveThinkingLevel("gemini-2.5-pro", ""), "");
+      assert.strictEqual(resolveThinkingLevel("gemini-2.5-pro", undefined), "");
+      assert.strictEqual(resolveThinkingLevel("some-other-model", "anything"), "anything");
     });
   });
 
@@ -64,6 +105,20 @@ describe("Gemini helpers", () => {
 
     test("should throw when there is no JSON", () => {
       assert.throws(() => parseClassification(modelReply("no idea")));
+    });
+
+    test("should name the finish reason when the reply has no text", () => {
+      const cutOff = { candidates: [{ finishReason: "MAX_TOKENS", content: { parts: [{ thought: true, text: "thinking..." }] } }] };
+      assert.throws(() => parseClassification(cutOff), /no text \(finishReason: MAX_TOKENS\)/);
+      const blocked = { candidates: [{ finishReason: "SAFETY" }] };
+      assert.throws(() => parseClassification(blocked), /no text \(finishReason: SAFETY\)/);
+      const blank = { candidates: [{ finishReason: "STOP", content: { parts: [{ text: "  \n" }] } }] };
+      assert.throws(() => parseClassification(blank), /no text \(finishReason: STOP\)/);
+    });
+
+    test("should still say so when an empty reply carries no finish reason", () => {
+      assert.throws(() => parseClassification({}), /no text \(finishReason: not given\)/);
+      assert.throws(() => parseClassification({ candidates: [] }), /no text \(finishReason: not given\)/);
     });
 
     test("should reject a relevant value that is not a boolean", () => {

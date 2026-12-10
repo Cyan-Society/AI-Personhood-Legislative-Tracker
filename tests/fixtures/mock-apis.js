@@ -1,12 +1,29 @@
 /**
  * Preloaded with `node -r` by the end-to-end test: answers LegiScan and Gemini calls
  * from MOCK_API_FIXTURE (a JSON file) and logs every call to MOCK_API_LOG.
+ * Each Gemini log entry carries the model and method from the request path and the
+ * thinking level from the request body.
  */
 const fs = require("fs");
 
 const fixture = JSON.parse(fs.readFileSync(process.env.MOCK_API_FIXTURE, "utf8"));
 const log = (entry) => fs.appendFileSync(process.env.MOCK_API_LOG, `${JSON.stringify(entry)}\n`);
 const json = (body) => ({ ok: true, status: 200, json: async () => body, text: async () => JSON.stringify(body) });
+
+// Answers one generateContent request from the fixture and logs it.
+function classify(request, model, method) {
+  const prompt = request.contents[0].parts[0].text;
+  const data = JSON.parse(prompt.slice(prompt.indexOf("Bill data: ") + "Bill data: ".length));
+  const bill = `${data.state} ${data.bill_number}`;
+  log({
+    api: "gemini",
+    model,
+    method,
+    thinking: request.generationConfig?.thinkingConfig?.thinkingLevel ?? null,
+    bill
+  });
+  return { candidates: [{ content: { parts: [{ text: JSON.stringify(fixture.classifications[bill]) }] } }] };
+}
 
 global.fetch = async (url, options = {}) => {
   const target = new URL(url);
@@ -28,11 +45,26 @@ global.fetch = async (url, options = {}) => {
     }
   }
   if (target.hostname === "generativelanguage.googleapis.com") {
-    const prompt = JSON.parse(options.body).contents[0].parts[0].text;
-    const data = JSON.parse(prompt.slice(prompt.indexOf("Bill data: ") + "Bill data: ".length));
-    log({ api: "gemini", bill: `${data.state} ${data.bill_number}` });
-    const answer = fixture.classifications[`${data.state} ${data.bill_number}`];
-    return json({ candidates: [{ content: { parts: [{ text: JSON.stringify(answer) }] } }] });
+    const match = /^\/v1beta\/models\/([^/:]+):(generateContent|batchGenerateContent)$/.exec(target.pathname);
+    if (match) {
+      const [, model, method] = match;
+      const body = JSON.parse(options.body);
+      if (method === "generateContent") return json(classify(body, model, method));
+      // A batch job that has already finished when it is submitted, so the run never polls.
+      return json({
+        name: "batches/test-batch",
+        done: true,
+        metadata: { state: "BATCH_STATE_SUCCEEDED" },
+        response: {
+          inlinedResponses: {
+            inlinedResponses: body.batch.input_config.requests.requests.map(({ request, metadata }) => ({
+              metadata,
+              response: classify(request, model, method)
+            }))
+          }
+        }
+      });
+    }
   }
   throw new Error(`Unexpected request in test: ${url}`);
 };

@@ -5,11 +5,32 @@ The tracker updates itself every Sunday at 00:00 UTC (`.github/workflows/weekly-
 ## What a run does
 
 1. Searches LegiScan for this year's AI personhood bills (`scripts/update-personhood.js`).
-2. Sends new or changed bills to Gemini, which decides whether a bill is relevant and what kind it is: anti-personhood, or functional regulation (such as keeping licensed titles for humans).
+2. Sends new or changed bills to Gemini (model `gemini-4-hydrogen`), which decides whether a bill is relevant and what kind it is: anti-personhood, or functional regulation (such as keeping licensed titles for humans).
 3. Re-fetches every tracked bill that can still pass or die, searched or not, so a bill that dies when its session ends is noticed.
 4. Recomputes every state from scratch: the best-ranked of its 2025 report entry (`data/baseline-2025-report.json`) and its bills (`data/relevant-bills.json`).
 5. Writes `data/state-legislation.json` (the map), `data/site-summary.json` (counts and names for the website's text), the run report and the search history.
 6. Checks the result (`scripts/validate-run.js`) and either publishes it or holds it.
+
+## The model
+
+Bills are classified by Google's `gemini-4-hydrogen` at thinking level `HIGH`, in one Batch API job per run. The workflow sets neither value, so it uses the defaults in `scripts/update-personhood.js`.
+
+- `GEMINI_MODEL` names another model.
+- `GEMINI_THINKING_LEVEL` is `LOW`, `MEDIUM`, `HIGH` or `XHIGH` for a Gemini 4 model. Leave it empty to use the model's own default. Any other value stops the run before it makes a request.
+- `GEMINI_BATCH=0` makes one direct call per bill instead of a batch job.
+
+### When the model changes
+
+Every run writes the name of its model into `data/run-report.json`. The next run reads that name. If it differs from the model now in use, the run reviews everything once:
+
+- every bill the search returns and every tracked bill in `data/relevant-bills.json` goes to the new model, including tracked bills from older sessions;
+- the report records `model_changed: true` and the old name in `previous_model`.
+
+This keeps every published classification the work of one model. Nobody has to start it.
+
+The usual checks still decide whether that run publishes. A new model can judge a bill differently, so more than 3 states may change category, and the run is then held like any other. While it is held, `main` still names the old model, so the next run reviews everything again.
+
+`FORCE_REVIEW=1` (the `force_review` box) is not needed for a model change. It re-classifies every bill the search returns and leaves tracked bills that the search no longer returns as they are.
 
 ## How a bill's stage is decided
 

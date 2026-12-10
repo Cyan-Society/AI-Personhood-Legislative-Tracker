@@ -16,11 +16,11 @@ The AI Personhood Legislative Tracker monitors and visualizes legislation regard
     *   `GEMINI_API_KEY`: API key for the Gemini model used in classification.
     *   `LITESQL_URL`: Path to the SQLite database (default: `./data/personhood.db`).
     *   `LITESQL_EXPORT_PATH`: Path for JSON export (default: `data/state-legislation.json`).
-    *   `GEMINI_MODEL` (Optional): Specific model version (default `gemini-3.8-flash`).
-    *   `GEMINI_THINKING_LEVEL` (Optional): `LOW`, `MEDIUM` or `HIGH` (default `HIGH`); leave empty for pre-Gemini-3 models.
+    *   `GEMINI_MODEL` (Optional): Model used for classification (default `gemini-4-hydrogen`).
+    *   `GEMINI_THINKING_LEVEL` (Optional): `LOW`, `MEDIUM`, `HIGH` or `XHIGH` for Gemini 4 models (default `HIGH`); leave empty for the model's own default. Any other value stops the run before it makes a request.
     *   `GEMINI_BATCH` (Optional): `1` (default) classifies all bills in one Batch API job at half price; `0` makes direct calls.
     *   `GEMINI_BATCH_POLL_SECONDS` / `GEMINI_BATCH_MAX_WAIT_MINUTES` (Optional): batch polling interval (default 30, minimum 5) and how long to wait before cancelling (default 300).
-    *   `FORCE_REVIEW` (Optional): Set to `1` to force re-classification of all data.
+    *   `FORCE_REVIEW` (Optional): Set to `1` to re-classify every bill the search returns, not only new or changed ones. Not needed after a model change, which is handled automatically (see below).
 
 3.  **Database Initialization:**
     Run migrations to set up the SQLite schema:
@@ -43,10 +43,12 @@ npm run update
 
 ### **Process:**
 1.  **Fetch:** Queries the LegiScan API for bills matching: `personhood AND ("artificial intelligence" OR AI OR artificial OR computational OR digital)`.
-2.  **Classify:** Uses the Gemini API to classify the relevance and status of the fetched bills.
+2.  **Classify:** Uses the Gemini API to classify the relevance and status of the fetched bills. If the model differs from the one named in the last `data/run-report.json`, every search result and every tracked bill is classified again, and the report records `model_changed` and `previous_model`.
 3.  **Store:** Saves the results into the SQLite database (`raw_bills`, `classifications`, `runs`).
 4.  **Snapshot:** Updates the current status for each state in the `state_snapshots` table.
 5.  **Export:** Generates a static JSON file (`data/state-legislation.json`) and reports (`data/run-report.json`, `data/run-report.md`).
+
+The weekly GitHub Action and its checks are described in `docs/automation.md`.
 
 ## Database Management (LiteSQL)
 
