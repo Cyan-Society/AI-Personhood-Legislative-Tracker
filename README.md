@@ -17,7 +17,7 @@ Run the automation to update the legislative data:
     ```bash
     npm run update
     ```
-    This fetches new bills, classifies them, updates the database, and generates `data/state-legislation.json` and `data/run-report.md`.
+    This fetches new bills and their text, classifies them from that text, updates the database, and generates `data/state-legislation.json` and `data/run-report.md`.
 
 ## 🌐 For Web Developers (Integrating the Choropleth)
 The core output for web integration is `data/state-legislation.json`, which contains the categorized status of AI personhood legislation for each US state.
@@ -40,6 +40,10 @@ The `data/state-legislation.json` file is a JSON object where keys are GeoIDs (e
 *   `source`: URL to the bill or relevant source.
 *   `citation`: Text for citation or alternative source URL.
 
+An entry that comes from a tracked bill also has `basis` (`"bill"`), `bill_id`, `bill_number`, `legiscan_status` and `status_date`, and two optional fields:
+*   `judged_from`: `"text"` when the bill was classified from its own text, `"title"` when only its title and description were available.
+*   `text_link`: the text document on the state's own site, when there is one.
+
 Example:
 ```json
 {
@@ -54,6 +58,7 @@ Example:
 
 ## ⚙️ Development & Testing
 *   **Full Details:** Refer to `GEMINI.md` for in-depth technical documentation.
+*   **Daily Run:** `docs/automation.md` explains the daily GitHub Action, the Gemini model it uses (`gemini-4-hydrogen` by default), what the model reads (the bill's text, with a quote checked against it), and how to try a branch with a trial run that publishes nothing.
 *   **Run Tests:**
     ```bash
     npm test

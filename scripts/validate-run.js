@@ -1,16 +1,19 @@
 #!/usr/bin/env node
 
 /**
- * Checks a finished weekly run before it publishes.
+ * Checks a finished run before it publishes.
  *   node scripts/validate-run.js --published DIR --candidate DIR [--held DIR]
- *     [--accept-changes] [--max-changes N] [--summary FILE]
+ *     [--accept-changes] [--max-changes N] [--summary FILE] [--notes FILE]
  * Prints the outcome, writes result=pass|hold to $GITHUB_OUTPUT when set, and exits 0
  * either way. A nonzero exit means the check itself could not run.
+ * --summary gets the verdict, which is also the text of the issue for a held run.
+ * --notes gets what the run read and what it could not tell, which decides nothing
+ * and stays out of that issue so that the issue changes only when the verdict does.
  */
 
 const fs = require("fs");
 const path = require("path");
-const { validateRun, formatSummary, DEFAULT_MAX_CHANGES } = require("./lib/validate");
+const { validateRun, formatSummary, formatNotes, DEFAULT_MAX_CHANGES } = require("./lib/validate");
 
 function parseArgs(argv) {
   const args = { acceptChanges: false, maxChanges: DEFAULT_MAX_CHANGES };
@@ -21,6 +24,7 @@ function parseArgs(argv) {
     else if (flag === "--candidate") args.candidate = argv[++i];
     else if (flag === "--held") args.held = argv[++i];
     else if (flag === "--summary") args.summary = argv[++i];
+    else if (flag === "--notes") args.notes = argv[++i];
     else if (flag === "--max-changes") args.maxChanges = Number(argv[++i]);
     else throw new Error(`Unknown argument ${flag}`);
   }
@@ -57,8 +61,10 @@ function main() {
   });
 
   const summary = formatSummary(outcome);
-  process.stdout.write(summary);
+  const notes = formatNotes(candidate.report);
+  process.stdout.write(`${summary}\n${notes}`);
   if (args.summary) fs.writeFileSync(args.summary, summary, "utf8");
+  if (args.notes) fs.writeFileSync(args.notes, notes, "utf8");
   if (process.env.GITHUB_OUTPUT) {
     fs.appendFileSync(process.env.GITHUB_OUTPUT, `result=${outcome.result}\nchanges=${outcome.changes.length}\n`);
   }

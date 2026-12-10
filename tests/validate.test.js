@@ -1,6 +1,6 @@
 const { test, describe } = require("node:test");
 const assert = require("node:assert");
-const { validateRun, STAGE_WORDS } = require("../scripts/lib/validate");
+const { validateRun, formatNotes, STAGE_WORDS } = require("../scripts/lib/validate");
 const { computeStateData, buildSiteSummary } = require("../scripts/lib/bill-status");
 
 const YEAR = 2026;
@@ -91,6 +91,71 @@ describe("validateRun", () => {
     assert.strictEqual(validateRun({ published, candidate, held: different, currentYear: YEAR }).result, "hold");
   });
 
+  test("the note about a limit that was not applied is true whether the run publishes or is held", () => {
+    const state = {
+      ...published.state,
+      "US-MO": entry("FAILED_ATTEMPTS"),
+      "US-OH": entry("FAILED_ATTEMPTS"),
+      "US-SC": entry("FAILED_ATTEMPTS"),
+      "US-TN": entry("FAILED_ATTEMPTS")
+    };
+    const overLimit = "4 states changed category, more than the limit of 3 for one run";
+    const reproduced = validateRun({ published, candidate: candidateFrom(state), held: { state }, currentYear: YEAR });
+    assert.strictEqual(reproduced.result, "pass");
+    assert.strictEqual(reproduced.capNote, `${overLimit}. That is allowed here because this run came out the same as the last held run.`);
+    const accepted = validateRun({ published, candidate: candidateFrom(state), acceptChanges: true, currentYear: YEAR });
+    assert.strictEqual(accepted.capNote, `${overLimit}. That is allowed here because the run was started with accept_changes.`);
+
+    // Reproduced, but a bill failed: the run is held for that, and the note must not say it published.
+    const heldAnyway = validateRun({
+      published,
+      candidate: candidateFrom(state, {}, { error_count: 1 }),
+      held: { state },
+      currentYear: YEAR
+    });
+    assert.strictEqual(heldAnyway.result, "hold");
+    assert.deepStrictEqual(heldAnyway.problems, ["1 bill(s) failed to fetch or classify"]);
+    assert.strictEqual(heldAnyway.capNote, reproduced.capNote);
+    assert.doesNotMatch(heldAnyway.capNote, /publish/);
+  });
+
+  test("a full review after a model change gets the same checks as any other run", () => {
+    const modelChange = { model: "gemini-4-hydrogen", previous_model: "gemini-3.8-flash", model_changed: true };
+
+    const bills = { 10: passedBill };
+    const small = computeStateData(published.state, bills, YEAR);
+    const smallOutcome = validateRun({ published, candidate: candidateFrom(small, bills, modelChange), currentYear: YEAR });
+    assert.strictEqual(smallOutcome.result, "pass", smallOutcome.problems.join("; "));
+
+    const many = {
+      ...published.state,
+      "US-MO": entry("FAILED_ATTEMPTS"),
+      "US-OH": entry("FAILED_ATTEMPTS"),
+      "US-SC": entry("FAILED_ATTEMPTS"),
+      "US-TN": entry("FAILED_ATTEMPTS")
+    };
+    const candidate = candidateFrom(many, {}, modelChange);
+    const held = validateRun({ published, candidate, currentYear: YEAR });
+    assert.strictEqual(held.result, "hold");
+    assert.ok(held.problems.some((p) => p.includes("more than the limit of 3 for one run")));
+    assert.strictEqual(validateRun({ published, candidate, held: { state: many }, currentYear: YEAR }).result, "pass");
+    assert.strictEqual(validateRun({ published, candidate, acceptChanges: true, currentYear: YEAR }).result, "pass");
+
+    const worded = { 10: { ...passedBill, summary: "This enacted bill says AI is not a person." } };
+    const wordedState = computeStateData(published.state, worded, YEAR);
+    const wordedOutcome = validateRun({ published, candidate: candidateFrom(wordedState, worded, modelChange), currentYear: YEAR });
+    assert.strictEqual(wordedOutcome.result, "hold");
+    assert.ok(wordedOutcome.problems.some((p) => p.includes('summary says "enacted"')));
+  });
+
+  test("a report that carries token usage is accepted as before", () => {
+    const usage = { requests: 5, input_tokens: 1000, output_tokens: 150, thinking_tokens: 2500, total_tokens: 3650, requests_without_usage: 1 };
+    const bills = { 10: passedBill };
+    const state = computeStateData(published.state, bills, YEAR);
+    const outcome = validateRun({ published, candidate: candidateFrom(state, bills, { usage }), currentYear: YEAR });
+    assert.strictEqual(outcome.result, "pass", outcome.problems.join("; "));
+  });
+
   test("a site summary that disagrees with the map is held", () => {
     const candidate = candidateFrom(published.state);
     candidate.siteSummary.counts.ENACTED_ANTI_PERSONHOOD = 5;
@@ -131,5 +196,45 @@ describe("validateRun", () => {
       "Requires active human supervision of AI systems used in hiring.",
       "Amends the definition of 'person' in the Government Code to exclude artificial intelligence."
     ].forEach((summary) => assert.doesNotMatch(summary, STAGE_WORDS));
+  });
+});
+
+describe("bills the classifier could not tell about", () => {
+  const uncertain = [
+    { bill_id: 20, state: "TX", bill_number: "HB1", reason: "the text does not say what a person is", cause: "model", text_available: true, tracked: false },
+    { bill_id: 30, state: "OH", bill_number: "HB469", reason: "the amendment is unclear", cause: "model", text_available: false, tracked: true }
+  ];
+  const text_stats = { from_text: 5, from_title: 3, excerpts: 1, no_document: 2, requested: 7, cache_hits: 0, fetch_failed: 1, unreadable: 1 };
+
+  test("they do not hold a run, however many there are", () => {
+    const bills = { 10: passedBill };
+    const state = computeStateData(published.state, bills, YEAR);
+    const many = Array.from({ length: 40 }, (_, index) => ({ ...uncertain[0], bill_id: 100 + index, bill_number: `HB${index}` }));
+    const candidate = candidateFrom(state, bills, { uncertain: many, uncertain_count: many.length, text_stats });
+    const outcome = validateRun({ published, candidate, currentYear: YEAR });
+    assert.strictEqual(outcome.result, "pass", outcome.problems.join("; "));
+    assert.deepStrictEqual(outcome.problems, []);
+  });
+
+  test("the notes count what was read and list each bill with its reason", () => {
+    assert.strictEqual(
+      formatNotes({ text_stats, uncertain }),
+      [
+        "Classifier input:",
+        "- Judged from the bill text: 5 (1 from an excerpt)",
+        "- Judged from the title and description only: 3 (2 with no text document)",
+        "- Text fetches that failed: 1; documents that could not be read: 1",
+        "",
+        "Could not tell (no claim made; tried again on the next run): 2",
+        "- TX HB1: the text does not say what a person is [bill text read]",
+        "- OH HB469 (tracked; its record is kept): the amendment is unclear [bill text not available]",
+        ""
+      ].join("\n")
+    );
+  });
+
+  test("a report from before these fields existed gives a count of none", () => {
+    assert.strictEqual(formatNotes({}), "Could not tell (no claim made; tried again on the next run): 0\n");
+    assert.strictEqual(formatNotes(undefined), "Could not tell (no claim made; tried again on the next run): 0\n");
   });
 });

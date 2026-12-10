@@ -92,6 +92,24 @@ describe("computeStateData", () => {
     assert.match(result["US-CA"].summary, /^SB1 \(Enacted 2026\): /);
   });
 
+  test("a bill entry says what it was judged from and links the state's copy of the text", () => {
+    const fromText = bill({ judged_from: "text", text_state_link: "https://leginfo.example/SB1/text", text_url: "https://legiscan.com/CA/text/SB1/id/11" });
+    const result = computeStateData(baseline, { 1: fromText }, YEAR);
+    assert.strictEqual(result["US-CA"].judged_from, "text");
+    assert.strictEqual(result["US-CA"].text_link, "https://leginfo.example/SB1/text");
+
+    const fromTitle = computeStateData(baseline, { 1: bill({ judged_from: "title", text_state_link: null }) }, YEAR);
+    assert.strictEqual(fromTitle["US-CA"].judged_from, "title");
+    assert.strictEqual("text_link" in fromTitle["US-CA"], false);
+  });
+
+  test("a record written before the text was read, and a baseline entry, get neither field", () => {
+    const result = computeStateData(baseline, { 1: bill() }, YEAR);
+    assert.strictEqual("judged_from" in result["US-CA"], false);
+    assert.strictEqual("text_link" in result["US-CA"], false);
+    assert.deepStrictEqual(Object.keys(result["US-WA"]).sort(), ["basis", "category", "citation", "source", "summary"]);
+  });
+
   test("a state falls back when its pending bill dies", () => {
     const pending = computeStateData(baseline, { 2: bill({ bill_id: 2, state: "WA" }) }, YEAR);
     assert.strictEqual(pending["US-WA"].category, "PENDING_LEGISLATION");

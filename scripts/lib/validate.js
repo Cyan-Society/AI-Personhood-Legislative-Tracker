@@ -1,6 +1,6 @@
 /**
  * validate.js
- * Decides whether a weekly run may publish. A run that fails any check is held
+ * Decides whether a run may publish. A run that fails any check is held
  * for a person to look at, and the site keeps the last published data.
  */
 
@@ -125,9 +125,10 @@ function validateRun({ published, candidate, held = null, acceptChanges = false,
   const capExceeded = changes.length > maxChanges;
   let capNote = null;
   if (capExceeded) {
-    if (acceptChanges) capNote = `${changes.length} states changed; published because the run was started with accept_changes`;
-    else if (reproduced) capNote = `${changes.length} states changed; published because the next run reproduced the held result`;
-    else problems.push(`${changes.length} states changed category, more than the weekly limit of ${maxChanges}`);
+    const overLimit = `${changes.length} states changed category, more than the limit of ${maxChanges} for one run`;
+    if (acceptChanges) capNote = `${overLimit}. That is allowed here because the run was started with accept_changes.`;
+    else if (reproduced) capNote = `${overLimit}. That is allowed here because this run came out the same as the last held run.`;
+    else problems.push(overLimit);
   }
 
   return {
@@ -154,4 +155,30 @@ function formatSummary(outcome) {
   return `${lines.join("\n")}\n`;
 }
 
-module.exports = { DEFAULT_MAX_CHANGES, STAGE_WORDS, stateChanges, validateRun, formatSummary };
+// What the run read and what it could not decide, from its report. None of this holds a
+// run: a bill the classifier could not tell about makes no claim and is tried again.
+function formatNotes(report = {}) {
+  const lines = [];
+  const text = report.text_stats;
+  if (text) {
+    lines.push(
+      "Classifier input:",
+      `- Judged from the bill text: ${text.from_text} (${text.excerpts} from an excerpt)`,
+      `- Judged from the title and description only: ${text.from_title} (${text.no_document} with no text document)`,
+      `- Text fetches that failed: ${text.fetch_failed}; documents that could not be read: ${text.unreadable}`,
+      ""
+    );
+  }
+  const uncertain = Array.isArray(report.uncertain) ? report.uncertain : [];
+  lines.push(`Could not tell (no claim made; tried again on the next run): ${uncertain.length}`);
+  uncertain.forEach((item) =>
+    lines.push(
+      `- ${item.state} ${item.bill_number}${item.tracked ? " (tracked; its record is kept)" : ""}: ${item.reason} [bill text ${
+        item.text_available ? "read" : "not available"
+      }]`
+    )
+  );
+  return `${lines.join("\n")}\n`;
+}
+
+module.exports = { DEFAULT_MAX_CHANGES, STAGE_WORDS, stateChanges, validateRun, formatSummary, formatNotes };

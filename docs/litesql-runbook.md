@@ -17,7 +17,7 @@ Populate LiteSQL using the existing JSON artifacts before enabling automated run
   - `data/run-report.json` → `runs` + `classifications`
   - `data/state-legislation.json` → `state_snapshots` + `exports`
 
-## Weekly Automation
+## Daily Automation
 - Primary writer: `npm run update`
   - Applies migrations automatically.
   - Records LegiScan search results + Gemini classifications into LiteSQL.
