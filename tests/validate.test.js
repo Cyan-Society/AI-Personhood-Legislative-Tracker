@@ -1,6 +1,6 @@
 const { test, describe } = require("node:test");
 const assert = require("node:assert");
-const { validateRun, STAGE_WORDS } = require("../scripts/lib/validate");
+const { validateRun, formatNotes, STAGE_WORDS } = require("../scripts/lib/validate");
 const { computeStateData, buildSiteSummary } = require("../scripts/lib/bill-status");
 
 const YEAR = 2026;
@@ -196,5 +196,45 @@ describe("validateRun", () => {
       "Requires active human supervision of AI systems used in hiring.",
       "Amends the definition of 'person' in the Government Code to exclude artificial intelligence."
     ].forEach((summary) => assert.doesNotMatch(summary, STAGE_WORDS));
+  });
+});
+
+describe("bills the classifier could not tell about", () => {
+  const uncertain = [
+    { bill_id: 20, state: "TX", bill_number: "HB1", reason: "the text does not say what a person is", cause: "model", text_available: true, tracked: false },
+    { bill_id: 30, state: "OH", bill_number: "HB469", reason: "the amendment is unclear", cause: "model", text_available: false, tracked: true }
+  ];
+  const text_stats = { from_text: 5, from_title: 3, excerpts: 1, no_document: 2, requested: 7, cache_hits: 0, fetch_failed: 1, unreadable: 1 };
+
+  test("they do not hold a run, however many there are", () => {
+    const bills = { 10: passedBill };
+    const state = computeStateData(published.state, bills, YEAR);
+    const many = Array.from({ length: 40 }, (_, index) => ({ ...uncertain[0], bill_id: 100 + index, bill_number: `HB${index}` }));
+    const candidate = candidateFrom(state, bills, { uncertain: many, uncertain_count: many.length, text_stats });
+    const outcome = validateRun({ published, candidate, currentYear: YEAR });
+    assert.strictEqual(outcome.result, "pass", outcome.problems.join("; "));
+    assert.deepStrictEqual(outcome.problems, []);
+  });
+
+  test("the notes count what was read and list each bill with its reason", () => {
+    assert.strictEqual(
+      formatNotes({ text_stats, uncertain }),
+      [
+        "Classifier input:",
+        "- Judged from the bill text: 5 (1 from an excerpt)",
+        "- Judged from the title and description only: 3 (2 with no text document)",
+        "- Text fetches that failed: 1; documents that could not be read: 1",
+        "",
+        "Could not tell (no claim made; tried again on the next run): 2",
+        "- TX HB1: the text does not say what a person is [bill text read]",
+        "- OH HB469 (tracked; its record is kept): the amendment is unclear [bill text not available]",
+        ""
+      ].join("\n")
+    );
+  });
+
+  test("a report from before these fields existed gives a count of none", () => {
+    assert.strictEqual(formatNotes({}), "Could not tell (no claim made; tried again on the next run): 0\n");
+    assert.strictEqual(formatNotes(undefined), "Could not tell (no claim made; tried again on the next run): 0\n");
   });
 });

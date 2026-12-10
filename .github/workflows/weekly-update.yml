@@ -122,8 +122,16 @@ jobs:
             --candidate data \
             --held "$RUNNER_TEMP/held" \
             --summary "$RUNNER_TEMP/check.md" \
+            --notes "$RUNNER_TEMP/notes.md" \
             ${{ inputs.accept_changes && '--accept-changes' || '' }}
-          cat "$RUNNER_TEMP/check.md" >> "$GITHUB_STEP_SUMMARY"
+          # The notes (what the classifier read, and the bills it could not tell about)
+          # go on the run's page only. The issue for a held run carries check.md alone,
+          # so a change in the notes does not post a new comment there.
+          {
+            cat "$RUNNER_TEMP/check.md"
+            echo
+            cat "$RUNNER_TEMP/notes.md"
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Configure git
         if: ${{ !inputs.trial }}
@@ -210,6 +218,8 @@ jobs:
             echo "Below, \"published\" means a real run would have published, and \"held\" means it would have been held."
             echo
             cat "$RUNNER_TEMP/check.md"
+            echo
+            cat "$RUNNER_TEMP/notes.md"
           } > "$RUNNER_TEMP/trial/validation.md"
           {
             echo

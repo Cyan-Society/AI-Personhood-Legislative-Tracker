@@ -155,4 +155,30 @@ function formatSummary(outcome) {
   return `${lines.join("\n")}\n`;
 }
 
-module.exports = { DEFAULT_MAX_CHANGES, STAGE_WORDS, stateChanges, validateRun, formatSummary };
+// What the run read and what it could not decide, from its report. None of this holds a
+// run: a bill the classifier could not tell about makes no claim and is tried again.
+function formatNotes(report = {}) {
+  const lines = [];
+  const text = report.text_stats;
+  if (text) {
+    lines.push(
+      "Classifier input:",
+      `- Judged from the bill text: ${text.from_text} (${text.excerpts} from an excerpt)`,
+      `- Judged from the title and description only: ${text.from_title} (${text.no_document} with no text document)`,
+      `- Text fetches that failed: ${text.fetch_failed}; documents that could not be read: ${text.unreadable}`,
+      ""
+    );
+  }
+  const uncertain = Array.isArray(report.uncertain) ? report.uncertain : [];
+  lines.push(`Could not tell (no claim made; tried again on the next run): ${uncertain.length}`);
+  uncertain.forEach((item) =>
+    lines.push(
+      `- ${item.state} ${item.bill_number}${item.tracked ? " (tracked; its record is kept)" : ""}: ${item.reason} [bill text ${
+        item.text_available ? "read" : "not available"
+      }]`
+    )
+  );
+  return `${lines.join("\n")}\n`;
+}
+
+module.exports = { DEFAULT_MAX_CHANGES, STAGE_WORDS, stateChanges, validateRun, formatSummary, formatNotes };
