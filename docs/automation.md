@@ -5,7 +5,7 @@ The tracker updates itself every day at 00:00 UTC. The workflow is `.github/work
 ## What a run does
 
 1. Searches LegiScan for this year's AI personhood bills (`scripts/update-personhood.js`).
-2. Sends new or changed bills to Gemini (model `gemini-4-hydrogen`), which decides whether a bill is relevant and what kind it is: anti-personhood, or functional regulation (such as keeping licensed titles for humans).
+2. Fetches the newest text of each new or changed bill from LegiScan and sends it to Gemini (model `gemini-4-hydrogen`), which decides whether a bill is relevant and what kind it is: anti-personhood, or functional regulation (such as keeping licensed titles for humans). See "What the model reads" below.
 3. Re-fetches every tracked bill that can still pass or die, searched or not, so a bill that dies when its session ends is noticed.
 4. Recomputes every state from scratch: the best-ranked of its 2025 report entry (`data/baseline-2025-report.json`) and its bills (`data/relevant-bills.json`).
 5. Writes `data/state-legislation.json` (the map), `data/site-summary.json` (counts and names for the website's text), the run report and the search history.
@@ -16,8 +16,9 @@ The tracker updates itself every day at 00:00 UTC. The workflow is `.github/work
 A run starts every day at 00:00 UTC. GitHub can start it some minutes late.
 
 - A run that passes its checks publishes on its own. Nobody has to approve it.
-- On most days no bill is new or changed. The run then sends nothing to Gemini, re-checks the tracked bills that can still pass or die, and publishes the same map. Only the dates in the data files change.
-- A new or changed bill is classified on the day the search first shows it. The classification is one Batch API job, and the run waits for it for up to 5 hours.
+- On most days no bill is new or changed, and none is waiting for an answer. The run then sends nothing to Gemini, re-checks the tracked bills that can still pass or die, and publishes the same map. Only the dates in the data files change.
+- A new or changed bill is classified on the day the search first shows it. The classification is one Batch API job (more when the requests are too large for one), and the run waits for up to 5 hours.
+- A bill the last run could not tell about is sent to the model again.
 - Runs go one at a time. If a run is still going at 00:00 UTC, the next one waits for it.
 - A held run stays off the site. Every run starts from the published data, so the next day's run does the held run's work again and can publish in its place.
 
@@ -41,6 +42,100 @@ This keeps every published classification the work of one model. Nobody has to s
 The usual checks still decide whether that run publishes. A new model can judge a bill differently, so more than 3 states may change category, and the run is then held like any other. While it is held, `main` still names the old model, so each day's run reviews everything again until one publishes.
 
 `FORCE_REVIEW=1` (the `force_review` box) is not needed for a model change. It re-classifies every bill the search returns and leaves tracked bills that the search no longer returns as they are.
+
+## What the model reads
+
+The model judges a bill from the bill's own text. Before this, it saw only the title and description, and classified some bills by what their titles suggested.
+
+### The text
+
+For every bill that goes to the model, the run takes the list of text documents from LegiScan's `getBill` reply (`texts`) and fetches the newest one with `getBillText`. Fiscal notes, analyses and veto documents are not bill text and are left out. The document is turned into plain text in `scripts/lib/bill-text.js`:
+
+- HTML: tags, scripts and styles are removed. Text marked as struck out (`<strike>`, `<s>`, `<del>`) is dropped, because it is being removed from the law.
+- PDF: the text layer is read with the `unpdf` package. A scanned PDF has no text layer and cannot be read. Struck-out text in a PDF cannot be told from the rest and stays in.
+- Word, WordPerfect and RTF documents are not read.
+
+If the newest document cannot be read, the run tries the version before it, once, and tells the model that it is not the newest. If no document can be read, or the bill has none yet, or the fetch fails, the model gets the title and description alone and is told so.
+
+A tracked bill that is only re-checked for its status gets no text fetch.
+
+### Long bills
+
+A text of up to 40,000 characters (about 10,000 tokens) is sent whole. A longer one is cut to an excerpt of that size: its first 6,000 characters, then the passages around the terms the tracker looks for (personhood and legal person first, then "person" or "human" near a mention of artificial intelligence, then other mentions of artificial intelligence). The prompt says that it is an excerpt, and `[...]` marks each gap.
+
+### The answer
+
+The model answers in JSON with `relevant`, `cannot_tell`, `category`, `summary`, `evidence` and `reason`. The run then decides:
+
+| The model says | The run |
+| --- | --- |
+| Relevant, with a quote that is in the supplied text | tracks the bill |
+| Relevant, but the quote is missing or is not in the supplied text | cannot tell |
+| It cannot tell | cannot tell |
+| Not relevant, having read the text | skips the bill |
+| Not relevant, having seen only the title and description | cannot tell |
+
+- The quote is the model's `evidence`: up to 40 words copied from the text. The check compares letters only, so line breaks, line numbers in the margin, hyphens at line ends and curly or straight quote marks make no difference. A quote under 20 letters is not accepted. For a bill judged from its title, the quote must be in the title or the description.
+- A title cannot settle what a bill's text says, since the search matches on text. That is why "not relevant" from a title alone counts as "cannot tell".
+- A reply that is not JSON, or that lacks `relevant`, is an error, as before. Errors hold the run.
+
+### Bills the run cannot tell about
+
+A bill the run cannot tell about makes no claim on the map.
+
+- A new bill is not added to `data/relevant-bills.json`.
+- A tracked bill keeps its record: its kind, summary and quote stay as they were. Its LegiScan status is still refreshed, so its stage can move.
+- The bill is listed in `data/run-report.json` under `uncertain`, with the reason and whether its text was read.
+- The next run tries it again, whether or not LegiScan shows a change. It keeps being tried each day until it gets an answer.
+- It does not hold the run and is not an error.
+
+### What is recorded
+
+Each record in `data/relevant-bills.json` says what its classification rests on:
+
+| Field | Meaning |
+| --- | --- |
+| `judged_from` | `text` or `title` |
+| `evidence` | The quote that was found in the supplied text |
+| `excerpt` | `true` when the model saw an excerpt of a long bill |
+| `text_doc_id`, `text_date`, `text_type` | The LegiScan document that was read, its date and its version (Introduced, Amended, Enrolled and so on) |
+| `text_state_link`, `text_url` | That document on the state's site and on LegiScan |
+
+The `text_` fields are `null` for a bill judged from its title. A record written before the text was read has none of these fields until its bill is classified again.
+
+In `data/state-legislation.json`, an entry that comes from a bill also carries `judged_from` and, when there is one, `text_link` (the document on the state's site). Entries from the 2025 report are unchanged.
+
+`data/run-report.json` adds:
+
+| Field | Meaning |
+| --- | --- |
+| `classifier_input`, `previous_classifier_input`, `classifier_input_changed` | See "When the model's input changes" |
+| `text_stats.from_text`, `text_stats.excerpts` | Bills judged from their text, and how many of those from an excerpt |
+| `text_stats.from_title`, `text_stats.no_document` | Bills judged from the title and description only, and how many of those had no text document |
+| `text_stats.requested`, `text_stats.fetch_failed` | `getBillText` queries sent, and how many failed |
+| `text_stats.cache_hits` | Texts taken from the local database |
+| `text_stats.unreadable` | Documents that were fetched but could not be read |
+| `uncertain`, `uncertain_count` | The bills the run could not tell about: `bill_id`, `state`, `bill_number`, `reason`, `cause` (`model`, `evidence` or `title`), `text_available`, `tracked` |
+| `retried_count` | Bills tried again because the last published run could not tell |
+| `text_problems` | Each document that could not be fetched or read, and why |
+
+Each item in `applied_updates` also carries `judged_from`, `excerpt` and `evidence`. `data/run-report.md` shows the counts and both lists. The check prints the same counts and the "cannot tell" list on the run's page, and in `validation.md` for a trial run. They are not in the issue for a held run.
+
+### When the model's input changes
+
+`CLASSIFIER_INPUT_VERSION` in `scripts/lib/gemini.js` numbers what the model is given and asked. `1` was the title and description; `2` is the bill text, the quote and "cannot tell". Every run writes the number to `data/run-report.json` as `classifier_input`.
+
+When a run finds another number in the published report, or none, it reviews everything once, as it does after a model change: every bill the search returns and every tracked bill goes to the model. The report records `classifier_input_changed: true`. The usual checks decide whether that run publishes, and while it is held, each day's run reviews everything again.
+
+Raise the number whenever the prompt's input or the answer format changes.
+
+### LegiScan queries
+
+A classified bill costs two LegiScan queries (`getBill`, `getBillText`), or three when the newest document cannot be read. A bill that is only re-checked costs one. A full review of about 225 bills is about 460 queries with the search pages. The plain text of each document is kept in the local database (`bill_texts`), so a document with the same `doc_id` and `text_hash` is not fetched twice into the same database. The workflow builds a new database on every run, so this saves queries on a developer's machine, not in the daily run.
+
+### Batch jobs
+
+Requests are sent inline in the batch job. Google limits an inline job to 20 MB, and limits how many tokens an account may have waiting in batch jobs. When a run's requests would pass 16 MB or about 2,000,000 tokens (estimated at four bytes a token), the run splits them into several jobs and runs them one after another. All of them share the 5-hour wait.
 
 ## Token use and cost
 
@@ -98,6 +193,8 @@ A run publishes to `main` only if all of these hold:
 
 Otherwise the run is held: it goes to the `tracker-held` branch, and `main` and the website keep the last published data.
 
+A bill the run could not tell about does not hold a run. It makes no claim, and it is listed in the report.
+
 So a run that changes more than 3 states waits one day. If the next day's run comes out the same, it publishes. A run held for any other reason stays held until a later run passes every check.
 
 ## The issue for a held or broken run
@@ -128,7 +225,7 @@ A trial run shows what a branch would do with real LegiScan and Gemini calls. It
 The artifact holds:
 
 - `data/`: the data folder as the run left it, without the local database;
-- `validation.md`: the branch and commit, the model and thinking level the run used, and the result of the checks. "Result: published" there means a real run would have published. "Result: held" means it would have been held.
+- `validation.md`: the branch and commit, the model and thinking level the run used, and the result of the checks. "Result: published" there means a real run would have published. "Result: held" means it would have been held. After the result come the counts of what the model read and the list of bills it could not tell about.
 
 A trial run uses the branch's code and starts from the branch's copy of `data/`. It makes the same LegiScan and Gemini calls as a scheduled run. It does not commit or push, does not touch `main` or `tracker-held`, and does not open, close or comment on an issue. If it stops with an error, the job fails and its log says why.
 
@@ -144,7 +241,7 @@ To compare two levels, for example `HIGH` and `XHIGH`:
 2. Download both artifacts. Each has its own run's id in its name. `validation.md` names the model and the thinking level, and so does `data/run-report.json` (`model`, `thinking_level`).
 3. Compare the two `data/` folders: `state-legislation.json` for the map, `relevant-bills.json` for each bill's classification, and `usage` in `run-report.json` for the tokens each level used.
 
-A trial run classifies what a real run from that branch would classify. On a first run or after a model change, that is every bill. Otherwise it is only new or changed bills, and you tick `force_review` in both runs to send every bill the search returns to the model.
+A trial run classifies what a real run from that branch would classify. On a first run, or after a change of model or of the model's input, that is every bill. Otherwise it is only new or changed bills, and you tick `force_review` in both runs to send every bill the search returns to the model.
 
 `thinking_level` also works without `trial`. Such a run publishes what the chosen level decided, and later runs go back to the level in the code. Leave it at `default` unless the run is a trial.
 

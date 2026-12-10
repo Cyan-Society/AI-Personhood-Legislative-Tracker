@@ -43,10 +43,11 @@ npm run update
 
 ### **Process:**
 1.  **Fetch:** Queries the LegiScan API for bills matching: `personhood AND ("artificial intelligence" OR AI OR artificial OR computational OR digital)`.
-2.  **Classify:** Uses the Gemini API to classify the relevance and status of the fetched bills. If the model differs from the one named in the last `data/run-report.json`, every search result and every tracked bill is classified again, and the report records `model_changed` and `previous_model`.
-3.  **Store:** Saves the results into the SQLite database (`raw_bills`, `classifications`, `runs`).
-4.  **Snapshot:** Updates the current status for each state in the `state_snapshots` table.
-5.  **Export:** Generates a static JSON file (`data/state-legislation.json`) and reports (`data/run-report.json`, `data/run-report.md`). The report's `usage` block adds up the tokens Gemini used in the run (`docs/automation.md`, "Token use and cost").
+2.  **Read the text:** For each bill to classify, fetches the newest text document with LegiScan's `getBillText` and turns it into plain text (`scripts/lib/bill-text.js`: HTML directly, PDF with the `unpdf` package). A long bill is cut to an excerpt. A bill with no readable text is classified from its title and description, and the prompt says so.
+3.  **Classify:** Uses the Gemini API to classify the relevance and kind of the fetched bills from that text. A bill called relevant must come with a quote that is found in the text; a bill the run cannot tell about makes no claim and is tried again on the next run (`docs/automation.md`, "What the model reads"). If the model differs from the one named in the last `data/run-report.json`, every search result and every tracked bill is classified again, and the report records `model_changed` and `previous_model`. The same happens once when `CLASSIFIER_INPUT_VERSION` (`scripts/lib/gemini.js`) differs from `classifier_input` in that report.
+4.  **Store:** Saves the results into the SQLite database (`raw_bills`, `classifications`, `runs`, and the plain text of each document read in `bill_texts`).
+5.  **Snapshot:** Updates the current status for each state in the `state_snapshots` table.
+6.  **Export:** Generates a static JSON file (`data/state-legislation.json`) and reports (`data/run-report.json`, `data/run-report.md`). The report's `usage` block adds up the tokens Gemini used in the run (`docs/automation.md`, "Token use and cost").
 
 The daily GitHub Action, its checks, and how to try a branch with a trial run are described in `docs/automation.md`.
 
@@ -54,7 +55,7 @@ The daily GitHub Action, its checks, and how to try a branch with a trial run ar
 
 The project uses `better-sqlite3` for local data storage.
 
-*   **Apply Migrations:** `npm run migrate` (Uses `scripts/migrations/001_init.sql`)
+*   **Apply Migrations:** `npm run migrate` (Applies the files in `scripts/migrations/` in order: `001_init.sql`, then `002_bill_texts.sql`)
 *   **Backfill from JSON:** `npm run backfill:litesql`
 *   **Export to JSON:** `npm run export:litesql` (Updates `data/state-legislation.json` from DB)
 *   **Health Check:** `npm run health:litesql` (Verifies data integrity)
