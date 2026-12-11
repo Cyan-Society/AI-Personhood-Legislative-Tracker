@@ -1,0 +1,93 @@
+{
+  "as_of": "2026-12-11T13:45:23.852Z",
+  "run_id": 2,
+  "states_tracked": 17,
+  "counts": {
+    "ENACTED_ANTI_PERSONHOOD": 4,
+    "FUNCTIONAL_REGULATION": 4,
+    "PENDING_LEGISLATION": 3,
+    "FAILED_ATTEMPTS": 4,
+    "NO_SPECIFIC_ACTION": 2
+  },
+  "states": {
+    "ENACTED_ANTI_PERSONHOOD": [
+      {
+        "code": "CA",
+        "name": "California"
+      },
+      {
+        "code": "ID",
+        "name": "Idaho"
+      },
+      {
+        "code": "TN",
+        "name": "Tennessee"
+      },
+      {
+        "code": "UT",
+        "name": "Utah"
+      }
+    ],
+    "FUNCTIONAL_REGULATION": [
+      {
+        "code": "AR",
+        "name": "Arkansas"
+      },
+      {
+        "code": "DE",
+        "name": "Delaware"
+      },
+      {
+        "code": "OR",
+        "name": "Oregon"
+      },
+      {
+        "code": "WA",
+        "name": "Washington"
+      }
+    ],
+    "PENDING_LEGISLATION": [
+      {
+        "code": "MO",
+        "name": "Missouri"
+      },
+      {
+        "code": "OH",
+        "name": "Ohio"
+      },
+      {
+        "code": "SC",
+        "name": "South Carolina"
+      }
+    ],
+    "FAILED_ATTEMPTS": [
+      {
+        "code": "AZ",
+        "name": "Arizona"
+      },
+      {
+        "code": "KY",
+        "name": "Kentucky"
+      },
+      {
+        "code": "OK",
+        "name": "Oklahoma"
+      },
+      {
+        "code": "WI",
+        "name": "Wisconsin"
+      }
+    ],
+    "NO_SPECIFIC_ACTION": [
+      {
+        "code": "CO",
+        "name": "Colorado"
+      },
+      {
+        "code": "TX",
+        "name": "Texas"
+      }
+    ]
+  },
+  "enacted_names_text": "California, Idaho, Tennessee, and Utah"
+}

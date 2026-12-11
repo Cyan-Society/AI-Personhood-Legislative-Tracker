@@ -3,78 +3,179 @@
     "category": "FUNCTIONAL_REGULATION",
     "summary": "Act 1060 (Enacted 2025): Clarifies that the owner of AI-generated content is the person providing the input or their employer, not the AI itself.",
     "source": "2025 report",
-    "citation": "2025 report"
+    "citation": "2025 report",
+    "basis": "report"
+  },
+  "US-AZ": {
+    "category": "FAILED_ATTEMPTS",
+    "summary": "HB2371 (Failed 2026): Authorizes parties without minor children in a divorce proceeding to use artificial intelligence-assisted arbitration with written consent, allows de novo appeal of binding determinations, and defines the system as not a legal person without independent legal authority.",
+    "source": "https://legiscan.com/AZ/bill/HB2371/2026",
+    "citation": "https://apps.azleg.gov/BillStatus/BillOverview/84136",
+    "basis": "bill",
+    "bill_id": 2080171,
+    "bill_number": "HB2371",
+    "legiscan_status": 2,
+    "status_date": "2026-03-10",
+    "judged_from": "text",
+    "text_link": "https://www.azleg.gov/legtext/57leg/2r/bills/hb2371h.htm"
   },
   "US-CA": {
-    "category": "NO_SPECIFIC_ACTION",
-    "summary": "No specific state-level action mentioned in the 2025 report.",
-    "source": "2025 report",
-    "citation": "2025 report"
+    "category": "ENACTED_ANTI_PERSONHOOD",
+    "summary": "SB1159 (Enacted 2026): Excludes artificial intelligence systems, autonomous agents, and robots from definitions of person and similar terms under specified public records, open meeting, administrative procedure, environmental, and coastal laws, and prohibits knowingly using artificial intelligence to falsely represent natural person engagement with governmental agencies.",
+    "source": "https://legiscan.com/CA/bill/SB1159/2025",
+    "citation": "https://leginfo.legislature.ca.gov/faces/billStatusClient.xhtml?bill_id=202520260SB1159",
+    "basis": "bill",
+    "bill_id": 2119723,
+    "bill_number": "SB1159",
+    "legiscan_status": 4,
+    "status_date": "2026-09-30",
+    "judged_from": "text",
+    "text_link": "https://leginfo.legislature.ca.gov/faces/billTextClient.xhtml?bill_id=202520260SB1159#94CHP"
   },
   "US-CO": {
     "category": "NO_SPECIFIC_ACTION",
     "summary": "No specific state-level action mentioned in the 2025 report.",
     "source": "2025 report",
-    "citation": "2025 report"
+    "citation": "2025 report",
+    "basis": "report"
+  },
+  "US-DE": {
+    "category": "FUNCTIONAL_REGULATION",
+    "summary": "HB191 (Enacted 2026): Prohibits nonhuman entities, including agents powered by artificial intelligence, from obtaining nursing, medical, or physician assistant licenses or certifications and from using specified medical professional titles and abbreviations.",
+    "source": "https://legiscan.com/DE/bill/HB191/2025",
+    "citation": "https://legis.delaware.gov/BillDetail?LegislationId=142752",
+    "basis": "bill",
+    "bill_id": 2068382,
+    "bill_number": "HB191",
+    "legiscan_status": 4,
+    "status_date": "2026-04-23",
+    "judged_from": "text",
+    "text_link": "https://legis.delaware.gov/json/BillDetail/GenerateHtmlDocument?legislationId=142752&legislationTypeId=1&docTypeId=2&legislationName=HB191"
   },
   "US-ID": {
     "category": "ENACTED_ANTI_PERSONHOOD",
     "summary": "I.C. § 5-346 (Enacted 2022): Prohibits the granting of personhood to 'artificial intelligence,' grouping it with nonhuman animals and inanimate objects.",
     "source": "2025 report",
-    "citation": "2025 report"
+    "citation": "2025 report",
+    "basis": "report"
   },
   "US-KY": {
     "category": "FAILED_ATTEMPTS",
     "summary": "H.B. 352 (Failed 2024): Would have revised the definition of 'person' in civil actions to explicitly exclude AI.",
     "source": "2025 report",
-    "citation": "2025 report"
+    "citation": "2025 report",
+    "basis": "report"
   },
   "US-MO": {
     "category": "PENDING_LEGISLATION",
-    "summary": "A proposed Missouri law would prohibit governmental entities from granting legal personhood to various non-human objects.",
-    "source": "https://legiscan.com/MO/bill/HB721/2025",
-    "citation": "https://house.mo.gov/Bill.aspx?bill=HB721&year=2025&code=R"
+    "summary": "SB54 (Pending, introduced 2026): Declares artificial intelligence systems to be nonsentient products rather than legal or natural persons, attributes their actions and liability to human or corporate actors, requires professional oversight and user disclosures, and mandates disclaimers for certain political advertisements.",
+    "source": "https://legiscan.com/MO/bill/SB54/2027",
+    "citation": "https://www.senate.mo.gov/BillTracking/Bills/Billinformation?year=2027&billid=583",
+    "basis": "bill",
+    "bill_id": 2164862,
+    "bill_number": "SB54",
+    "legiscan_status": null,
+    "status_date": null,
+    "judged_from": "text",
+    "text_link": "https://www.senate.mo.gov/27info/pdf-bill/intro/SB54.pdf"
   },
   "US-OH": {
     "category": "PENDING_LEGISLATION",
-    "summary": "An Ohio bill to declare AI systems nonsentient and prohibit them from obtaining legal personhood.",
+    "summary": "HB469 (Pending, introduced 2025): Declares artificial intelligence systems nonsentient, prohibits granting them legal personhood, marriage status, corporate officer roles, or property ownership, and assigns liability, oversight, and incident-reporting duties to owners, developers, and manufacturers.",
     "source": "https://legiscan.com/OH/bill/HB469/2025",
-    "citation": "https://www.legislature.ohio.gov/legislation/136/hb469"
+    "citation": "https://www.legislature.ohio.gov/legislation/136/hb469",
+    "basis": "bill",
+    "bill_id": 2044900,
+    "bill_number": "HB469",
+    "legiscan_status": 1,
+    "status_date": "2025-09-23",
+    "judged_from": "text",
+    "text_link": "https://search-prod.lis.state.oh.us/api/v2/general_assembly_136/legislation/hb469/00_IN/pdf/"
+  },
+  "US-OK": {
+    "category": "FAILED_ATTEMPTS",
+    "summary": "HB3546 (Failed 2026): Prohibits artificial intelligence systems, environmental elements, nonhuman animals, and inanimate objects from being recognized as or granted personhood under state law while preserving the status of existing legal entities.",
+    "source": "https://legiscan.com/OK/bill/HB3546/2026",
+    "citation": "https://www.oklegislature.gov/BillInfo.aspx?Bill=hb3546&Session=2600",
+    "basis": "bill",
+    "bill_id": 2080145,
+    "bill_number": "HB3546",
+    "legiscan_status": 2,
+    "status_date": "2026-03-24",
+    "judged_from": "text",
+    "text_link": "https://www.oklegislature.gov/cf_pdf/2025-26%20FLR/SFLR/HB3546%20SFLR.PDF"
   },
   "US-OR": {
     "category": "FUNCTIONAL_REGULATION",
     "summary": "H.B. 2748 (Enacted 2025): Prohibits a 'nonhuman entity' (including AI) from using protected, licensed medical titles such as 'Registered nurse' or 'Nurse practitioner.'",
     "source": "2025 report",
-    "citation": "2025 report"
+    "citation": "2025 report",
+    "basis": "report"
   },
   "US-SC": {
     "category": "PENDING_LEGISLATION",
-    "summary": "This bill prohibits South Carolina governmental entities from granting or recognizing legal personhood for certain non-human items, including potentially AI.",
+    "summary": "H3796 (Pending, introduced 2025): Prohibits governmental entities from granting legal personhood to or recognizing legal personhood in artificial intelligence and other specified non-human entities.",
     "source": "https://legiscan.com/SC/bill/H3796/2025",
-    "citation": "https://www.scstatehouse.gov/billsearch.php?billnumbers=3796&session=126&summary=B"
+    "citation": "https://www.scstatehouse.gov/billsearch.php?billnumbers=3796&session=126&summary=B",
+    "basis": "bill",
+    "bill_id": 1944028,
+    "bill_number": "H3796",
+    "legiscan_status": 1,
+    "status_date": "2025-01-28",
+    "judged_from": "text",
+    "text_link": "https://www.scstatehouse.gov/sess126_2025-2026/prever/3796_20250128.htm"
   },
   "US-TN": {
-    "category": "PENDING_LEGISLATION",
-    "summary": "This Tennessee bill proposes to amend state law to explicitly exclude artificial intelligence from the legal definitions of 'person,' 'life,' and 'natural person'.",
+    "category": "ENACTED_ANTI_PERSONHOOD",
+    "summary": "SB0837 (Enacted 2026): Provides that the definition of a person does not include artificial intelligence, computer algorithms, software programs, computer hardware, or any type of machine.",
     "source": "https://legiscan.com/TN/bill/SB0837/2025",
-    "citation": "https://wapp.capitol.tn.gov/apps/Billinfo/default.aspx?BillNumber=SB0837&ga=114"
+    "citation": "https://wapp.capitol.tn.gov/apps/Billinfo/Default?BillNumber=SB0837&ga=114",
+    "basis": "bill",
+    "bill_id": 1954311,
+    "bill_number": "SB0837",
+    "legiscan_status": 4,
+    "status_date": "2026-04-28",
+    "judged_from": "text",
+    "text_link": "https://publications.tnsosfiles.com/acts/114/pub/pc0781.pdf"
   },
   "US-TX": {
     "category": "NO_SPECIFIC_ACTION",
     "summary": "No specific state-level action mentioned in the 2025 report.",
     "source": "2025 report",
-    "citation": "2025 report"
+    "citation": "2025 report",
+    "basis": "report"
   },
   "US-UT": {
     "category": "ENACTED_ANTI_PERSONHOOD",
     "summary": "H.B. 249 (Enacted 2024): Explicitly prohibits any governmental entity from granting or recognizing legal personhood in 'artificial intelligence.'",
     "source": "2025 report",
-    "citation": "2025 report"
+    "citation": "2025 report",
+    "basis": "report"
   },
   "US-WA": {
+    "category": "FUNCTIONAL_REGULATION",
+    "summary": "HB2155 (Enacted 2026): Restricts the practice of registered nursing, advanced registered nursing, advanced practice registered nursing, and licensed practical nursing to licensed human persons and prohibits nonhuman entities from using nursing titles or abbreviations.",
+    "source": "https://legiscan.com/WA/bill/HB2155/2025",
+    "citation": "https://app.leg.wa.gov/billsummary?BillNumber=2155&Year=2025&Initiative=false",
+    "basis": "bill",
+    "bill_id": 2059115,
+    "bill_number": "HB2155",
+    "legiscan_status": 4,
+    "status_date": "2026-03-09",
+    "judged_from": "text",
+    "text_link": "https://lawfilesext.leg.wa.gov/biennium/2025-26/Pdf/Bills/Session%20Laws/House/2155.SL.pdf"
+  },
+  "US-WI": {
     "category": "FAILED_ATTEMPTS",
-    "summary": "H.B. 2029 (Failed 2025): Attempted to prohibit governmental entities from granting legal personhood to AI, similar to the Utah/Idaho model.",
-    "source": "2025 report",
-    "citation": "2025 report"
+    "summary": "AB959 (Failed 2026): Specifies that artificial intelligence is not a person, may not be granted legal personhood or considered sentient, and cannot marry, hold entity roles, own property, or incur liability.",
+    "source": "https://legiscan.com/WI/bill/AB959/2025",
+    "citation": "https://docs.legis.wisconsin.gov/2025/proposals/reg/asm/bill/ab959",
+    "basis": "bill",
+    "bill_id": 2102037,
+    "bill_number": "AB959",
+    "legiscan_status": 6,
+    "status_date": "2026-03-23",
+    "judged_from": "text",
+    "text_link": "https://docs.legis.wisconsin.gov/document/proposaltext/2025/REG/AB959.pdf"
   }
 }
