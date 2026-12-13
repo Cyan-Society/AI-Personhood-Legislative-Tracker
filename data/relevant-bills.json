@@ -1,6 +1,41 @@
 {
-  "updated_at": "2026-12-12T13:47:52.294Z",
+  "updated_at": "2026-12-13T11:48:17.859Z",
   "bills": {
+    "1900966": {
+      "bill_id": 1900966,
+      "state": "MO",
+      "bill_number": "HB721",
+      "title": "Prohibits governmental entities from granting legal personhood to a variety of objects",
+      "kind": "ANTI_PERSONHOOD",
+      "summary": "Prohibits governmental entities from granting legal personhood to or recognizing legal personhood in artificial intelligence, inanimate objects, bodies of water, land, real property, atmospheric gases, astronomical objects, weather, plants, nonhuman animals, and non-human taxonomic species.",
+      "source": "https://legiscan.com/MO/bill/HB721/2025",
+      "citation": "https://house.mo.gov/Bill.aspx?bill=HB721&year=2025&code=R",
+      "judged_from": "text",
+      "evidence": "a governmental 18 entity shall not grant legal personhood to, nor recognize legal personhood in: EXPLANATION — Matter enclosed in bold-faced brackets [thus] in the above bill is not enacted and is intended to be omitted from the law. Matter in bold-face type in the above bill is proposed language. 19 (1) Artificial intelligence;",
+      "excerpt": false,
+      "text_doc_id": 3038868,
+      "text_date": "2025-01-02",
+      "text_type": "Introduced",
+      "text_state_link": "https://documents.house.mo.gov/billtracking/bills251/hlrbillspdf/1733H.01I.pdf",
+      "text_url": "https://legiscan.com/MO/text/HB721/id/3038868",
+      "status": 1,
+      "status_date": "2025-01-08",
+      "last_action": "Referred: Emerging Issues(H)",
+      "last_action_date": "2025-05-15",
+      "introduced_date": "2025-01-02",
+      "session": {
+        "session_id": 2169,
+        "session_name": "2025 Regular Session",
+        "year_start": 2025,
+        "year_end": 2025,
+        "sine_die": 1,
+        "prior": 1,
+        "special": 0
+      },
+      "change_hash": "7a9ad26cb88a5804b8621d51fc6e6a57",
+      "checked_at": "2026-12-13T11:48:17.845Z",
+      "classified_at": "2026-12-13T11:48:17.845Z"
+    },
     "1944028": {
       "bill_id": 1944028,
       "state": "SC",
@@ -33,7 +68,7 @@
         "special": 0
       },
       "change_hash": "78c8e9045a0420f0d4439b16e9f38c2c",
-      "checked_at": "2026-12-12T13:47:52.256Z",
+      "checked_at": "2026-12-13T11:48:17.845Z",
       "classified_at": "2026-12-12T13:47:52.256Z"
     },
     "1954311": {
@@ -243,7 +278,7 @@
         "special": 0
       },
       "change_hash": "9e457db04c352ada2505ad1de3bc46e1",
-      "checked_at": "2026-12-12T13:47:52.265Z",
+      "checked_at": "2026-12-13T11:48:17.845Z",
       "classified_at": "2026-12-12T13:47:52.265Z"
     },
     "2021091": {
@@ -313,7 +348,7 @@
         "special": 0
       },
       "change_hash": "4769295f65d8bdb0b9a6c2a5c94ea1bb",
-      "checked_at": "2026-12-12T13:47:52.251Z",
+      "checked_at": "2026-12-13T11:48:17.845Z",
       "classified_at": "2026-12-12T13:47:52.251Z"
     },
     "2047758": {
@@ -348,7 +383,7 @@
         "special": 0
       },
       "change_hash": "8347d5f5a320dcdb80e327dbace427fa",
-      "checked_at": "2026-12-12T13:47:52.268Z",
+      "checked_at": "2026-12-13T11:48:17.845Z",
       "classified_at": "2026-12-12T13:47:52.268Z"
     },
     "2054710": {
@@ -490,6 +525,41 @@
       "change_hash": "ed63101623683079c06aeade425a73ef",
       "checked_at": "2026-12-12T13:47:52.251Z",
       "classified_at": "2026-12-12T13:47:52.251Z"
+    },
+    "2057679": {
+      "bill_id": 2057679,
+      "state": "MO",
+      "bill_number": "HB2286",
+      "title": "Prohibits governmental entities from granting legal personhood to a variety of objects",
+      "kind": "ANTI_PERSONHOOD",
+      "summary": "Prohibits governmental entities from granting legal personhood to or recognizing legal personhood in artificial intelligence, inanimate objects, natural features, plants, nonhuman animals, and other non-human species.",
+      "source": "https://legiscan.com/MO/bill/HB2286/2026",
+      "citation": "https://house.mo.gov/Bill.aspx?bill=HB2286&year=2026&code=R",
+      "judged_from": "text",
+      "evidence": "shall not grant legal personhood to, nor recognize legal personhood in:",
+      "excerpt": false,
+      "text_doc_id": 3289308,
+      "text_date": "2025-12-09",
+      "text_type": "Introduced",
+      "text_state_link": "https://documents.house.mo.gov/billtracking/bills261/hlrbillspdf/5990H.01I.pdf",
+      "text_url": "https://legiscan.com/MO/text/HB2286/id/3289308",
+      "status": 1,
+      "status_date": "2026-01-07",
+      "last_action": "Referred: Emerging Issues(H)",
+      "last_action_date": "2026-05-15",
+      "introduced_date": "2025-12-09",
+      "session": {
+        "session_id": 2239,
+        "session_name": "2026 Regular Session",
+        "year_start": 2026,
+        "year_end": 2026,
+        "sine_die": 1,
+        "prior": 0,
+        "special": 0
+      },
+      "change_hash": "ad7ffb3ad744fb902abbea776d9d7666",
+      "checked_at": "2026-12-13T11:48:17.844Z",
+      "classified_at": "2026-12-13T11:48:17.844Z"
     },
     "2059115": {
       "bill_id": 2059115,
@@ -1013,7 +1083,7 @@
         "special": 0
       },
       "change_hash": "f971d12c6e02a03d0e1c11ab8986ed15",
-      "checked_at": "2026-12-12T13:47:52.263Z",
+      "checked_at": "2026-12-13T11:48:17.845Z",
       "classified_at": "2026-12-12T13:47:52.263Z"
     },
     "2146899": {
@@ -1048,7 +1118,7 @@
         "special": 0
       },
       "change_hash": "dae75acf65281950faad77e1103b4967",
-      "checked_at": "2026-12-12T13:47:52.266Z",
+      "checked_at": "2026-12-13T11:48:17.845Z",
       "classified_at": "2026-12-12T13:47:52.266Z"
     },
     "2147404": {
@@ -1083,7 +1153,7 @@
         "special": 0
       },
       "change_hash": "4e28bc17c6d40b2f7489984c73983325",
-      "checked_at": "2026-12-12T13:47:52.269Z",
+      "checked_at": "2026-12-13T11:48:17.845Z",
       "classified_at": "2026-12-12T13:47:52.269Z"
     },
     "2155641": {
@@ -1118,7 +1188,7 @@
         "special": 0
       },
       "change_hash": "7b39fa17997948a4187f4094cea49e44",
-      "checked_at": "2026-12-12T13:47:52.271Z",
+      "checked_at": "2026-12-13T11:48:17.845Z",
       "classified_at": "2026-12-12T13:47:52.271Z"
     },
     "2164862": {
@@ -1153,7 +1223,7 @@
         "special": 0
       },
       "change_hash": "2e5ae8fedf7c0559811c0d5db82f5e5d",
-      "checked_at": "2026-12-12T13:47:52.252Z",
+      "checked_at": "2026-12-13T11:48:17.845Z",
       "classified_at": "2026-12-12T13:47:52.252Z"
     },
     "2165170": {
@@ -1188,7 +1258,7 @@
         "special": 0
       },
       "change_hash": "41b98f044d2b35807832d63b7574bea8",
-      "checked_at": "2026-12-12T13:47:52.256Z",
+      "checked_at": "2026-12-13T11:48:17.845Z",
       "classified_at": "2026-12-12T13:47:52.256Z"
     },
     "2165705": {
@@ -1223,7 +1293,7 @@
         "special": 0
       },
       "change_hash": "bd282cb56162d06e118fa94ddc371a52",
-      "checked_at": "2026-12-12T13:47:52.255Z",
+      "checked_at": "2026-12-13T11:48:17.845Z",
       "classified_at": "2026-12-12T13:47:52.255Z"
     },
     "2166752": {
@@ -1258,7 +1328,7 @@
         "special": 0
       },
       "change_hash": "d1939c03e9d8149631030e11c12d8c47",
-      "checked_at": "2026-12-12T13:47:52.262Z",
+      "checked_at": "2026-12-13T11:48:17.845Z",
       "classified_at": "2026-12-12T13:47:52.262Z"
     },
     "2166872": {
@@ -1267,11 +1337,11 @@
       "bill_number": "HB1018",
       "title": "Prohibiting nonhuman entities from using the title of or representing themselves as regulated health care professionals.",
       "kind": "FUNCTIONAL",
-      "summary": "Prohibits nonhuman entities from holding regulated health care licenses, representing themselves as practicing regulated health professions, or using associated titles and designations, restricting licensure to human persons.",
+      "summary": "Prohibits disciplining authorities from granting health care licenses to nonhuman entities and bars nonhuman entities from holding such licenses, representing themselves as practicing regulated health professions, or using associated titles or designations.",
       "source": "https://legiscan.com/WA/bill/HB1018/2027",
       "citation": "https://app.leg.wa.gov/billsummary?BillNumber=1018&Year=2027&Initiative=false",
       "judged_from": "text",
-      "evidence": "A disciplining authority may only grant a license to a human7 person and is prohibited from granting a license to a nonhuman8 entity.",
+      "evidence": "(1) A disciplining authority may only grant a license to a human person and is prohibited from granting a license to a nonhuman entity.",
       "excerpt": false,
       "text_doc_id": 3469998,
       "text_date": "2026-12-08",
@@ -1292,9 +1362,9 @@
         "prior": 0,
         "special": 0
       },
-      "change_hash": "52ac71fed07c2493d1238c01600e8faf",
-      "checked_at": "2026-12-12T13:47:52.262Z",
-      "classified_at": "2026-12-12T13:47:52.262Z"
+      "change_hash": "317f241ca87dcc0fd38dc33494bbd5e5",
+      "checked_at": "2026-12-13T11:48:17.845Z",
+      "classified_at": "2026-12-13T11:48:17.845Z"
     },
     "2166939": {
       "bill_id": 2166939,
@@ -1328,7 +1398,7 @@
         "special": 0
       },
       "change_hash": "5c6fb97cf6a66ce1f0bc5e8bfc98c384",
-      "checked_at": "2026-12-12T13:47:52.261Z",
+      "checked_at": "2026-12-13T11:48:17.845Z",
       "classified_at": "2026-12-12T13:47:52.261Z"
     }
   }
