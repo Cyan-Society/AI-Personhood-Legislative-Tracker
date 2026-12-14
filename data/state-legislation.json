@@ -114,16 +114,16 @@
   },
   "US-SC": {
     "category": "PENDING_LEGISLATION",
-    "summary": "H3796 (Pending, introduced 2025): Prohibits a governmental entity from granting legal personhood to, or recognizing legal personhood in, artificial intelligence and other specified non-human entities, objects, or natural phenomena.",
-    "source": "https://legiscan.com/SC/bill/H3796/2025",
-    "citation": "https://www.scstatehouse.gov/billsearch.php?billnumbers=3796&session=126&summary=B",
+    "summary": "H3140 (Pending, introduced 2026): Prohibits governmental entities from granting legal personhood to or recognizing legal personhood in artificial intelligence and specified nonhuman entities.",
+    "source": "https://legiscan.com/SC/bill/H3140/2027",
+    "citation": "https://www.scstatehouse.gov/billsearch.php?billnumbers=3140&session=127&summary=B",
     "basis": "bill",
-    "bill_id": 1944028,
-    "bill_number": "H3796",
-    "legiscan_status": 1,
-    "status_date": "2025-01-28",
+    "bill_id": 2167964,
+    "bill_number": "H3140",
+    "legiscan_status": null,
+    "status_date": null,
     "judged_from": "text",
-    "text_link": "https://www.scstatehouse.gov/sess126_2025-2026/prever/3796_20250128.htm"
+    "text_link": "https://www.scstatehouse.gov/sess127_2027-2028/bills/3140"
   },
   "US-TN": {
     "category": "ENACTED_ANTI_PERSONHOOD",

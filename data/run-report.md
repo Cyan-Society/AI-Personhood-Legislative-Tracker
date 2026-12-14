@@ -1,5 +1,5 @@
 # AI Personhood Run Report
-- Run started: 2026-12-13T11:44:51.767Z
+- Run started: 2026-12-14T12:32:32.654Z
 - Query: ( ( ("artificial intelligence" OR AI OR "AI system" OR "AI systems" OR "AI agent" OR "autonomous agent" OR "autonomous system") AND (personhood OR "legal person" OR "legal persons" OR "legal personhood" OR "legal personality" OR "electronic person" OR "digital person" OR "juridical person" OR "juristic person") ) OR ( (nonhuman OR "non-human" OR "non human" OR "nonhuman entity" OR "non-human entity" OR "non human entity") AND (title OR titles OR "professional title" OR license OR licensed OR licensure OR registered OR certified OR credentialed OR nurse OR nursing OR physician) ) ) AND NOT ( unborn OR fetus OR foetus OR embryo OR zygote OR preborn OR "pre-born" OR "in utero" OR pregnancy OR conception OR fertilization OR fertilisation OR "assisted reproductive" OR "assisted reproduction" OR abortion OR miscarriage )
 - Model: gemini-4-hydrogen
 - Model changed: false
@@ -7,30 +7,28 @@
 - Classifier input changed: false
 - Force review: false
 - First run with tracked bills: false
-- Total results: 219
-- Reviewed (new or changed): 3
-- Tried again after "cannot tell": 2
-- Tracked bills re-checked: 13
-- Relevant: 3
+- Total results: 220
+- Reviewed (new or changed): 1
+- Tried again after "cannot tell": 0
+- Tracked bills re-checked: 14
+- Relevant: 1
 - Skipped: 0
 - Could not tell: 0
 - Errors: 0
-- Judged from the bill text: 3 (0 from an excerpt)
+- Judged from the bill text: 1 (0 from an excerpt)
 - Judged from the title and description only: 0 (0 with no text document)
-- Text documents: 3 requested from LegiScan (0 failed), 0 from the local store, 0 could not be read
-- Gemini replies: 3 (0 without token counts)
-- Gemini tokens: 3820 input, 415 output, 7748 thinking, 11983 total
+- Text documents: 1 requested from LegiScan (0 failed), 0 from the local store, 0 could not be read
+- Gemini replies: 1 (0 without token counts)
+- Gemini tokens: 1349 input, 110 output, 742 thinking, 2201 total
 
 ## State changes
 - None
 
 ## Bill stage changes
-- None
+- SC H3796: PENDING → FAILED
 
 ## Relevant bills reviewed
-- MO HB2286 (ANTI_PERSONHOOD, FAILED) → FAILED_ATTEMPTS: Prohibits governmental entities from granting legal personhood to or recognizing legal personhood in artificial intelligence, inanimate objects, natural features, plants, nonhuman animals, and other non-human species. (https://legiscan.com/MO/bill/HB2286/2026 | https://house.mo.gov/Bill.aspx?bill=HB2286&year=2026&code=R)
-- WA HB1018 (FUNCTIONAL, PENDING) → no map effect: Prohibits disciplining authorities from granting health care licenses to nonhuman entities and bars nonhuman entities from holding such licenses, representing themselves as practicing regulated health professions, or using associated titles or designations. (https://legiscan.com/WA/bill/HB1018/2027 | https://app.leg.wa.gov/billsummary?BillNumber=1018&Year=2027&Initiative=false)
-- MO HB721 (ANTI_PERSONHOOD, FAILED) → FAILED_ATTEMPTS: Prohibits governmental entities from granting legal personhood to or recognizing legal personhood in artificial intelligence, inanimate objects, bodies of water, land, real property, atmospheric gases, astronomical objects, weather, plants, nonhuman animals, and non-human taxonomic species. (https://legiscan.com/MO/bill/HB721/2025 | https://house.mo.gov/Bill.aspx?bill=HB721&year=2025&code=R)
+- SC H3140 (ANTI_PERSONHOOD, PENDING) → PENDING_LEGISLATION: Prohibits governmental entities from granting legal personhood to or recognizing legal personhood in artificial intelligence and specified nonhuman entities. (https://legiscan.com/SC/bill/H3140/2027 | https://www.scstatehouse.gov/billsearch.php?billnumbers=3140&session=127&summary=B)
 
 ## No longer tracked
 - None
