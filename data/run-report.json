@@ -1,5 +1,5 @@
 {
-  "started_at": "2026-12-15T18:24:29.552Z",
+  "started_at": "2026-12-16T11:02:03.484Z",
   "query": "( ( (\"artificial intelligence\" OR AI OR \"AI system\" OR \"AI systems\" OR \"AI agent\" OR \"autonomous agent\" OR \"autonomous system\") AND (personhood OR \"legal person\" OR \"legal persons\" OR \"legal personhood\" OR \"legal personality\" OR \"electronic person\" OR \"digital person\" OR \"juridical person\" OR \"juristic person\") ) OR ( (nonhuman OR \"non-human\" OR \"non human\" OR \"nonhuman entity\" OR \"non-human entity\" OR \"non human entity\") AND (title OR titles OR \"professional title\" OR license OR licensed OR licensure OR registered OR certified OR credentialed OR nurse OR nursing OR physician) ) ) AND NOT ( unborn OR fetus OR foetus OR embryo OR zygote OR preborn OR \"pre-born\" OR \"in utero\" OR pregnancy OR conception OR fertilization OR fertilisation OR \"assisted reproductive\" OR \"assisted reproduction\" OR abortion OR miscarriage )",
   "model": "gemini-4-hydrogen",
   "previous_model": "gemini-4-hydrogen",
@@ -12,27 +12,27 @@
   "force_review": false,
   "bootstrap": false,
   "search_total": 220,
-  "changed_considered": 0,
+  "changed_considered": 1,
   "retried_count": 0,
   "refreshed_count": 14,
   "applied_count": 0,
-  "skipped_count": 0,
+  "skipped_count": 1,
   "uncertain_count": 0,
   "error_count": 0,
   "usage": {
-    "requests": 0,
-    "input_tokens": 0,
-    "output_tokens": 0,
-    "thinking_tokens": 0,
-    "total_tokens": 0,
+    "requests": 1,
+    "input_tokens": 4286,
+    "output_tokens": 88,
+    "thinking_tokens": 681,
+    "total_tokens": 5055,
     "requests_without_usage": 0
   },
   "text_stats": {
-    "from_text": 0,
+    "from_text": 1,
     "from_title": 0,
-    "excerpts": 0,
+    "excerpts": 1,
     "no_document": 0,
-    "requested": 0,
+    "requested": 1,
     "cache_hits": 0,
     "fetch_failed": 0,
     "unreadable": 0
@@ -41,7 +41,13 @@
   "stage_changes": [],
   "removed": [],
   "state_changes": [],
-  "skipped": [],
+  "skipped": [
+    {
+      "state": "US",
+      "bill_number": "SB3226",
+      "reason": "The bill addresses missing military and civilian personnel records and does not regulate or discuss artificial intelligence or AI personhood."
+    }
+  ],
   "uncertain": [],
   "text_problems": [],
   "errors": [],
