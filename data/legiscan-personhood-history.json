@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-16T11:06:05.195Z",
+  "last_run": "2026-12-17T04:46:18.036Z",
   "query": "( ( (\"artificial intelligence\" OR AI OR \"AI system\" OR \"AI systems\" OR \"AI agent\" OR \"autonomous agent\" OR \"autonomous system\") AND (personhood OR \"legal person\" OR \"legal persons\" OR \"legal personhood\" OR \"legal personality\" OR \"electronic person\" OR \"digital person\" OR \"juridical person\" OR \"juristic person\") ) OR ( (nonhuman OR \"non-human\" OR \"non human\" OR \"nonhuman entity\" OR \"non-human entity\" OR \"non human entity\") AND (title OR titles OR \"professional title\" OR license OR licensed OR licensure OR registered OR certified OR credentialed OR nurse OR nursing OR physician) ) ) AND NOT ( unborn OR fetus OR foetus OR embryo OR zygote OR preborn OR \"pre-born\" OR \"in utero\" OR pregnancy OR conception OR fertilization OR fertilisation OR \"assisted reproductive\" OR \"assisted reproduction\" OR abortion OR miscarriage )",
   "year": "2",
   "bills": {
@@ -860,17 +860,6 @@
       "last_action_date": "2026-11-09",
       "url": "https://legiscan.com/US/bill/SB3226/2025",
       "relevance": 4
-    },
-    "2053726": {
-      "bill_id": 2053726,
-      "change_hash": "3af0a88826e78c86af03b4cb182f3c00",
-      "state": "NH",
-      "bill_number": "SB465",
-      "title": "Classifying xylazine as a schedule III controlled drug.",
-      "last_action": "Inexpedient to Legislate: Motion Adopted Voice Vote 04/23/2026 House Journal  11 P. 55",
-      "last_action_date": "2026-04-23",
-      "url": "https://legiscan.com/NH/bill/SB465/2026",
-      "relevance": 3
     },
     "2054052": {
       "bill_id": 2054052,
@@ -2422,6 +2411,39 @@
       "last_action_date": "2026-12-10",
       "url": "https://legiscan.com/SC/bill/H3140/2027",
       "relevance": 14
+    },
+    "2168640": {
+      "bill_id": 2168640,
+      "change_hash": "607ceb5104f0023da88a726a0eff4acd",
+      "state": "MO",
+      "bill_number": "HB577",
+      "title": "Establishes the \"AI Non-Sentience and Responsibility Act\"",
+      "last_action": "Prefiled (H)",
+      "last_action_date": "2026-12-15",
+      "url": "https://legiscan.com/MO/bill/HB577/2027",
+      "relevance": 15
+    },
+    "2169212": {
+      "bill_id": 2169212,
+      "change_hash": "87d733d65eb1d7128fb823ff5dc28b1a",
+      "state": "NH",
+      "bill_number": "SB21",
+      "title": "Classifying xylazine as a schedule III controlled drug.",
+      "last_action": "To Be Introduced 01/06/2027 and Referred to Judiciary; Senate Journal 2",
+      "last_action_date": "2026-12-09",
+      "url": "https://legiscan.com/NH/bill/SB21/2027",
+      "relevance": 3
+    },
+    "2169354": {
+      "bill_id": 2169354,
+      "change_hash": "2337b7fea1d0d7208ce69e899cdf061b",
+      "state": "WA",
+      "bill_number": "HB1092",
+      "title": "Addressing the legal status of artificial intelligence.",
+      "last_action": "Prefiled for introduction.",
+      "last_action_date": "2026-12-16",
+      "url": "https://legiscan.com/WA/bill/HB1092/2027",
+      "relevance": 17
     }
   }
 }

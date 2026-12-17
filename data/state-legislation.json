@@ -68,16 +68,16 @@
   },
   "US-MO": {
     "category": "PENDING_LEGISLATION",
-    "summary": "SB54 (Pending, introduced 2026): Declares artificial intelligence systems to be nonsentient products rather than natural or legal persons, attributes their actions and liability to humans or human-governed entities, restricts AI use in regulated professions, and mandates generative AI disclaimers in political advertisements.",
-    "source": "https://legiscan.com/MO/bill/SB54/2027",
-    "citation": "https://www.senate.mo.gov/BillTracking/Bills/Billinformation?year=2027&billid=583",
+    "summary": "HB577 (Pending, introduced 2026): Declares artificial intelligence systems to be nonsentient entities denied legal personhood, consciousness, marriage, corporate leadership roles, and property ownership, and assigns liability and oversight duties to human or corporate developers, deployers, and users.",
+    "source": "https://legiscan.com/MO/bill/HB577/2027",
+    "citation": "https://house.mo.gov/Bill.aspx?bill=HB577&year=2027&code=R",
     "basis": "bill",
-    "bill_id": 2164862,
-    "bill_number": "SB54",
+    "bill_id": 2168640,
+    "bill_number": "HB577",
     "legiscan_status": null,
     "status_date": null,
     "judged_from": "text",
-    "text_link": "https://www.senate.mo.gov/27info/pdf-bill/intro/SB54.pdf"
+    "text_link": "https://documents.house.mo.gov/billtracking/bills271/hlrbillspdf/0149H.01I.pdf"
   },
   "US-OH": {
     "category": "PENDING_LEGISLATION",
