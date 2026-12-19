@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-18T04:02:06.394Z",
+  "last_run": "2026-12-19T03:58:59.173Z",
   "query": "( ( (\"artificial intelligence\" OR AI OR \"AI system\" OR \"AI systems\" OR \"AI agent\" OR \"autonomous agent\" OR \"autonomous system\") AND (personhood OR \"legal person\" OR \"legal persons\" OR \"legal personhood\" OR \"legal personality\" OR \"electronic person\" OR \"digital person\" OR \"juridical person\" OR \"juristic person\") ) OR ( (nonhuman OR \"non-human\" OR \"non human\" OR \"nonhuman entity\" OR \"non-human entity\" OR \"non human entity\") AND (title OR titles OR \"professional title\" OR license OR licensed OR licensure OR registered OR certified OR credentialed OR nurse OR nursing OR physician) ) ) AND NOT ( unborn OR fetus OR foetus OR embryo OR zygote OR preborn OR \"pre-born\" OR \"in utero\" OR pregnancy OR conception OR fertilization OR fertilisation OR \"assisted reproductive\" OR \"assisted reproduction\" OR abortion OR miscarriage )",
   "year": "2",
   "bills": {
@@ -518,7 +518,7 @@
       "last_action": "Motion to recall and re-refer, motion prevailed Health Finance and Policy",
       "last_action_date": "2025-03-20",
       "url": "https://legiscan.com/MN/bill/HF2292/2025",
-      "relevance": 13
+      "relevance": 14
     },
     "2008957": {
       "bill_id": 2008957,
@@ -2359,7 +2359,7 @@
     },
     "2166872": {
       "bill_id": 2166872,
-      "change_hash": "317f241ca87dcc0fd38dc33494bbd5e5",
+      "change_hash": "b587febe1c504d5c9fb2145c7544b7d1",
       "state": "WA",
       "bill_number": "HB1018",
       "title": "Prohibiting nonhuman entities from using the title of or representing themselves as regulated health care professionals.",
@@ -2444,6 +2444,17 @@
       "last_action_date": "2026-12-16",
       "url": "https://legiscan.com/WA/bill/HB1092/2027",
       "relevance": 17
+    },
+    "2170518": {
+      "bill_id": 2170518,
+      "change_hash": "76dd836775fc6781ef69ba1473086d16",
+      "state": "TX",
+      "bill_number": "SB594",
+      "title": "Relating to the legal status of artificial intelligence systems and to civil liability for harm caused by artificial intelligence systems.",
+      "last_action": "Filed",
+      "last_action_date": "2026-12-18",
+      "url": "https://legiscan.com/TX/bill/SB594/2027",
+      "relevance": 10
     }
   }
 }

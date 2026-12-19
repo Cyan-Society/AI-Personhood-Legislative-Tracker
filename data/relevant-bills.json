@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-18T04:02:06.392Z",
+  "updated_at": "2026-12-19T03:58:59.171Z",
   "bills": {
     "1900966": {
       "bill_id": 1900966,
@@ -278,7 +278,7 @@
         "special": 0
       },
       "change_hash": "9e457db04c352ada2505ad1de3bc46e1",
-      "checked_at": "2026-12-18T04:02:06.390Z",
+      "checked_at": "2026-12-19T03:58:59.163Z",
       "classified_at": "2026-12-12T13:47:52.265Z"
     },
     "2021091": {
@@ -348,7 +348,7 @@
         "special": 0
       },
       "change_hash": "4769295f65d8bdb0b9a6c2a5c94ea1bb",
-      "checked_at": "2026-12-18T04:02:06.390Z",
+      "checked_at": "2026-12-19T03:58:59.163Z",
       "classified_at": "2026-12-12T13:47:52.251Z"
     },
     "2047758": {
@@ -383,7 +383,7 @@
         "special": 0
       },
       "change_hash": "8347d5f5a320dcdb80e327dbace427fa",
-      "checked_at": "2026-12-18T04:02:06.390Z",
+      "checked_at": "2026-12-19T03:58:59.163Z",
       "classified_at": "2026-12-12T13:47:52.268Z"
     },
     "2054710": {
@@ -1083,7 +1083,7 @@
         "special": 0
       },
       "change_hash": "f971d12c6e02a03d0e1c11ab8986ed15",
-      "checked_at": "2026-12-18T04:02:06.390Z",
+      "checked_at": "2026-12-19T03:58:59.163Z",
       "classified_at": "2026-12-12T13:47:52.263Z"
     },
     "2146899": {
@@ -1118,7 +1118,7 @@
         "special": 0
       },
       "change_hash": "dae75acf65281950faad77e1103b4967",
-      "checked_at": "2026-12-18T04:02:06.390Z",
+      "checked_at": "2026-12-19T03:58:59.163Z",
       "classified_at": "2026-12-12T13:47:52.266Z"
     },
     "2147404": {
@@ -1153,7 +1153,7 @@
         "special": 0
       },
       "change_hash": "4e28bc17c6d40b2f7489984c73983325",
-      "checked_at": "2026-12-18T04:02:06.390Z",
+      "checked_at": "2026-12-19T03:58:59.163Z",
       "classified_at": "2026-12-12T13:47:52.269Z"
     },
     "2155641": {
@@ -1188,7 +1188,7 @@
         "special": 0
       },
       "change_hash": "7b39fa17997948a4187f4094cea49e44",
-      "checked_at": "2026-12-18T04:02:06.390Z",
+      "checked_at": "2026-12-19T03:58:59.163Z",
       "classified_at": "2026-12-12T13:47:52.271Z"
     },
     "2164862": {
@@ -1223,7 +1223,7 @@
         "special": 0
       },
       "change_hash": "2e5ae8fedf7c0559811c0d5db82f5e5d",
-      "checked_at": "2026-12-18T04:02:06.390Z",
+      "checked_at": "2026-12-19T03:58:59.163Z",
       "classified_at": "2026-12-12T13:47:52.252Z"
     },
     "2165170": {
@@ -1258,7 +1258,7 @@
         "special": 0
       },
       "change_hash": "41b98f044d2b35807832d63b7574bea8",
-      "checked_at": "2026-12-18T04:02:06.390Z",
+      "checked_at": "2026-12-19T03:58:59.164Z",
       "classified_at": "2026-12-12T13:47:52.256Z"
     },
     "2165705": {
@@ -1293,7 +1293,7 @@
         "special": 0
       },
       "change_hash": "bd282cb56162d06e118fa94ddc371a52",
-      "checked_at": "2026-12-18T04:02:06.390Z",
+      "checked_at": "2026-12-19T03:58:59.164Z",
       "classified_at": "2026-12-12T13:47:52.255Z"
     },
     "2166752": {
@@ -1328,7 +1328,7 @@
         "special": 0
       },
       "change_hash": "d1939c03e9d8149631030e11c12d8c47",
-      "checked_at": "2026-12-18T04:02:06.390Z",
+      "checked_at": "2026-12-19T03:58:59.164Z",
       "classified_at": "2026-12-12T13:47:52.262Z"
     },
     "2166872": {
@@ -1337,11 +1337,11 @@
       "bill_number": "HB1018",
       "title": "Prohibiting nonhuman entities from using the title of or representing themselves as regulated health care professionals.",
       "kind": "FUNCTIONAL",
-      "summary": "Prohibits disciplining authorities from granting health care licenses to nonhuman entities and bars nonhuman entities from holding such licenses, representing themselves as practicing regulated health professions, or using associated titles or designations.",
+      "summary": "Prohibits disciplining authorities from granting health profession licenses to nonhuman entities and bars nonhuman entities from holding such licenses, representing themselves as practicing regulated health professions, or using associated designations.",
       "source": "https://legiscan.com/WA/bill/HB1018/2027",
       "citation": "https://app.leg.wa.gov/billsummary?BillNumber=1018&Year=2027&Initiative=false",
       "judged_from": "text",
-      "evidence": "(1) A disciplining authority may only grant a license to a human person and is prohibited from granting a license to a nonhuman entity.",
+      "evidence": "A disciplining authority may only grant a license to a human person and is prohibited from granting a license to a nonhuman entity.",
       "excerpt": false,
       "text_doc_id": 3469998,
       "text_date": "2026-12-08",
@@ -1362,9 +1362,9 @@
         "prior": 0,
         "special": 0
       },
-      "change_hash": "317f241ca87dcc0fd38dc33494bbd5e5",
-      "checked_at": "2026-12-18T04:02:06.390Z",
-      "classified_at": "2026-12-13T11:48:17.845Z"
+      "change_hash": "b587febe1c504d5c9fb2145c7544b7d1",
+      "checked_at": "2026-12-19T03:58:59.163Z",
+      "classified_at": "2026-12-19T03:58:59.163Z"
     },
     "2166939": {
       "bill_id": 2166939,
@@ -1398,7 +1398,7 @@
         "special": 0
       },
       "change_hash": "5c6fb97cf6a66ce1f0bc5e8bfc98c384",
-      "checked_at": "2026-12-18T04:02:06.390Z",
+      "checked_at": "2026-12-19T03:58:59.164Z",
       "classified_at": "2026-12-12T13:47:52.261Z"
     },
     "2167964": {
@@ -1433,7 +1433,7 @@
         "special": 0
       },
       "change_hash": "39d743bfcbb2db6c63e4d66cf3e640ff",
-      "checked_at": "2026-12-18T04:02:06.390Z",
+      "checked_at": "2026-12-19T03:58:59.164Z",
       "classified_at": "2026-12-14T12:35:30.560Z"
     },
     "2168640": {
@@ -1468,7 +1468,7 @@
         "special": 0
       },
       "change_hash": "607ceb5104f0023da88a726a0eff4acd",
-      "checked_at": "2026-12-18T04:02:06.390Z",
+      "checked_at": "2026-12-19T03:58:59.164Z",
       "classified_at": "2026-12-17T04:46:18.027Z"
     },
     "2169354": {
@@ -1503,8 +1503,43 @@
         "special": 0
       },
       "change_hash": "2337b7fea1d0d7208ce69e899cdf061b",
-      "checked_at": "2026-12-18T04:02:06.390Z",
+      "checked_at": "2026-12-19T03:58:59.164Z",
       "classified_at": "2026-12-17T04:46:18.026Z"
+    },
+    "2170518": {
+      "bill_id": 2170518,
+      "state": "TX",
+      "bill_number": "SB594",
+      "title": "Relating to the legal status of artificial intelligence systems and to civil liability for harm caused by artificial intelligence systems.",
+      "kind": "ANTI_PERSONHOOD",
+      "summary": "Establishes that an artificial intelligence system is not an individual, legal entity, or person, prohibits such systems from exercising certain legal rights or roles, and governs civil and products liability for harm caused by those systems.",
+      "source": "https://legiscan.com/TX/bill/SB594/2027",
+      "citation": "https://capitol.texas.gov/BillLookup/History.aspx?LegSess=90R&Bill=SB594",
+      "judged_from": "text",
+      "evidence": "An artificial intelligence system is not an individual, a legal entity, or a person for any purpose under the law of this state.",
+      "excerpt": false,
+      "text_doc_id": 3474160,
+      "text_date": "2026-12-18",
+      "text_type": "Introduced",
+      "text_state_link": "https://capitol.texas.gov/tlodocs/90R/billtext/html/SB00594I.htm",
+      "text_url": "https://legiscan.com/TX/text/SB594/id/3474160",
+      "status": 1,
+      "status_date": "2026-12-18",
+      "last_action": "Filed",
+      "last_action_date": "2026-12-18",
+      "introduced_date": "2026-12-18",
+      "session": {
+        "session_id": 2278,
+        "session_name": "90th Legislature Regular Session",
+        "year_start": 2027,
+        "year_end": 2028,
+        "sine_die": 0,
+        "prior": 0,
+        "special": 0
+      },
+      "change_hash": "76dd836775fc6781ef69ba1473086d16",
+      "checked_at": "2026-12-19T03:58:59.163Z",
+      "classified_at": "2026-12-19T03:58:59.163Z"
     }
   }
 }

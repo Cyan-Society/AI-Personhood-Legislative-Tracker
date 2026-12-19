@@ -1,5 +1,5 @@
 {
-  "started_at": "2026-12-18T03:58:38.417Z",
+  "started_at": "2026-12-19T03:55:03.500Z",
   "query": "( ( (\"artificial intelligence\" OR AI OR \"AI system\" OR \"AI systems\" OR \"AI agent\" OR \"autonomous agent\" OR \"autonomous system\") AND (personhood OR \"legal person\" OR \"legal persons\" OR \"legal personhood\" OR \"legal personality\" OR \"electronic person\" OR \"digital person\" OR \"juridical person\" OR \"juristic person\") ) OR ( (nonhuman OR \"non-human\" OR \"non human\" OR \"nonhuman entity\" OR \"non-human entity\" OR \"non human entity\") AND (title OR titles OR \"professional title\" OR license OR licensed OR licensure OR registered OR certified OR credentialed OR nurse OR nursing OR physician) ) ) AND NOT ( unborn OR fetus OR foetus OR embryo OR zygote OR preborn OR \"pre-born\" OR \"in utero\" OR pregnancy OR conception OR fertilization OR fertilisation OR \"assisted reproductive\" OR \"assisted reproduction\" OR abortion OR miscarriage )",
   "model": "gemini-4-hydrogen",
   "previous_model": "gemini-4-hydrogen",
@@ -11,43 +11,70 @@
   "gemini_batch": true,
   "force_review": false,
   "bootstrap": false,
-  "search_total": 222,
-  "changed_considered": 1,
+  "search_total": 223,
+  "changed_considered": 2,
   "retried_count": 0,
-  "refreshed_count": 16,
-  "applied_count": 0,
-  "skipped_count": 1,
+  "refreshed_count": 15,
+  "applied_count": 2,
+  "skipped_count": 0,
   "uncertain_count": 0,
   "error_count": 0,
   "usage": {
-    "requests": 1,
-    "input_tokens": 2437,
-    "output_tokens": 85,
-    "thinking_tokens": 160,
-    "total_tokens": 2682,
+    "requests": 2,
+    "input_tokens": 5795,
+    "output_tokens": 237,
+    "thinking_tokens": 2208,
+    "total_tokens": 8240,
     "requests_without_usage": 0
   },
   "text_stats": {
-    "from_text": 1,
+    "from_text": 2,
     "from_title": 0,
     "excerpts": 0,
     "no_document": 0,
-    "requested": 1,
+    "requested": 2,
     "cache_hits": 0,
     "fetch_failed": 0,
     "unreadable": 0
   },
-  "applied_updates": [],
-  "stage_changes": [],
-  "removed": [],
-  "state_changes": [],
-  "skipped": [
+  "applied_updates": [
     {
-      "state": "AZ",
-      "bill_number": "SB1006",
-      "reason": "The bill regulates cosmetic animal testing and sales and does not mention artificial intelligence or legal personhood."
+      "state": "TX",
+      "bill_number": "SB594",
+      "kind": "ANTI_PERSONHOOD",
+      "stage": "PENDING",
+      "category": "PENDING_LEGISLATION",
+      "summary": "Establishes that an artificial intelligence system is not an individual, legal entity, or person, prohibits such systems from exercising certain legal rights or roles, and governs civil and products liability for harm caused by those systems.",
+      "source": "https://legiscan.com/TX/bill/SB594/2027",
+      "citation": "https://capitol.texas.gov/BillLookup/History.aspx?LegSess=90R&Bill=SB594",
+      "judged_from": "text",
+      "excerpt": false,
+      "evidence": "An artificial intelligence system is not an individual, a legal entity, or a person for any purpose under the law of this state."
+    },
+    {
+      "state": "WA",
+      "bill_number": "HB1018",
+      "kind": "FUNCTIONAL",
+      "stage": "PENDING",
+      "category": null,
+      "summary": "Prohibits disciplining authorities from granting health profession licenses to nonhuman entities and bars nonhuman entities from holding such licenses, representing themselves as practicing regulated health professions, or using associated designations.",
+      "source": "https://legiscan.com/WA/bill/HB1018/2027",
+      "citation": "https://app.leg.wa.gov/billsummary?BillNumber=1018&Year=2027&Initiative=false",
+      "judged_from": "text",
+      "excerpt": false,
+      "evidence": "A disciplining authority may only grant a license to a human person and is prohibited from granting a license to a nonhuman entity."
     }
   ],
+  "stage_changes": [],
+  "removed": [],
+  "state_changes": [
+    {
+      "state": "TX",
+      "from": "NO_SPECIFIC_ACTION",
+      "to": "PENDING_LEGISLATION"
+    }
+  ],
+  "skipped": [],
   "uncertain": [],
   "text_problems": [],
   "errors": [],

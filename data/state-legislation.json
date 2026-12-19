@@ -139,11 +139,17 @@
     "text_link": "https://publications.tnsosfiles.com/acts/114/pub/pc0781.pdf"
   },
   "US-TX": {
-    "category": "NO_SPECIFIC_ACTION",
-    "summary": "No specific state-level action mentioned in the 2025 report.",
-    "source": "2025 report",
-    "citation": "2025 report",
-    "basis": "report"
+    "category": "PENDING_LEGISLATION",
+    "summary": "SB594 (Pending, introduced 2026): Establishes that an artificial intelligence system is not an individual, legal entity, or person, prohibits such systems from exercising certain legal rights or roles, and governs civil and products liability for harm caused by those systems.",
+    "source": "https://legiscan.com/TX/bill/SB594/2027",
+    "citation": "https://capitol.texas.gov/BillLookup/History.aspx?LegSess=90R&Bill=SB594",
+    "basis": "bill",
+    "bill_id": 2170518,
+    "bill_number": "SB594",
+    "legiscan_status": 1,
+    "status_date": "2026-12-18",
+    "judged_from": "text",
+    "text_link": "https://capitol.texas.gov/tlodocs/90R/billtext/html/SB00594I.htm"
   },
   "US-UT": {
     "category": "ENACTED_ANTI_PERSONHOOD",
