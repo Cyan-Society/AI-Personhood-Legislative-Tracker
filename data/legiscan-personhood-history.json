@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-20T03:44:59.469Z",
+  "last_run": "2026-12-21T04:05:59.351Z",
   "query": "( ( (\"artificial intelligence\" OR AI OR \"AI system\" OR \"AI systems\" OR \"AI agent\" OR \"autonomous agent\" OR \"autonomous system\") AND (personhood OR \"legal person\" OR \"legal persons\" OR \"legal personhood\" OR \"legal personality\" OR \"electronic person\" OR \"digital person\" OR \"juridical person\" OR \"juristic person\") ) OR ( (nonhuman OR \"non-human\" OR \"non human\" OR \"nonhuman entity\" OR \"non-human entity\" OR \"non human entity\") AND (title OR titles OR \"professional title\" OR license OR licensed OR licensure OR registered OR certified OR credentialed OR nurse OR nursing OR physician) ) ) AND NOT ( unborn OR fetus OR foetus OR embryo OR zygote OR preborn OR \"pre-born\" OR \"in utero\" OR pregnancy OR conception OR fertilization OR fertilisation OR \"assisted reproductive\" OR \"assisted reproduction\" OR abortion OR miscarriage )",
   "year": "2",
   "bills": {
@@ -357,12 +357,12 @@
     },
     "1980786": {
       "bill_id": 1980786,
-      "change_hash": "4c59488fb581bf2cb03ca0826cc31c3e",
+      "change_hash": "68e581af7462b808cda1a78d99afcd54",
       "state": "NY",
       "bill_number": "A05850",
       "title": "Prohibits the participation of certain animals in traveling animal acts; prohibits the department of environmental conservation from issuing permits or licenses allowing participation of certain animals in traveling animal acts; excludes certain permanent performing institutions; imposes a civil penalty not to exceed $1000 for a violation.",
-      "last_action": "delivered to governor",
-      "last_action_date": "2026-12-08",
+      "last_action": "vetoed memo.98",
+      "last_action_date": "2026-12-19",
       "url": "https://legiscan.com/NY/bill/A05850/2025",
       "relevance": 4
     },
