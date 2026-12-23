@@ -1,5 +1,5 @@
 {
-  "started_at": "2026-12-22T05:37:55.389Z",
+  "started_at": "2026-12-23T04:51:15.384Z",
   "query": "( ( (\"artificial intelligence\" OR AI OR \"AI system\" OR \"AI systems\" OR \"AI agent\" OR \"autonomous agent\" OR \"autonomous system\") AND (personhood OR \"legal person\" OR \"legal persons\" OR \"legal personhood\" OR \"legal personality\" OR \"electronic person\" OR \"digital person\" OR \"juridical person\" OR \"juristic person\") ) OR ( (nonhuman OR \"non-human\" OR \"non human\" OR \"nonhuman entity\" OR \"non-human entity\" OR \"non human entity\") AND (title OR titles OR \"professional title\" OR license OR licensed OR licensure OR registered OR certified OR credentialed OR nurse OR nursing OR physician) ) ) AND NOT ( unborn OR fetus OR foetus OR embryo OR zygote OR preborn OR \"pre-born\" OR \"in utero\" OR pregnancy OR conception OR fertilization OR fertilisation OR \"assisted reproductive\" OR \"assisted reproduction\" OR abortion OR miscarriage )",
   "model": "gemini-4-hydrogen",
   "previous_model": "gemini-4-hydrogen",
@@ -12,27 +12,27 @@
   "force_review": false,
   "bootstrap": false,
   "search_total": 223,
-  "changed_considered": 0,
+  "changed_considered": 1,
   "retried_count": 0,
   "refreshed_count": 17,
   "applied_count": 0,
-  "skipped_count": 0,
+  "skipped_count": 1,
   "uncertain_count": 0,
   "error_count": 0,
   "usage": {
-    "requests": 0,
-    "input_tokens": 0,
-    "output_tokens": 0,
-    "thinking_tokens": 0,
-    "total_tokens": 0,
+    "requests": 1,
+    "input_tokens": 1572,
+    "output_tokens": 96,
+    "thinking_tokens": 445,
+    "total_tokens": 2113,
     "requests_without_usage": 0
   },
   "text_stats": {
-    "from_text": 0,
+    "from_text": 1,
     "from_title": 0,
     "excerpts": 0,
     "no_document": 0,
-    "requested": 0,
+    "requested": 1,
     "cache_hits": 0,
     "fetch_failed": 0,
     "unreadable": 0
@@ -41,7 +41,13 @@
   "stage_changes": [],
   "removed": [],
   "state_changes": [],
-  "skipped": [],
+  "skipped": [
+    {
+      "state": "NY",
+      "bill_number": "A05850",
+      "reason": "Addresses animal welfare in traveling animal acts and does not mention artificial intelligence or AI personhood."
+    }
+  ],
   "uncertain": [],
   "text_problems": [],
   "errors": [],
