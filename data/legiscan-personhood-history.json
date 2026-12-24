@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-23T04:55:35.758Z",
+  "last_run": "2026-12-24T05:00:51.301Z",
   "query": "( ( (\"artificial intelligence\" OR AI OR \"AI system\" OR \"AI systems\" OR \"AI agent\" OR \"autonomous agent\" OR \"autonomous system\") AND (personhood OR \"legal person\" OR \"legal persons\" OR \"legal personhood\" OR \"legal personality\" OR \"electronic person\" OR \"digital person\" OR \"juridical person\" OR \"juristic person\") ) OR ( (nonhuman OR \"non-human\" OR \"non human\" OR \"nonhuman entity\" OR \"non-human entity\" OR \"non human entity\") AND (title OR titles OR \"professional title\" OR license OR licensed OR licensure OR registered OR certified OR credentialed OR nurse OR nursing OR physician) ) ) AND NOT ( unborn OR fetus OR foetus OR embryo OR zygote OR preborn OR \"pre-born\" OR \"in utero\" OR pregnancy OR conception OR fertilization OR fertilisation OR \"assisted reproductive\" OR \"assisted reproduction\" OR abortion OR miscarriage )",
   "year": "2",
   "bills": {
@@ -2436,7 +2436,7 @@
     },
     "2169354": {
       "bill_id": 2169354,
-      "change_hash": "2337b7fea1d0d7208ce69e899cdf061b",
+      "change_hash": "c83c1f9f89b71632b7872f173f17afc5",
       "state": "WA",
       "bill_number": "HB1092",
       "title": "Addressing the legal status of artificial intelligence.",
@@ -2455,6 +2455,28 @@
       "last_action_date": "2026-12-18",
       "url": "https://legiscan.com/TX/bill/SB594/2027",
       "relevance": 10
+    },
+    "2171377": {
+      "bill_id": 2171377,
+      "change_hash": "162c38862f32a7f8879e3c1e723e7077",
+      "state": "NY",
+      "bill_number": "S00141",
+      "title": "Provides that \"wild animal\" means indigenous, non-domesticated animals native to the country in which they live and \"exotic animal\" means a wild animal with an origin of a different continent; adds certain wild or exotic animals to the list of non-companion animals; provides certain owners of wild or exotic animals with a license process.",
+      "last_action": "REFERRED TO ENVIRONMENTAL CONSERVATION",
+      "last_action_date": "2027-01-06",
+      "url": "https://legiscan.com/NY/bill/S00141/2027",
+      "relevance": 4
+    },
+    "2171546": {
+      "bill_id": 2171546,
+      "change_hash": "b0d7212bb5adac66d79fa9085e924f95",
+      "state": "NY",
+      "bill_number": "A00132",
+      "title": "Prohibits the use of automatic license plate reader systems or captured plate data by government entities except for certain purposes.",
+      "last_action": "referred to consumer affairs and protection",
+      "last_action_date": "2027-01-06",
+      "url": "https://legiscan.com/NY/bill/A00132/2027",
+      "relevance": 5
     }
   }
 }
