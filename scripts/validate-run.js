@@ -49,7 +49,8 @@ function main() {
     state: readJson(args.candidate, "state-legislation.json", { required: true }),
     report: readJson(args.candidate, "run-report.json", { required: true }),
     bills: readJson(args.candidate, "relevant-bills.json", { required: false })?.bills || {},
-    siteSummary: readJson(args.candidate, "site-summary.json", { required: false })
+    siteSummary: readJson(args.candidate, "site-summary.json", { required: false }),
+    stateBills: readJson(args.candidate, "state-bills.json", { required: false })
   };
   const heldState = args.held ? readJson(args.held, "state-legislation.json", { required: false }) : null;
   const outcome = validateRun({

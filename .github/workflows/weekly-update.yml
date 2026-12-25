@@ -53,6 +53,7 @@ env:
     data/state-legislation.json
     data/relevant-bills.json
     data/site-summary.json
+    data/state-bills.json
     data/legiscan-personhood-history.json
     data/run-report.md
     data/run-report.json

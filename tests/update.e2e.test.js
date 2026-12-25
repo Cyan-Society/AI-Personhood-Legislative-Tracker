@@ -5,6 +5,8 @@ const os = require("os");
 const path = require("path");
 const { execFileSync } = require("child_process");
 const { makePdf } = require("./fixtures/make-pdf");
+const { CLASSIFIER_INPUT_VERSION } = require("../scripts/lib/gemini");
+const { handKeptFor } = require("./fixtures/hand-kept");
 
 const REPO = path.resolve(__dirname, "..");
 const read = (dir, name) => JSON.parse(fs.readFileSync(path.join(dir, "data", name), "utf8"));
@@ -75,6 +77,12 @@ function makeRepo() {
   return dir;
 }
 
+// The two files kept by hand, which agree with each other.
+function writeBaseline(dir, baseline) {
+  write(dir, "baseline-2025-report.json", baseline);
+  write(dir, "hand-kept-bills.json", { bills: handKeptFor(baseline) });
+}
+
 const readCalls = (dir) =>
   fs.readFileSync(path.join(dir, "calls.log"), "utf8").trim().split("\n").filter(Boolean).map((line) => JSON.parse(line));
 
@@ -123,7 +131,7 @@ describe("update, end to end with stubbed APIs", () => {
   const njOff = detail(500, "NJ", "A1374");
   const classifications = {
     "MO HB721": relevant("PENDING_LEGISLATION"),
-    "CA SB1159": relevant("ENACTED_ANTI_PERSONHOOD"),
+    "CA SB1159": { ...relevant("ENACTED_ANTI_PERSONHOOD"), scope: "SOME_LAWS" },
     "OH HB469": relevant("PENDING_LEGISLATION"),
     "NY A06545": relevant("FUNCTIONAL_REGULATION"),
     "NJ A1374": { relevant: false, category: "NO_SPECIFIC_ACTION", summary: "", reason: "immigration terms" }
@@ -143,7 +151,7 @@ describe("update, end to end with stubbed APIs", () => {
   // A repository as the first run finds it: a baseline, a published map and one older bill in history.
   function seededRepo() {
     const repo = makeRepo();
-    write(repo, "baseline-2025-report.json", baseline);
+    writeBaseline(repo, baseline);
     write(repo, "state-legislation.json", {
       ...baseline,
       "US-MO": { category: "PENDING_LEGISLATION", summary: "HB721.", source: moOld.url, citation: moOld.url },
@@ -201,6 +209,23 @@ describe("update, end to end with stubbed APIs", () => {
     const summary = read(dir, "site-summary.json");
     assert.strictEqual(summary.enacted_names_text, "California, Idaho, and Utah");
     assert.strictEqual(summary.counts.PENDING_LEGISLATION, 1);
+  });
+
+  test("every bill is listed for its state, hand-kept ones too, with its direction and scope", () => {
+    const list = read(dir, "state-bills.json");
+    const listed = Object.entries(list.states).flatMap(([geoId, state]) =>
+      state.bills.map((bill) => [geoId, bill.number, bill.stage, bill.direction, bill.scope, bill.basis])
+    );
+    assert.deepStrictEqual(listed, [
+      ["US-CA", "SB 1159", "PASSED", "DENIES", "SOME_LAWS", "bill"],
+      ["US-ID", "HB 9999", "PASSED", "DENIES", null, "hand"],
+      ["US-MO", "HB 721", "FAILED", "DENIES", null, "bill"],
+      ["US-NY", "A 6545", "PENDING", "NEITHER", null, "bill"],
+      ["US-OH", "HB 469", "PENDING", "DENIES", null, "bill"],
+      ["US-UT", "HB 9999", "PASSED", "DENIES", null, "hand"],
+      ["US-WA", "HB 9999", "FAILED", "DENIES", null, "hand"]
+    ]);
+    assert.strictEqual(list.as_of, read(dir, "site-summary.json").as_of);
   });
 
   test("the run passes validation against what was published", () => {
@@ -454,7 +479,7 @@ describe("update, end to end: the bill text", () => {
 
   before(() => {
     dir = makeRepo();
-    write(dir, "baseline-2025-report.json", baseline);
+    writeBaseline(dir, baseline);
     write(dir, "state-legislation.json", baseline);
     calls = runUpdate(dir, fixture);
     report = read(dir, "run-report.json");
@@ -536,7 +561,7 @@ describe("update, end to end: the bill text", () => {
   });
 
   test("the report counts what each bill was judged from and lists what could not be told", () => {
-    assert.strictEqual(report.classifier_input, 2);
+    assert.strictEqual(report.classifier_input, CLASSIFIER_INPUT_VERSION);
     assert.deepStrictEqual(report.text_stats, {
       from_text: 5,
       from_title: 3,
@@ -578,7 +603,7 @@ describe("update, end to end: the bill text", () => {
     assert.strictEqual(applied.SB1.judged_from, "title");
 
     const markdown = fs.readFileSync(path.join(dir, "data", "run-report.md"), "utf8");
-    assert.match(markdown, /^- Classifier input: 2$/m);
+    assert.match(markdown, new RegExp(`^- Classifier input: ${CLASSIFIER_INPUT_VERSION}$`, "m"));
     assert.match(markdown, /^- Could not tell: 4$/m);
     assert.match(markdown, /^- Judged from the bill text: 5 \(1 from an excerpt\)$/m);
     assert.match(markdown, /^- Judged from the title and description only: 3 \(2 with no text document\)$/m);
@@ -678,7 +703,7 @@ describe("update, end to end: a tracked bill the classifier cannot tell about", 
   for (const [name, ohioAnswer] of Object.entries(answers)) {
     test(`when ${name}: the record keeps its kind and summary, and LegiScan still moves its stage`, () => {
       const repo = makeRepo();
-      write(repo, "baseline-2025-report.json", baseline);
+      writeBaseline(repo, baseline);
       write(repo, "state-legislation.json", baseline);
       runUpdate(repo, fixture);
       const before = read(repo, "relevant-bills.json").bills[300];
@@ -748,13 +773,13 @@ describe("update, end to end: one full review when the classifier's input change
 
   test("a report from before the input was recorded sends every search result and tracked bill to the model, once", () => {
     const repo = makeRepo();
-    write(repo, "baseline-2025-report.json", baseline);
+    writeBaseline(repo, baseline);
     write(repo, "state-legislation.json", baseline);
     write(repo, "legiscan-personhood-history.json", { bills: { 100: { ...searchRow(moOld), change_hash: "old" } } });
     const first = runUpdate(repo, fixture);
     assert.strictEqual(geminiCalls(first).length, 3);
     const firstReport = read(repo, "run-report.json");
-    assert.strictEqual(firstReport.classifier_input, 2);
+    assert.strictEqual(firstReport.classifier_input, CLASSIFIER_INPUT_VERSION);
     // No earlier report: nothing to compare with.
     assert.strictEqual(firstReport.previous_classifier_input, null);
     assert.strictEqual(firstReport.classifier_input_changed, false);
@@ -775,7 +800,7 @@ describe("update, end to end: one full review when the classifier's input change
     geminiCalls(calls).forEach((call) => assert.strictEqual(call.supplied, "text"));
     const report = read(repo, "run-report.json");
     assert.strictEqual(report.previous_classifier_input, 1);
-    assert.strictEqual(report.classifier_input, 2);
+    assert.strictEqual(report.classifier_input, CLASSIFIER_INPUT_VERSION);
     assert.strictEqual(report.classifier_input_changed, true);
     assert.strictEqual(report.model_changed, false);
     assert.strictEqual(report.force_review, false);
@@ -794,14 +819,14 @@ describe("update, end to end: one full review when the classifier's input change
     const after = runUpdate(repo, fixture);
     assert.deepStrictEqual(geminiCalls(after), []);
     const afterReport = read(repo, "run-report.json");
-    assert.strictEqual(afterReport.previous_classifier_input, 2);
+    assert.strictEqual(afterReport.previous_classifier_input, CLASSIFIER_INPUT_VERSION);
     assert.strictEqual(afterReport.classifier_input_changed, false);
     assert.match(fs.readFileSync(path.join(repo, "data", "run-report.md"), "utf8"), /^- Classifier input changed: false$/m);
   });
 
   test("the Batch API path gives the model the same text and reaches the same result", () => {
     const repo = makeRepo();
-    write(repo, "baseline-2025-report.json", baseline);
+    writeBaseline(repo, baseline);
     write(repo, "state-legislation.json", baseline);
     const calls = runUpdate(
       repo,

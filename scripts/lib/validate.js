@@ -5,7 +5,8 @@
  */
 
 const { CATEGORY_KEYS, STATE_ABBRS } = require("./personhood-logic");
-const { billCategory, LEGISCAN_STATUS } = require("./bill-status");
+const { billCategory, billStage, LEGISCAN_STATUS } = require("./bill-status");
+const { DIRECTION, STAGES, categoryFromEntries } = require("./state-bills");
 
 const DEFAULT_MAX_CHANGES = 3;
 
@@ -63,19 +64,68 @@ function checkBillBacking(state, bills, currentYear, problems) {
 
 // The stage label in front of a bill summary comes from LegiScan. Stage words in
 // Gemini's own sentence can contradict it, as "is active legislation" did on
-// Oklahoma's dead HB3546, so a shown summary that carries them is held.
+// Oklahoma's dead HB3546, so a run with a shown summary that carries them is held.
 const STAGE_WORDS =
   /\b(active (?:bill|legislation|measure)|pending|introduced|passed|signed|enacted|chaptered|vetoed|failed|dead|died)\b/i;
 
-function checkSummaryWording(state, bills, problems) {
+function checkSummaryWording(state, bills, stateBills, problems) {
+  const shown = new Map();
   Object.entries(state || {}).forEach(([geoId, entry]) => {
     if (entry?.basis !== "bill") return;
     const record = (bills || {})[String(entry.bill_id)];
-    const match = STAGE_WORDS.exec(record?.summary || "");
-    if (match) {
-      problems.push(
-        `${geoId}: ${record.bill_number}'s summary says "${match[0]}"; the stage must come only from LegiScan`
-      );
+    if (record) shown.set(`${geoId}: ${record.bill_number}`, record.summary);
+  });
+  Object.entries(stateBills?.states || {}).forEach(([geoId, item]) => {
+    (item?.bills || []).forEach((entry) => shown.set(`${geoId}: ${entry.bill_number}`, entry.summary));
+  });
+  shown.forEach((summary, name) => {
+    const match = STAGE_WORDS.exec(summary || "");
+    if (match) problems.push(`${name}'s summary says "${match[0]}"; the stage must come only from LegiScan`);
+  });
+}
+
+// state-bills.json must be well formed, hold every tracked state bill once with its own
+// stage, and add up to the category the map shows for each state.
+function checkStateBills(state, bills, stateBills, currentYear, problems) {
+  if (!stateBills?.states) {
+    problems.push("state-bills.json is missing");
+    return;
+  }
+  const isLink = (value) => typeof value === "string" && /^https?:\/\//.test(value);
+  const listed = new Map();
+  let total = 0;
+  Object.entries(stateBills.states).forEach(([geoId, item]) => {
+    const code = geoId.replace(/^US-/, "");
+    if (!STATE_ABBRS.includes(code) || !item.name) problems.push(`state-bills.json: ${geoId} is not a known state`);
+    (item.bills || []).forEach((entry) => {
+      const name = `${geoId}: ${entry.bill_number || "a bill with no number"}`;
+      total += 1;
+      if (!entry.bill_number || !entry.number) problems.push(`state-bills.json: ${name}`);
+      if (!DIRECTION[entry.direction]) problems.push(`state-bills.json: ${name} has no direction`);
+      if (!STAGES.includes(entry.stage)) problems.push(`state-bills.json: ${name} has no stage`);
+      if (!String(entry.summary || "").trim()) problems.push(`state-bills.json: ${name} has no summary`);
+      if (!isLink(entry.state_link) && !isLink(entry.legiscan_link)) problems.push(`state-bills.json: ${name} has no link`);
+      if (entry.basis !== "bill") return;
+      if (listed.has(String(entry.bill_id))) problems.push(`state-bills.json: ${name} is listed twice`);
+      listed.set(String(entry.bill_id), { geoId, entry });
+    });
+    const shows = state?.[geoId]?.category || "NO_SPECIFIC_ACTION";
+    const adds = categoryFromEntries(item.bills || []);
+    if (shows !== adds) problems.push(`${geoId}: the map shows ${shows} but its listed bills add up to ${adds}`);
+  });
+  if ((stateBills.counts?.bills || 0) !== total) problems.push("state-bills.json: its count of bills does not match its list");
+
+  Object.entries(state || {}).forEach(([geoId, entry]) => {
+    if (!stateBills.states[geoId] && entry?.category !== "NO_SPECIFIC_ACTION") {
+      problems.push(`${geoId}: the map shows ${entry?.category} but state-bills.json lists no bill`);
+    }
+  });
+  Object.entries(bills || {}).forEach(([billId, record]) => {
+    if (!STATE_ABBRS.includes(String(record.state || "").toUpperCase())) return;
+    const found = listed.get(String(billId));
+    if (!found) problems.push(`US-${record.state}: ${record.bill_number} is tracked but not in state-bills.json`);
+    else if (found.entry.stage !== billStage(record, currentYear)) {
+      problems.push(`${found.geoId}: ${record.bill_number} is ${found.entry.stage} in state-bills.json, not its LegiScan stage`);
     }
   });
 }
@@ -98,7 +148,7 @@ function checkSiteSummary(state, summary, problems) {
 
 /**
  * published: { state } as the site serves it now.
- * candidate: { state, report, bills, siteSummary } from this run.
+ * candidate: { state, report, bills, siteSummary, stateBills } from this run.
  * held: { state } from the last held run, or null.
  */
 function validateRun({ published, candidate, held = null, acceptChanges = false, maxChanges = DEFAULT_MAX_CHANGES, currentYear }) {
@@ -117,8 +167,9 @@ function validateRun({ published, candidate, held = null, acceptChanges = false,
     if (!(geoId in (candidate.state || {}))) problems.push(`${geoId}: removed from the map`);
   });
   checkBillBacking(candidate.state, candidate.bills, year, problems);
-  checkSummaryWording(candidate.state, candidate.bills, problems);
+  checkSummaryWording(candidate.state, candidate.bills, candidate.stateBills, problems);
   checkSiteSummary(candidate.state, candidate.siteSummary, problems);
+  checkStateBills(candidate.state, candidate.bills, candidate.stateBills, year, problems);
 
   const changes = stateChanges(published.state, candidate.state);
   const reproduced = Boolean(held?.state) && sameCategories(held.state, candidate.state);
@@ -168,6 +219,12 @@ function formatNotes(report = {}) {
       `- Text fetches that failed: ${text.fetch_failed}; documents that could not be read: ${text.unreadable}`,
       ""
     );
+  }
+  const protecting = (report.applied_updates || []).filter((item) => item.kind === "PRO_PERSONHOOD");
+  if (protecting.length) {
+    lines.push("Recognizes or protects AI (listed for its state, with no category on the map):");
+    protecting.forEach((item) => lines.push(`- ${item.state} ${item.bill_number}: ${item.summary}`));
+    lines.push("");
   }
   const uncertain = Array.isArray(report.uncertain) ? report.uncertain : [];
   lines.push(`Could not tell (no claim made; tried again on the next run): ${uncertain.length}`);

@@ -2,6 +2,8 @@ const { test, describe } = require("node:test");
 const assert = require("node:assert");
 const { validateRun, formatNotes, STAGE_WORDS } = require("../scripts/lib/validate");
 const { computeStateData, buildSiteSummary } = require("../scripts/lib/bill-status");
+const { buildStateBills } = require("../scripts/lib/state-bills");
+const { handKeptFor } = require("./fixtures/hand-kept");
 
 const YEAR = 2026;
 const entry = (category) => ({ category, summary: "Summary.", source: "2025 report", citation: "2025 report" });
@@ -29,6 +31,7 @@ function candidateFrom(state, bills = {}, reportOverrides = {}) {
     state,
     bills,
     siteSummary: buildSiteSummary(state),
+    stateBills: buildStateBills(bills, handKeptFor(state), { currentYear: YEAR }),
     report: { started_at: "2026-12-06T00:00:00Z", search_total: 200, error_count: 0, errors: [], ...reportOverrides }
   };
 }
@@ -160,6 +163,43 @@ describe("validateRun", () => {
     const candidate = candidateFrom(published.state);
     candidate.siteSummary.counts.ENACTED_ANTI_PERSONHOOD = 5;
     assert.strictEqual(validateRun({ published, candidate, currentYear: YEAR }).result, "hold");
+  });
+
+  describe("the list of every bill", () => {
+    const older = { ...passedBill, bill_id: 11, bill_number: "SB9", status: 1, session: { year_end: 2024 }, summary: "AI has no rights." };
+    const bills = { 10: passedBill, 11: older };
+    const state = computeStateData(published.state, bills, YEAR);
+    const problemsWith = (change) => {
+      const candidate = candidateFrom(state, bills);
+      change(candidate.stateBills);
+      return validateRun({ published, candidate, currentYear: YEAR }).problems;
+    };
+
+    test("passes when it is whole, and a run without it is held", () => {
+      assert.deepStrictEqual(problemsWith(() => {}), []);
+      const candidate = { ...candidateFrom(state, bills), stateBills: null };
+      assert.deepStrictEqual(validateRun({ published, candidate, currentYear: YEAR }).problems, ["state-bills.json is missing"]);
+    });
+
+    test("a tracked bill that is left out, or shown at another stage, is held", () => {
+      const left = problemsWith((list) => list.states["US-CA"].bills.pop());
+      assert.ok(left.some((p) => p.includes("US-CA: SB9 is tracked but not in state-bills.json")), left.join("; "));
+      const moved = problemsWith((list) => (list.states["US-CA"].bills[1].stage = "PENDING"));
+      assert.ok(moved.some((p) => p.includes("SB9 is PENDING in state-bills.json")), moved.join("; "));
+    });
+
+    test("a list that does not add up to the map is held, in both directions", () => {
+      const without = problemsWith((list) => delete list.states["US-ID"]);
+      assert.ok(without.some((p) => p === "US-ID: the map shows ENACTED_ANTI_PERSONHOOD but state-bills.json lists no bill"));
+      const turned = problemsWith((list) => (list.states["US-UT"].bills[0].direction = "NEITHER"));
+      assert.ok(turned.some((p) => p.includes("US-UT: the map shows ENACTED_ANTI_PERSONHOOD but its listed bills add up to FUNCTIONAL_REGULATION")));
+    });
+
+    test("a stage word in the summary of a bill the map does not show is held", () => {
+      const worded = { ...bills, 11: { ...older, summary: "Is a failed bill about AI." } };
+      const outcome = validateRun({ published, candidate: candidateFrom(state, worded), currentYear: YEAR });
+      assert.deepStrictEqual(outcome.problems, ['US-CA: SB9\'s summary says "failed"; the stage must come only from LegiScan']);
+    });
   });
 
   test("a shown summary that names a stage is held (Oklahoma HB3546, Dec 2026)", () => {

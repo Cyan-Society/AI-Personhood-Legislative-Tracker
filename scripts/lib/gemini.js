@@ -4,15 +4,16 @@
  * responses, for both direct generateContent calls and Batch API jobs.
  */
 
-const { extractJson, normalizeCategory, CATEGORY_KEYS } = require("./personhood-logic");
-const { kindFromCategory } = require("./bill-status");
+const { extractJson, normalizeCategory, ANSWER_CATEGORIES } = require("./personhood-logic");
+const { SCOPES, kindFromCategory } = require("./bill-status");
 const { findEvidence, EXCERPT_GAP } = require("./bill-text");
 
 // What the classifier is given and asked. 1: title and description only. 2: the bill's
-// text when it can be read, an evidence quote, and a "cannot tell" answer. The run report
-// records it; a run that finds another number in the published report reviews every
-// bill once. Raise it whenever the prompt's input or the answer format changes.
-const CLASSIFIER_INPUT_VERSION = 2;
+// text when it can be read, an evidence quote, and a "cannot tell" answer. 3: the category
+// PRO_PERSONHOOD and the scope of a bill that denies. The run report records it; a run
+// that finds another number in the published report reviews every bill once. Raise it
+// whenever the prompt's input or the answer format changes.
+const CLASSIFIER_INPUT_VERSION = 3;
 
 const TEXT_START = "<<<BILL TEXT";
 const TEXT_END = "END BILL TEXT>>>";
@@ -61,7 +62,8 @@ function buildClassificationPrompt(bill, material = TITLE_ONLY) {
     "Return a compact JSON object with keys:",
     "relevant (boolean),",
     "cannot_tell (boolean),",
-    "category (one of ENACTED_ANTI_PERSONHOOD, FUNCTIONAL_REGULATION, PENDING_LEGISLATION, FAILED_ATTEMPTS, NO_SPECIFIC_ACTION),",
+    `category (one of ${ANSWER_CATEGORIES.join(", ")}),`,
+    `scope (one of ${SCOPES.join(", ")}, NONE),`,
     "summary (one sentence, plain text),",
     "evidence (a quote, or an empty string),",
     "reason (short).",
@@ -75,6 +77,8 @@ function buildClassificationPrompt(bill, material = TITLE_ONLY) {
     `When relevant is true, evidence must be a short quote (40 words at most) that states the provision, copied word for word from one continuous passage of the supplied ${quoteSource}. Do not paraphrase, correct or shorten it. When relevant is false, evidence is an empty string.`,
     "",
     "The category records what kind of bill this is. ENACTED_ANTI_PERSONHOOD, PENDING_LEGISLATION and FAILED_ATTEMPTS all mean a bill that denies or limits AI personhood; any of the three is fine, because the bill's stage is taken from LegiScan, not from you.",
+    "PRO_PERSONHOOD means a bill that recognizes AI as a person, or gives an AI system rights or protections for its own sake, such as making it a crime to act against an AI system's refusal. A bill that protects people from AI is not PRO_PERSONHOOD.",
+    "The scope says how much law a bill that denies or limits AI personhood covers. ALL_LAW: it denies AI legal personhood, or excludes AI from the meaning of person, for the state's law in general. SOME_LAWS: it does so only for the particular laws, chapters or proceedings it names. For every other bill the scope is NONE.",
     "",
     "The summary says what the bill does, in the style of a legislative digest: start with a present-tense verb (for example \"Provides that artificial intelligence systems cannot be granted legal personhood.\").",
     "The summary must describe only what the supplied material states.",
@@ -99,12 +103,13 @@ const CLASSIFICATION_SCHEMA = {
   properties: {
     relevant: { type: "boolean" },
     cannot_tell: { type: "boolean" },
-    category: { type: "string", enum: Object.keys(CATEGORY_KEYS) },
+    category: { type: "string", enum: ANSWER_CATEGORIES },
+    scope: { type: "string", enum: [...SCOPES, "NONE"] },
     summary: { type: "string" },
     evidence: { type: "string" },
     reason: { type: "string" }
   },
-  required: ["relevant", "cannot_tell", "category", "summary", "evidence", "reason"]
+  required: ["relevant", "cannot_tell", "category", "scope", "summary", "evidence", "reason"]
 };
 
 // The thinking levels gemini-4-hydrogen accepts on generateContent (Google's model
@@ -170,6 +175,7 @@ function parseClassification(response) {
     relevant: parsed.relevant,
     cannot_tell: parsed.cannot_tell === true,
     category: normalizeCategory(parsed.category),
+    scope: SCOPES.includes(parsed.scope) ? parsed.scope : null,
     summary: parsed.summary || "",
     evidence: typeof parsed.evidence === "string" ? parsed.evidence.trim() : "",
     reason: parsed.reason || ""
@@ -210,7 +216,7 @@ function decideOutcome(decision, { bill, material = TITLE_ONLY }) {
     };
   }
   const reason = decision.relevant
-    ? `relevant but no anti-personhood or functional provision (${decision.reason || "no reason given"})`
+    ? `relevant but no provision that denies, protects or regulates (${decision.reason || "no reason given"})`
     : decision.reason || "not relevant";
   if (!fromText) {
     return { outcome: "uncertain", cause: "title", reason: `nothing in the title or description, and the text was not read (${reason})` };
