@@ -69,19 +69,23 @@ const STAGE_WORDS =
   /\b(active (?:bill|legislation|measure)|pending|introduced|passed|signed|enacted|chaptered|vetoed|failed|dead|died)\b/i;
 
 function checkSummaryWording(state, bills, stateBills, problems) {
-  const shown = new Map();
+  // Every shown summary is checked by itself: bill numbers repeat from one session to the
+  // next, and the map and the list can word the same bill differently.
+  const shown = [];
   Object.entries(state || {}).forEach(([geoId, entry]) => {
     if (entry?.basis !== "bill") return;
     const record = (bills || {})[String(entry.bill_id)];
-    if (record) shown.set(`${geoId}: ${record.bill_number}`, record.summary);
+    if (record) shown.push([`${geoId}: ${record.bill_number}`, record.summary]);
   });
   Object.entries(stateBills?.states || {}).forEach(([geoId, item]) => {
-    (item?.bills || []).forEach((entry) => shown.set(`${geoId}: ${entry.bill_number}`, entry.summary));
+    (item?.bills || []).forEach((entry) => shown.push([`${geoId}: ${entry.bill_number}`, entry.summary]));
   });
-  shown.forEach((summary, name) => {
+  const found = new Set();
+  shown.forEach(([name, summary]) => {
     const match = STAGE_WORDS.exec(summary || "");
-    if (match) problems.push(`${name}'s summary says "${match[0]}"; the stage must come only from LegiScan`);
+    if (match) found.add(`${name}'s summary says "${match[0]}"; the stage must come only from LegiScan`);
   });
+  problems.push(...found);
 }
 
 // state-bills.json must be well formed, hold every tracked state bill once with its own

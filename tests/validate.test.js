@@ -200,6 +200,12 @@ describe("validateRun", () => {
       const outcome = validateRun({ published, candidate: candidateFrom(state, worded), currentYear: YEAR });
       assert.deepStrictEqual(outcome.problems, ['US-CA: SB9\'s summary says "failed"; the stage must come only from LegiScan']);
     });
+
+    test("a stage word is held when a later bill has the same number, from another session", () => {
+      const twice = { ...bills, 11: { ...older, summary: "Is a failed bill about AI." }, 12: { ...older, bill_id: 12 } };
+      const outcome = validateRun({ published, candidate: candidateFrom(state, twice), currentYear: YEAR });
+      assert.ok(outcome.problems.includes('US-CA: SB9\'s summary says "failed"; the stage must come only from LegiScan'));
+    });
   });
 
   test("a shown summary that names a stage is held (Oklahoma HB3546, Dec 2026)", () => {
