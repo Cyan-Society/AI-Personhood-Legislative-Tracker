@@ -100,7 +100,8 @@ function backfill() {
       insertClassification.run(
         runId,
         rawBillId,
-        item.category || "NO_SPECIFIC_ACTION",
+        // The report's category is the map's, and a bill that protects AI has none there.
+        item.category || (item.kind === "PRO_PERSONHOOD" ? item.kind : "NO_SPECIFIC_ACTION"),
         item.summary || "",
         "Migrated from run-report.json",
         item.citation || "",

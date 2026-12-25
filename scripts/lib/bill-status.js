@@ -3,7 +3,7 @@
  * Works out each state's map category from its tracked bills and the 2025 report baseline.
  *
  * Gemini decides two things about a bill: whether it is relevant, and its kind
- * (anti-personhood or functional regulation). LegiScan decides the stage
+ * (anti-personhood, pro-personhood or functional regulation). LegiScan decides the stage
  * (passed, failed or pending). The category follows from both, so a state moves
  * when a bill's status moves, including downward when a session ends.
  */
@@ -27,19 +27,33 @@ const STATE_NAMES = {
 // LegiScan bill status codes.
 const LEGISCAN_STATUS = { INTRODUCED: 1, ENGROSSED: 2, ENROLLED: 3, PASSED: 4, VETOED: 5, FAILED: 6 };
 
-const KIND = { ANTI_PERSONHOOD: "ANTI_PERSONHOOD", FUNCTIONAL: "FUNCTIONAL" };
+const KIND = { ANTI_PERSONHOOD: "ANTI_PERSONHOOD", PRO_PERSONHOOD: "PRO_PERSONHOOD", FUNCTIONAL: "FUNCTIONAL" };
+
+// How much of a state's law an anti-personhood bill covers.
+const SCOPES = ["ALL_LAW", "SOME_LAWS"];
 
 // Gemini's category carries the bill's kind; its stage guess is ignored.
 function kindFromCategory(category) {
   if (["ENACTED_ANTI_PERSONHOOD", "PENDING_LEGISLATION", "FAILED_ATTEMPTS"].includes(category)) {
     return KIND.ANTI_PERSONHOOD;
   }
+  if (category === "PRO_PERSONHOOD") return KIND.PRO_PERSONHOOD;
   if (category === "FUNCTIONAL_REGULATION") return KIND.FUNCTIONAL;
   return null;
 }
 
+// Sessions that ended while LegiScan still shows them as open, by LegiScan's session id. A
+// bill left over from one is dead, though LegiScan calls it introduced. An entry can go once
+// the session's last year is past, because the year then decides.
+const ENDED_SESSIONS = {
+  // Alaska, 34th Legislature: both houses adjourned sine die on May 20, 2026.
+  // https://www.akleg.gov/pdf/34/J/H2026-05-20.PDF (page 3003) and S2026-05-20.PDF
+  2171: "2026-05-20"
+};
+
 function sessionEnded(session, currentYear) {
   if (!session) return false;
+  if (Object.hasOwn(ENDED_SESSIONS, String(session.session_id))) return true;
   if (Number(session.sine_die) === 1 || Number(session.prior) === 1) return true;
   const yearEnd = Number(session.year_end);
   return Number.isFinite(yearEnd) && yearEnd > 0 && yearEnd < currentYear;
@@ -65,7 +79,8 @@ function isFinal(record, currentYear) {
 }
 
 // Functional regulation counts once it is law; a pending or failed one moves nothing,
-// because the map's pending and failed categories describe anti-personhood bills.
+// because the map's pending and failed categories describe anti-personhood bills. A
+// pro-personhood bill has no category on the map; data/state-bills.json lists it.
 function billCategory(record, currentYear) {
   const stage = billStage(record, currentYear);
   if (record.kind === KIND.ANTI_PERSONHOOD) {
@@ -86,7 +101,11 @@ function billLabel(record, currentYear) {
   const stage = billStage(record, currentYear);
   if (stage === "PASSED") return `Enacted ${yearOf(record.status_date) || ""}`.trim();
   if (stage === "FAILED") {
-    const year = yearOf(record.last_action_date) || yearOf(record.status_date);
+    // A bill that nobody voted down dies when its session ends, which can be the year
+    // after its last action.
+    const ruled = [LEGISCAN_STATUS.VETOED, LEGISCAN_STATUS.FAILED].includes(Number(record.status));
+    const year =
+      (!ruled && yearOf(record.session?.year_end)) || yearOf(record.last_action_date) || yearOf(record.status_date);
     return `Failed ${year || ""}`.trim();
   }
   const introduced = yearOf(record.introduced_date);
@@ -185,11 +204,13 @@ module.exports = {
   STATE_NAMES,
   LEGISCAN_STATUS,
   KIND,
+  SCOPES,
   kindFromCategory,
   sessionEnded,
   billStage,
   isFinal,
   billCategory,
+  billLabel,
   billEntry,
   computeStateData,
   buildSiteSummary,

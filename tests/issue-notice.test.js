@@ -7,6 +7,8 @@ const { spawnSync } = require("child_process");
 const { NOTICE_MARKER, comparable, lastNotice, repeatsLastNotice } = require("../scripts/lib/issue-notice");
 const { validateRun, formatSummary } = require("../scripts/lib/validate");
 const { buildSiteSummary } = require("../scripts/lib/bill-status");
+const { buildStateBills } = require("../scripts/lib/state-bills");
+const { handKeptFor } = require("./fixtures/hand-kept");
 
 const ROOT = path.resolve(__dirname, "..");
 const WORKFLOW = fs.readFileSync(path.join(ROOT, ".github", "workflows", "weekly-update.yml"), "utf8");
@@ -103,6 +105,7 @@ describe("held runs, day after day", () => {
     state,
     bills: {},
     siteSummary: buildSiteSummary(state),
+    stateBills: buildStateBills({}, handKeptFor(state)),
     report: { started_at: "2026-12-10T00:00:00Z", search_total: 200, error_count: errorCount, errors: [] }
   });
   const summaryOf = (outcome) => formatSummary(outcome);

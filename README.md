@@ -44,7 +44,10 @@ An entry that comes from a tracked bill also has `basis` (`"bill"`), `bill_id`, 
 *   `judged_from`: `"text"` when the bill was classified from its own text, `"title"` when only its title and description were available.
 *   `text_link`: the text document on the state's own site, when there is one.
 
-Example:
+### `state-bills.json`
+The map shows one entry a state. `data/state-bills.json` lists every bill the tracker has found for each state, with its stage, its links, and its `direction`: `DENIES`, `PROTECTS` or `NEITHER`. `docs/automation.md` describes each field.
+
+Example of a `state-legislation.json` entry:
 ```json
 {
   "US-WA": {

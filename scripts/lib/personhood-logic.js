@@ -12,6 +12,10 @@ const CATEGORY_KEYS = {
   NO_SPECIFIC_ACTION: "No specific action"
 };
 
+// What the classifier may answer: the map's categories, and one more for a bill that
+// recognizes or protects AI, which the map has no category for.
+const ANSWER_CATEGORIES = [...Object.keys(CATEGORY_KEYS), "PRO_PERSONHOOD"];
+
 const CATEGORY_PRIORITY = {
   ENACTED_ANTI_PERSONHOOD: 1,
   FUNCTIONAL_REGULATION: 2,
@@ -34,7 +38,7 @@ const stateToGeoId = (state) => `US-${state.toUpperCase()}`;
 function normalizeCategory(label) {
   if (!label) return "NO_SPECIFIC_ACTION";
   const normalized = label.trim().toUpperCase().replace(/[^A-Z]+/g, "_");
-  if (CATEGORY_KEYS[normalized]) return normalized;
+  if (ANSWER_CATEGORIES.includes(normalized)) return normalized;
 
   const aliasMap = {
     ENACTED: "ENACTED_ANTI_PERSONHOOD",
@@ -108,6 +112,7 @@ function mergeStateData(previous, updates) {
 
 module.exports = {
   CATEGORY_KEYS,
+  ANSWER_CATEGORIES,
   CATEGORY_PRIORITY,
   STATE_ABBRS,
   stateToGeoId,

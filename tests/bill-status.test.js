@@ -3,6 +3,7 @@ const assert = require("node:assert");
 const {
   kindFromCategory,
   billStage,
+  billLabel,
   billCategory,
   isFinal,
   computeStateData,
@@ -53,6 +54,13 @@ describe("billStage", () => {
     assert.strictEqual(billStage(bill({ session: { year_end: 2026, sine_die: 1 } }), YEAR), "FAILED");
     assert.strictEqual(billStage(bill({ session: { year_end: 2025 } }), YEAR), "FAILED");
     assert.strictEqual(billStage(bill({ last_action: "Died in committee at sine die adjournment" }), YEAR), "FAILED");
+  });
+  test("a session known to be over ends an open bill, though LegiScan still shows the session as open", () => {
+    const alaska = { session_id: 2171, year_start: 2025, year_end: 2026, sine_die: 0, prior: 0 };
+    const open = bill({ state: "AK", last_action_date: "2026-01-20", session: alaska });
+    assert.strictEqual(billStage(open, YEAR), "FAILED");
+    assert.strictEqual(billLabel(open, YEAR), "Failed 2026");
+    assert.strictEqual(billStage(bill({ session: { ...alaska, session_id: 2172 } }), YEAR), "PENDING");
   });
   test("an enrolled bill can still be signed after adjournment", () => {
     const enrolled = bill({ status: 3, session: { year_end: 2026, sine_die: 1 } });

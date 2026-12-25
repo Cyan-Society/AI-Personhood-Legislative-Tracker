@@ -16,7 +16,8 @@
  * 5) Keep every relevant bill in data/relevant-bills.json and re-check the ones still alive,
  *    so a bill that passes, fails or dies at session end moves its state on the map.
  * 6) Recompute data/state-legislation.json from those bills plus the 2025 report baseline,
- *    and write data/site-summary.json for the website.
+ *    and write data/site-summary.json and data/state-bills.json (every bill for each
+ *    state) for the website.
  *
  * Requirements:
  * - Node 18+ (uses built-in fetch)
@@ -30,13 +31,14 @@ const { execFileSync } = require("child_process");
 const { applyMigrations, getDb, resolveDbPath } = require("./db");
 const { stateToGeoId, diffResults, parsePageCount } = require("./lib/personhood-logic");
 const {
-  kindFromCategory,
+  KIND,
   billStage,
   billCategory,
   isFinal,
   computeStateData,
   buildSiteSummary
 } = require("./lib/bill-status");
+const { buildStateBills } = require("./lib/state-bills");
 const {
   CLASSIFIER_INPUT_VERSION,
   resolveThinkingLevel,
@@ -113,17 +115,27 @@ const RUN_REPORT_MD = path.join(DATA_DIR, "run-report.md");
 const RELEVANT_BILLS_PATH = path.join(DATA_DIR, "relevant-bills.json");
 const BASELINE_PATH = path.join(DATA_DIR, "baseline-2025-report.json");
 const SITE_SUMMARY_PATH = path.join(DATA_DIR, "site-summary.json");
+const HAND_KEPT_PATH = path.join(DATA_DIR, "hand-kept-bills.json");
+const STATE_BILLS_PATH = path.join(DATA_DIR, "state-bills.json");
 const DEFAULT_EXPORT_PATH = process.env.LITESQL_EXPORT_PATH
   ? path.resolve(__dirname, "..", process.env.LITESQL_EXPORT_PATH)
   : STATE_DATA_PATH;
 
-// TIER 1 Combined Query: Captures explicit AI personhood AND implicit "nonhuman" professional restrictions.
+// TIER 1 Combined Query: Captures explicit AI personhood, implicit "nonhuman" professional restrictions,
+// and bills that only redefine "person" (Alaska's HB 251 of 2026 never says "personhood" or "legal person":
+// "'person' does not include an environmental element, artificial intelligence, animal, or inanimate object").
 const PERSONHOOD_QUERY = `
   (
     (
       ("artificial intelligence" OR AI OR "AI system" OR "AI systems" OR "AI agent" OR "autonomous agent" OR "autonomous system")
       AND
       (personhood OR "legal person" OR "legal persons" OR "legal personhood" OR "legal personality" OR "electronic person" OR "digital person" OR "juridical person" OR "juristic person")
+    )
+    OR
+    (
+      "artificial intelligence"
+      AND
+      ("inanimate object" OR "inanimate objects" OR "environmental element" OR "environmental elements" OR "person does not include")
     )
     OR
     (
@@ -622,6 +634,7 @@ function toBillRecord(detail, decision, kind, citation, material) {
     bill_number: detail.bill_number,
     title: detail.title,
     kind,
+    scope: kind === KIND.ANTI_PERSONHOOD ? decision.scope : null,
     summary: decision.summary || detail.title,
     source: detail.url,
     citation,
@@ -652,6 +665,14 @@ function loadBaseline() {
     throw new Error(`Missing ${BASELINE_PATH}; it holds the 2025 report entries every run builds on`);
   }
   return JSON.parse(fs.readFileSync(BASELINE_PATH, "utf8"));
+}
+
+// Bills the search does not return, kept by hand (docs/automation.md, "Every bill for each state").
+function loadHandKeptBills() {
+  if (!fs.existsSync(HAND_KEPT_PATH)) {
+    throw new Error(`Missing ${HAND_KEPT_PATH}; it holds the bills the search does not return`);
+  }
+  return JSON.parse(fs.readFileSync(HAND_KEPT_PATH, "utf8")).bills;
 }
 
 function diffStates(previous, next) {
@@ -707,6 +728,7 @@ async function main() {
   const previousMap = loadHistoryFromDb(db) || toHistoryMap(previousHistory);
   const publishedState = loadJson(STATE_DATA_PATH, {});
   const baseline = loadBaseline();
+  const handKept = loadHandKeptBills();
   const storedBills = loadRelevantBills();
   const relevantBills = { ...(storedBills || {}) };
   // First run with this file: every known bill gets classified once.
@@ -902,6 +924,7 @@ async function main() {
         state: record.state,
         bill_number: record.bill_number,
         kind,
+        scope: record.scope,
         stage: billStage(record, currentYear),
         category: billCategory(record, currentYear),
         summary: record.summary,
@@ -926,6 +949,7 @@ async function main() {
   exportFromLiteSql(db, runId, stateData, DEFAULT_EXPORT_PATH);
   saveRelevantBills(relevantBills);
   saveJson(SITE_SUMMARY_PATH, buildSiteSummary(stateData, { asOf: report.started_at, runId }));
+  saveJson(STATE_BILLS_PATH, buildStateBills(relevantBills, handKept, { asOf: report.started_at, runId, currentYear }));
   console.log(`Wrote ${Object.keys(stateData).length} states; ${report.state_changes.length} changed category.`);
 
   report.applied_count = report.applied_updates.length;

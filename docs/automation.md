@@ -1,14 +1,14 @@
 # Automation
 
-The tracker updates itself every day at 00:00 UTC. The workflow is `.github/workflows/weekly-update.yml`, shown in Actions as "Tracker Data Update". Nobody edits the data by hand.
+The tracker updates itself every day at 00:00 UTC. The workflow is `.github/workflows/weekly-update.yml`, shown in Actions as "Tracker Data Update". The data is not edited by hand, apart from two files: `data/baseline-2025-report.json` and `data/hand-kept-bills.json`.
 
 ## What a run does
 
 1. Searches LegiScan for this year's AI personhood bills (`scripts/update-personhood.js`).
-2. Fetches the newest text of each new or changed bill from LegiScan and sends it to Gemini (model `gemini-4-hydrogen`), which decides whether a bill is relevant and what kind it is: anti-personhood, or functional regulation (such as keeping licensed titles for humans). See "What the model reads" below.
+2. Fetches the newest text of each new or changed bill from LegiScan and sends it to Gemini (model `gemini-4-hydrogen`), which decides whether a bill is relevant and what kind it is: anti-personhood, pro-personhood (recognizing or protecting AI), or functional regulation (such as keeping licensed titles for humans). See "What the model reads" below.
 3. Re-fetches every tracked bill that can still pass or die, searched or not, so a bill that dies when its session ends is noticed.
 4. Recomputes every state from scratch: the best-ranked of its 2025 report entry (`data/baseline-2025-report.json`) and its bills (`data/relevant-bills.json`).
-5. Writes `data/state-legislation.json` (the map), `data/site-summary.json` (counts and names for the website's text), the run report and the search history.
+5. Writes `data/state-legislation.json` (the map), `data/state-bills.json` (every bill for each state), `data/site-summary.json` (counts and names for the website's text), the run report and the search history.
 6. Checks the result (`scripts/validate-run.js`) and either publishes it or holds it.
 
 ## The daily schedule
@@ -65,7 +65,7 @@ A text of up to 40,000 characters (about 10,000 tokens) is sent whole. A longer 
 
 ### The answer
 
-The model answers in JSON with `relevant`, `cannot_tell`, `category`, `summary`, `evidence` and `reason`. The run then decides:
+The model answers in JSON with `relevant`, `cannot_tell`, `category`, `scope`, `summary`, `evidence` and `reason`. The run then decides:
 
 | The model says | The run |
 | --- | --- |
@@ -123,7 +123,7 @@ Each item in `applied_updates` also carries `judged_from`, `excerpt` and `eviden
 
 ### When the model's input changes
 
-`CLASSIFIER_INPUT_VERSION` in `scripts/lib/gemini.js` numbers what the model is given and asked. `1` was the title and description; `2` is the bill text, the quote and "cannot tell". Every run writes the number to `data/run-report.json` as `classifier_input`.
+`CLASSIFIER_INPUT_VERSION` in `scripts/lib/gemini.js` numbers what the model is given and asked. `1` was the title and description; `2` was the bill text, the quote and "cannot tell"; `3` adds the category `PRO_PERSONHOOD` and `scope` (see "Every bill for each state"), and tells the model that existing law a bill reprints is not what the bill does. A bill that amends one definition often prints the whole list, and plain text loses the underlining that marks the new words. Every run writes the number to `data/run-report.json` as `classifier_input`.
 
 When a run finds another number in the published report, or none, it reviews everything once, as it does after a model change: every bill the search returns and every tracked bill goes to the model. The report records `classifier_input_changed: true`. The usual checks decide whether that run publishes, and while it is held, each day's run reviews everything again.
 
@@ -177,7 +177,36 @@ LegiScan's own record decides the stage; Gemini's guess about the stage is ignor
 | Status 3, enrolled (awaiting signature) | Pending legislation | no map effect |
 | Anything else | Pending legislation | no map effect |
 
+LegiScan can be months late in marking a session as adjourned. `ENDED_SESSIONS` in `scripts/lib/bill-status.js` lists the sessions known to be over, each with the state's own record of it.
+
+A pro-personhood bill has no map effect at any stage, because the map has no category for it. It is listed for its state in `data/state-bills.json`.
+
 A state can move down: when its only pending bill dies, it shows a failed attempt (or its 2025 report entry).
+
+## Every bill for each state
+
+The map shows one entry a state, so a newer bill can be hidden behind a law. `data/state-bills.json` lists every bill the tracker has found for each state. It is built in `scripts/lib/state-bills.js` from two files:
+
+- `data/relevant-bills.json`, the bills the daily run tracks. Federal bills are tracked too, but they are not listed.
+- `data/hand-kept-bills.json`, bills the search does not return: the older laws behind the 2025 report entries, and a few bills found by other means. Each was read on the state's own site, and `checked_on` says when. Only bills that passed or failed belong there, because nothing updates their stage. When the daily run tracks the same bill, its record is used and the hand-kept one is left out.
+
+| Field | Meaning |
+| --- | --- |
+| `number`, `bill_number` | The number as people write it (`HB 249`), and as LegiScan or the state stores it |
+| `stage`, `label` | `PASSED`, `PENDING` or `FAILED`, and the words for it (`Enacted 2024`). A bill that runs out of time fails in the year its session ends. A Tennessee bill that became law through its companion says so |
+| `direction` | `DENIES`: denies AI legal personhood, or excludes AI from a legal definition of "person". `PROTECTS`: recognizes legal personhood in AI, or gives AI legal protections in AI's own right. `NEITHER`: regulates AI, or keeps a role for humans, without deciding AI's legal status |
+| `scope` | For a bill that denies: `ALL_LAW` when it covers the state's law in general, `SOME_LAWS` when it covers only the laws it names. `null` when it is not known, and for every other bill |
+| `law` | Where a hand-kept law sits in the state's code |
+| `state_link`, `text_link`, `legiscan_link` | The bill's page and text on the state's site, and its page on LegiScan |
+| `basis` | `bill` for a tracked bill, `hand` for a hand-kept one |
+
+`direction` follows from the bill's kind in `relevant-bills.json`: `ANTI_PERSONHOOD`, `PRO_PERSONHOOD` or `FUNCTIONAL`. The model also decides `scope`. A bill that only groups AI with corporations, or treats both differently from natural persons, does not deny AI personhood, and the model is told so: a corporation is a legal person.
+
+A summary names AI each time and never calls AI "it", "they" or "them". The model is told so.
+
+`counts` and `states_with` hold the totals and the lists of states a sentence needs, so that no page carries typed numbers. In `states_with`, a state's `scope` is `SOME_LAWS` only when every matching bill covers only some laws.
+
+After correcting `data/hand-kept-bills.json`, run `node scripts/build-state-bills.js` to rebuild the list from the published data, with no LegiScan or Gemini calls. To add a law that changes what the map shows, correct `data/baseline-2025-report.json` as well: a run in which the list and the map disagree is held.
 
 ## When a run publishes
 
@@ -187,8 +216,9 @@ A run publishes to `main` only if all of these hold:
 - no bill failed to fetch or classify, and the search returned bills;
 - no state disappeared from the map;
 - every bill-based entry matches LegiScan's status for that bill, and every enacted or functional entry cites a passed bill;
-- no bill summary on the map names a stage itself ("active legislation", "pending", "failed" and similar), since that can contradict the label;
+- no bill summary on the map or in `state-bills.json` names a stage itself ("active legislation", "pending", "failed" and similar), since that can contradict the label;
 - `site-summary.json` agrees with the map;
+- `state-bills.json` lists every tracked state bill once, at its LegiScan stage, and each state's bills add up to the category the map shows;
 - at most 3 states changed category in one run, unless the run comes out the same as the last held run or was started with `accept_changes`. "The same" means the same category for every state.
 
 Otherwise the run is held: it goes to the `tracker-held` branch, and `main` and the website keep the last published data.

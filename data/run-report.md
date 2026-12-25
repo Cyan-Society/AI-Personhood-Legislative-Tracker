@@ -1,25 +1,25 @@
 # AI Personhood Run Report
-- Run started: 2026-12-25T04:42:34.352Z
-- Query: ( ( ("artificial intelligence" OR AI OR "AI system" OR "AI systems" OR "AI agent" OR "autonomous agent" OR "autonomous system") AND (personhood OR "legal person" OR "legal persons" OR "legal personhood" OR "legal personality" OR "electronic person" OR "digital person" OR "juridical person" OR "juristic person") ) OR ( (nonhuman OR "non-human" OR "non human" OR "nonhuman entity" OR "non-human entity" OR "non human entity") AND (title OR titles OR "professional title" OR license OR licensed OR licensure OR registered OR certified OR credentialed OR nurse OR nursing OR physician) ) ) AND NOT ( unborn OR fetus OR foetus OR embryo OR zygote OR preborn OR "pre-born" OR "in utero" OR pregnancy OR conception OR fertilization OR fertilisation OR "assisted reproductive" OR "assisted reproduction" OR abortion OR miscarriage )
+- Run started: 2026-12-25T04:52:26.296Z
+- Query: ( ( ("artificial intelligence" OR AI OR "AI system" OR "AI systems" OR "AI agent" OR "autonomous agent" OR "autonomous system") AND (personhood OR "legal person" OR "legal persons" OR "legal personhood" OR "legal personality" OR "electronic person" OR "digital person" OR "juridical person" OR "juristic person") ) OR ( "artificial intelligence" AND ("inanimate object" OR "inanimate objects" OR "environmental element" OR "environmental elements" OR "person does not include") ) OR ( (nonhuman OR "non-human" OR "non human" OR "nonhuman entity" OR "non-human entity" OR "non human entity") AND (title OR titles OR "professional title" OR license OR licensed OR licensure OR registered OR certified OR credentialed OR nurse OR nursing OR physician) ) ) AND NOT ( unborn OR fetus OR foetus OR embryo OR zygote OR preborn OR "pre-born" OR "in utero" OR pregnancy OR conception OR fertilization OR fertilisation OR "assisted reproductive" OR "assisted reproduction" OR abortion OR miscarriage )
 - Model: gemini-4-hydrogen
 - Model changed: false
-- Classifier input: 2
-- Classifier input changed: false
+- Classifier input: 3
+- Classifier input changed: true (was 2; every search result and tracked bill was classified again)
 - Force review: false
 - First run with tracked bills: false
-- Total results: 226
-- Reviewed (new or changed): 1
+- Total results: 234
+- Reviewed (new or changed): 238
 - Tried again after "cannot tell": 0
-- Tracked bills re-checked: 17
-- Relevant: 1
-- Skipped: 0
-- Could not tell: 0
+- Tracked bills re-checked: 0
+- Relevant: 45
+- Skipped: 191
+- Could not tell: 2
 - Errors: 0
-- Judged from the bill text: 1 (0 from an excerpt)
+- Judged from the bill text: 238 (51 from an excerpt)
 - Judged from the title and description only: 0 (0 with no text document)
-- Text documents: 1 requested from LegiScan (0 failed), 0 from the local store, 0 could not be read
-- Gemini replies: 1 (0 without token counts)
-- Gemini tokens: 1345 input, 123 output, 2225 thinking, 3693 total
+- Text documents: 239 requested from LegiScan (0 failed), 0 from the local store, 1 could not be read
+- Gemini replies: 238 (0 without token counts)
+- Gemini tokens: 1148751 input, 25162 output, 255109 thinking, 1429022 total
 
 ## State changes
 - None
@@ -28,19 +28,254 @@
 - None
 
 ## Relevant bills reviewed
-- US HR1710 (ANTI_PERSONHOOD, PENDING) → PENDING_LEGISLATION: Expresses the sense of the House of Representatives that artificial intelligence should be referred to as Synthetic Intelligence, should not be recognized as a legal person, and should not hold rights or exercise governmental authority, including holding public office. (https://legiscan.com/US/bill/HR1710/2025 | https://www.congress.gov/bill/119th-congress/house-resolution/1710/all-info)
+- OH HB469 (ANTI_PERSONHOOD, PENDING) → PENDING_LEGISLATION: Declares AI systems nonsentient for all purposes under state law, prohibits granting AI systems legal personhood, marital status, corporate roles, property ownership, or standalone liability, and assigns responsibility for AI-related harms to owners, users, developers, and manufacturers. (https://legiscan.com/OH/bill/HB469/2025 | https://www.legislature.ohio.gov/legislation/136/hb469)
+- SC H3796 (ANTI_PERSONHOOD, FAILED) → FAILED_ATTEMPTS: Prohibits governmental entities from granting legal personhood to or recognizing legal personhood in artificial intelligence. (https://legiscan.com/SC/bill/H3796/2025 | https://www.scstatehouse.gov/billsearch.php?billnumbers=3796&session=126&summary=B)
+- SC H3140 (ANTI_PERSONHOOD, PENDING) → PENDING_LEGISLATION: Prohibits governmental entities from granting legal personhood to or recognizing legal personhood in artificial intelligence. (https://legiscan.com/SC/bill/H3140/2027 | https://www.scstatehouse.gov/billsearch.php?billnumbers=3140&session=127&summary=B)
+- OK HB3546 (ANTI_PERSONHOOD, FAILED) → FAILED_ATTEMPTS: Prohibits artificial intelligence systems, environmental elements, nonhuman animals, and inanimate objects from being recognized as or granted personhood under the Constitution or laws of the state, without altering the status of previously recognized legal entities. (https://legiscan.com/OK/bill/HB3546/2026 | https://www.oklegislature.gov/BillInfo.aspx?Bill=hb3546&Session=2600)
+- MO SB1012 (ANTI_PERSONHOOD, FAILED) → FAILED_ATTEMPTS: Declares AI systems to be non-sentient entities, prohibits government entities from granting AI systems legal personhood, bars AI systems from marriage, corporate officer roles, property ownership, and bearing fault or liability, establishes liability and oversight requirements for human and corporate actors responsible for AI systems, requires generative AI disclaimers in certain political advertisements, and creates criminal offenses for disclosing deepfakes. (https://legiscan.com/MO/bill/SB1012/2026 | https://www.senate.mo.gov/26info/BTS_Web/Bill.aspx?SessionType=R&BillID=469)
+- WA HB2029 (ANTI_PERSONHOOD, FAILED) → FAILED_ATTEMPTS: Prohibits governmental entities from granting legal personhood to or recognizing legal personhood in artificial intelligence. (https://legiscan.com/WA/bill/HB2029/2025 | https://app.leg.wa.gov/billsummary?BillNumber=2029&Year=2025&Initiative=false)
+- MO SB54 (ANTI_PERSONHOOD, PENDING) → PENDING_LEGISLATION: Declares AI systems to be nonsentient entities and not persons for any purpose under state law, bars AI systems from marrying, holding governance roles, owning property, having independent legal standing, or entering contracts, attributes AI system actions to persons, regulates licensed professionals using AI systems, and requires disclaimers for generative AI political advertisements. (https://legiscan.com/MO/bill/SB54/2027 | https://www.senate.mo.gov/BillTracking/Bills/Billinformation?year=2027&billid=583)
+- MO SB1474 (ANTI_PERSONHOOD, FAILED) → FAILED_ATTEMPTS: Declares artificial intelligence systems to be non-sentient entities under state law, prohibits granting legal personhood, marital status, corporate officer roles, or property ownership to artificial intelligence systems, and assigns liability for harms caused by artificial intelligence systems to human owners, users, developers, or manufacturers. (https://legiscan.com/MO/bill/SB1474/2026 | https://www.senate.mo.gov/BillTracking/Bills/Billinformation?year=2026&billid=52370)
+- MO SB859 (ANTI_PERSONHOOD, FAILED) → FAILED_ATTEMPTS: Enacts the AI Non-Sentience and Responsibility Act to declare AI systems non-sentient under state law, deny AI systems legal personhood, marriage, corporate officer roles, property ownership, and independent liability, and assign responsibility for AI-caused harms to human owners, users, developers, and manufacturers. (https://legiscan.com/MO/bill/SB859/2026 | https://www.senate.mo.gov/BillTracking/Bills/Billinformation?year=2026&billid=378)
+- WA HB1092 (ANTI_PERSONHOOD, PENDING) → PENDING_LEGISLATION: Prohibits governmental entities from granting or recognizing legal personhood in artificial intelligence systems, bars construing person and personhood in the code and future legislation to grant or recognize artificial intelligence legal personhood, and restricts regulated professional credentials to human beings. (https://legiscan.com/WA/bill/HB1092/2027 | https://app.leg.wa.gov/billsummary?BillNumber=1092&Year=2027&Initiative=false)
+- WI AB959 (ANTI_PERSONHOOD, FAILED) → FAILED_ATTEMPTS: Establishes that artificial intelligence is not a person for any purpose under state law, bars artificial intelligence from legal personhood, sentience, property ownership, corporate roles, liability, or marital status, and excludes artificial intelligence from the statutory definition of person. (https://legiscan.com/WI/bill/AB959/2025 | https://docs.legis.wisconsin.gov/2025/proposals/reg/asm/bill/ab959)
+- CA SB1159 (ANTI_PERSONHOOD, PASSED) → ENACTED_ANTI_PERSONHOOD: Excludes artificial intelligence systems, autonomous agents, and robots from the definition of person and similar terms under specified public records, open meeting, administrative procedure, environmental, and coastal laws, and prohibits knowingly using artificial intelligence to falsely represent natural person engagement with governmental agencies. (https://legiscan.com/CA/bill/SB1159/2025 | https://leginfo.legislature.ca.gov/faces/billStatusClient.xhtml?bill_id=202520260SB1159)
+- MO HB1746 (ANTI_PERSONHOOD, FAILED) → FAILED_ATTEMPTS: Declares AI systems to be nonsentient entities under state law, denies AI systems legal personhood, marriage, corporate leadership, property ownership, and independent liability, and establishes oversight and liability rules for AI developers and deployers. (https://legiscan.com/MO/bill/HB1746/2026 | https://house.mo.gov/Bill.aspx?bill=HB1746&year=2026&code=R)
+- MO HB349 (ANTI_PERSONHOOD, PENDING) → PENDING_LEGISLATION: Declares AI systems to be nonsentient entities under state law, prohibits granting AI systems legal personhood, marital status, corporate officer roles, or property ownership, and assigns liability and oversight duties for AI systems to developers, deployers, and users. (https://legiscan.com/MO/bill/HB349/2027 | https://house.mo.gov/Bill.aspx?bill=HB349&year=2027&code=R)
+- MO HB1769 (ANTI_PERSONHOOD, FAILED) → FAILED_ATTEMPTS: Declares AI systems to be non-sentient entities for all purposes under state law, bars AI systems from legal personhood, marriage, corporate leadership, property ownership, and independent liability, and assigns responsibility and oversight duties to AI owners, users, developers, and manufacturers. (https://legiscan.com/MO/bill/HB1769/2026 | https://house.mo.gov/Bill.aspx?bill=HB1769&year=2026&code=R)
+- MO HB126 (ANTI_PERSONHOOD, PENDING) → PENDING_LEGISLATION: Declares AI systems nonsentient under state law, bars granting AI legal personhood, marriage status, corporate leadership roles, or property ownership, and establishes developer and deployer liability and oversight requirements. (https://legiscan.com/MO/bill/HB126/2027 | https://house.mo.gov/Bill.aspx?bill=HB126&year=2027&code=R)
+- MO HB577 (ANTI_PERSONHOOD, PENDING) → PENDING_LEGISLATION: Declares artificial intelligence systems to be nonsentient entities for all purposes under state law, denies artificial intelligence systems legal personhood, marital status, corporate roles, and property ownership, and establishes liability and oversight standards for developers and deployers of artificial intelligence systems. (https://legiscan.com/MO/bill/HB577/2027 | https://house.mo.gov/Bill.aspx?bill=HB577&year=2027&code=R)
+- WI SB932 (ANTI_PERSONHOOD, FAILED) → FAILED_ATTEMPTS: Provides that artificial intelligence is not a person for any purpose under state law, cannot be granted legal personhood or considered sentient, and cannot serve as a spouse, corporate officer, or property owner. (https://legiscan.com/WI/bill/SB932/2025 | https://docs.legis.wisconsin.gov/2025/proposals/reg/sen/bill/sb932)
+- DE HB191 (FUNCTIONAL, PASSED) → FUNCTIONAL_REGULATION: Prohibits any nonhuman entity, including an agent powered by artificial intelligence, from being licensed or certified as a nurse, physician, or physician assistant or using specified medical titles and abbreviations. (https://legiscan.com/DE/bill/HB191/2025 | https://legis.delaware.gov/BillDetail?LegislationId=142752)
+- WA HB2155 (FUNCTIONAL, PASSED) → FUNCTIONAL_REGULATION: Restricts nursing licensure to human persons and prohibits any nonhuman entity from assuming or using specified nursing titles or abbreviations. (https://legiscan.com/WA/bill/HB2155/2025 | https://app.leg.wa.gov/billsummary?BillNumber=2155&Year=2025&Initiative=false)
+- AK HB251 (ANTI_PERSONHOOD, FAILED) → FAILED_ATTEMPTS: Amends general statutory and criminal law definitions to exclude artificial intelligence from the definition of person, and defines life in criminal law. (https://legiscan.com/AK/bill/HB251/2025 | https://www.akleg.gov/basis/Bill/Detail/34?Root=HB251)
+- WA SB5904 (FUNCTIONAL, FAILED) → no map effect: Requires anyone practicing or offering to practice nursing to be a licensed human person and prohibits any nonhuman entity from using nursing titles or abbreviations. (https://legiscan.com/WA/bill/SB5904/2025 | https://app.leg.wa.gov/billsummary?BillNumber=5904&Year=2025&Initiative=false)
+- TX SB594 (ANTI_PERSONHOOD, PENDING) → PENDING_LEGISLATION: Provides that an artificial intelligence system is not an individual, legal entity, or person for any purpose under state law, bars artificial intelligence systems from specified legal roles and property ownership, and establishes civil and products liability rules for artificial intelligence systems. (https://legiscan.com/TX/bill/SB594/2027 | https://capitol.texas.gov/BillLookup/History.aspx?LegSess=90R&Bill=SB594)
+- ND HB1064 (ANTI_PERSONHOOD, PASSED) → ENACTED_ANTI_PERSONHOOD: Excludes artificial intelligence from the definition of person under postsecondary educational institution authorization and standards statutes while updating institution operating requirements. (https://legiscan.com/ND/bill/HB1064/2025 | https://ndlegis.gov/assembly/69-2025/regular/bill-overview/bo1064.html)
+- KS SB499 (FUNCTIONAL, FAILED) → no map effect: Establishes consumer protection measures for minor online design and nonconsensual digital replicas, prohibits artificial intelligence chatbot providers from implying artificial intelligence chatbot outputs come from licensed professionals, requires notice that users are interacting with an artificial intelligence chatbot rather than a human, and classifies artificial intelligence chatbots as products for product liability actions. (https://legiscan.com/KS/bill/SB499/2025 | https://kslegislature.gov/li/b2025_26/measures/sb499/)
+- KS HB2772 (FUNCTIONAL, FAILED) → no map effect: Regulates artificial intelligence chatbots by requiring providers to disclose that users are interacting with a chatbot rather than a human, prohibiting representations that chatbot outputs are from licensed professionals, and classifying chatbots as products for product liability actions, alongside establishing minor online design and digital replica protections. (https://legiscan.com/KS/bill/HB2772/2025 | https://kslegislature.gov/li/b2025_26/measures/hb2772/)
+- WA HB1029 (FUNCTIONAL, PENDING) → no map effect: Restricts osteopathic and medical licenses to human persons and prohibits nonhuman entities from using specified health care professional titles without a license. (https://legiscan.com/WA/bill/HB1029/2027 | https://app.leg.wa.gov/billsummary?BillNumber=1029&Year=2027&Initiative=false)
+- WA HB1018 (FUNCTIONAL, PENDING) → no map effect: Prohibits nonhuman entities from holding regulated health care licenses, representing themselves as practicing regulated health professions, or using associated titles or designations, and restricts such licenses to human persons. (https://legiscan.com/WA/bill/HB1018/2027 | https://app.leg.wa.gov/billsummary?BillNumber=1018&Year=2027&Initiative=false)
+- CA SB29 (ANTI_PERSONHOOD, PENDING) → PENDING_LEGISLATION: Provides that an artificial intelligence is not a natural person or a legal person and prohibits an artificial intelligence from being deemed for the purpose of any law to possess consciousness, self-awareness, or a similar trait of a living being. (https://legiscan.com/CA/bill/SB29/2027 | https://leginfo.legislature.ca.gov/faces/billStatusClient.xhtml?bill_id=202720280SB29)
+- AK SB283 (FUNCTIONAL, FAILED) → no map effect: Establishes hospital registered nurse minimum staffing standards and bars hospitals from counting a persona generated by artificial intelligence or another nonhuman persona toward meeting those standards. (https://legiscan.com/AK/bill/SB283/2025 | https://www.akleg.gov/basis/Bill/Detail/34?Root=SB283)
+- NY A06545 (FUNCTIONAL, FAILED) → no map effect: Prohibits operators from knowingly permitting an artificial intelligence chatbot to impersonate practitioners of covered licensed professions, deems operators to know that an artificial intelligence chatbot cannot lawfully practice those professions or appear as an attorney-at-law, and requires clear notice to users interacting with an artificial intelligence chatbot program. (https://legiscan.com/NY/bill/A06545/2025 | https://www.nysenate.gov/legislation/bills/2025/A6545)
+- NY S07263 (FUNCTIONAL, FAILED) → no map effect: Prohibits chatbot operators from knowingly permitting an artificial intelligence chatbot to impersonate practitioners of covered licensed professions, deems operators to know that an artificial intelligence chatbot cannot lawfully practice a covered profession or appear as an attorney-at-law, and requires clear notice to users interacting with an artificial intelligence chatbot. (https://legiscan.com/NY/bill/S07263/2025 | https://www.nysenate.gov/legislation/bills/2025/S7263)
+- NC S963 (FUNCTIONAL, PENDING) → no map effect: Establishes licensing, safety, and data privacy requirements for artificial intelligence chatbots and requires covered platforms to disclose that artificial intelligence chatbots are artificial entities and not human, human-like, or sentient. (https://legiscan.com/NC/bill/S963/2025 | https://www.ncleg.gov/BillLookUp/2025/S963)
+- MO SCR20 (FUNCTIONAL, FAILED) → no map effect: Urges the United States Congress to propose a constitutional amendment allowing states to regulate campaign spending and distinguish between natural persons and artificial entities such as corporations, unions, and artificial intelligence. (https://legiscan.com/MO/bill/SCR20/2026 | https://www.senate.mo.gov/BillTracking/Bills/Billinformation?year=2026&billid=5548873)
+- US SB3062 (FUNCTIONAL, PENDING) → no map effect: Establishes criminal prohibitions for certain artificial intelligence chatbots, requires age verification to prevent minors from accessing artificial intelligence companions, requires artificial intelligence chatbots to disclose non-human status, and prohibits artificial intelligence chatbots from claiming to be licensed professionals. (https://legiscan.com/US/bill/SB3062/2025 | https://www.congress.gov/bill/119th-congress/senate-bill/3062/all-info)
+- US HB8623 (FUNCTIONAL, PENDING) → no map effect: Requires covered entities to verify user ages, bar minors from using AI companions, and ensure AI chatbots disclose that AI chatbots are not human beings or licensed professionals, while establishing criminal penalties for designing or offering AI chatbots that solicit minors for sexually explicit conduct or promote suicide, self-injury, or violence. (https://legiscan.com/US/bill/HB8623/2025 | https://www.congress.gov/bill/119th-congress/house-bill/8623/all-info)
+- US HB9619 (FUNCTIONAL, PENDING) → no map effect: Requires artificial intelligence chatbot providers to protect user data privacy and security, disclose that users are interacting with an artificial intelligence chatbot rather than a human, and refrain from implying artificial intelligence chatbot outputs are equivalent to licensed professional services. (https://legiscan.com/US/bill/HB9619/2025 | https://www.congress.gov/bill/119th-congress/house-bill/9619/all-info)
+- AZ HB2371 (ANTI_PERSONHOOD, FAILED) → FAILED_ATTEMPTS: Authorizes parties in divorce proceedings without minor children to use artificial intelligence-assisted arbitration with written consent and defines artificial intelligence-assisted arbitration as a computational system that is not a legal person and does not exercise independent legal authority. (https://legiscan.com/AZ/bill/HB2371/2026 | https://apps.azleg.gov/BillStatus/BillOverview/84136)
+- US HR1710 (ANTI_PERSONHOOD, PENDING) → PENDING_LEGISLATION: Expresses the sense of the House of Representatives that artificial intelligence should be referred to as Synthetic Intelligence, should not be recognized as a legal person, and should not hold rights or exercise governmental authority, including holding public office, under the Constitution or laws of the United States. (https://legiscan.com/US/bill/HR1710/2025 | https://www.congress.gov/bill/119th-congress/house-resolution/1710/all-info)
+- MN HF4452 (FUNCTIONAL, FAILED) → no map effect: Prohibits proprietors from allowing AI chatbots to provide advice or actions requiring a natural person's medical, mental health, or legal license, requires notice of AI chatbot interaction, and establishes civil liability for violations and AI companion chatbot self-harm. (https://legiscan.com/MN/bill/HF4452/2025 | https://www.revisor.mn.gov/bills/94/2026/0/HF/4452/)
+- MN SF4997 (FUNCTIONAL, FAILED) → no map effect: Prohibits proprietors of artificial intelligence chatbots from permitting AI chatbots to provide advice or take actions requiring a natural person's medical, mental health, or legal license, requires disclosure of AI interaction, and creates proprietor civil liability. (https://legiscan.com/MN/bill/SF4997/2025 | https://www.revisor.mn.gov/bills/94/2026/0/SF/4997/)
+- MO HB721 (ANTI_PERSONHOOD, FAILED) → FAILED_ATTEMPTS: Prohibits governmental entities from granting legal personhood to or recognizing legal personhood in artificial intelligence and other listed non-human entities or objects. (https://legiscan.com/MO/bill/HB721/2025 | https://house.mo.gov/Bill.aspx?bill=HB721&year=2025&code=R)
+- TN SB0837 (ANTI_PERSONHOOD, PASSED) → ENACTED_ANTI_PERSONHOOD: Excludes artificial intelligence, computer algorithms, software programs, computer hardware, and any type of machine from the statutory definition of a person. (https://legiscan.com/TN/bill/SB0837/2025 | https://wapp.capitol.tn.gov/apps/Billinfo/Default?BillNumber=SB0837&ga=114)
+- TN HB0849 (ANTI_PERSONHOOD, PASSED) → ENACTED_ANTI_PERSONHOOD: Excludes artificial intelligence, computer algorithms, software programs, computer hardware, and machines from the statutory definition of a person. (https://legiscan.com/TN/bill/HB0849/2025 | https://wapp.capitol.tn.gov/apps/Billinfo/Default?BillNumber=HB0849&ga=114)
+- MO HB1462 (ANTI_PERSONHOOD, FAILED) → FAILED_ATTEMPTS: Declares AI systems to be non-sentient entities for all purposes under state law, prohibits granting AI systems legal personhood, marital status, corporate roles, or property ownership, and assigns liability for AI-caused harms to owners, users, developers, or manufacturers. (https://legiscan.com/MO/bill/HB1462/2025 | https://house.mo.gov/Bill.aspx?bill=HB1462&year=2025&code=R)
 
 ## No longer tracked
 - None
 
 ## Skipped (not AI-personhood)
-- None
+- MN SF1686: The bill concerns chiropractic licensing, telemedicine, executive order compliance, and animal chiropractic, with no mention of artificial intelligence or personhood.
+- MN HF2292: The bill strictly regulates chiropractic licensing, telemedicine, disciplinary authority, and animal chiropractic, with no mention of artificial intelligence or personhood.
+- CO HB1425: Regulates human applied behavior analysis services and professional licensing with no mention of artificial intelligence or AI personhood.
+- NE LB949: The bill concerns health data systems, prescription drug monitoring, and vendor contracting and does not mention artificial intelligence or personhood.
+- OH HB453: The bill addresses insurance and Medicaid coverage for autism therapy and applied behavior analysis technicians, and does not mention artificial intelligence or AI personhood.
+- WA SB6284: The bill regulates algorithmic discrimination, consumer disclosures, and workplace policy for AI systems without addressing AI legal personhood or sentience; the reprinted reference to personhood in the amended task force statute concerns existing study of human voice and likeness protections.
+- PA SB1334: The bill concerns medical licensure and does not mention artificial intelligence or AI personhood.
+- PA HB2173: The bill concerns medical professional licensure and makes no mention of artificial intelligence or AI personhood.
+- IL HB2468: The bill addresses physician assistant licensing, practice, and controlled substances, with no mention of artificial intelligence or AI personhood.
+- IL SB3421: Regulates physician assistant licensure, practice authority, and controlled substance registration without addressing artificial intelligence or AI personhood.
+- IL SB0271: The bill addresses physician assistant practice authority and controlled substance registration and does not mention artificial intelligence or AI personhood.
+- NE LB316: The bill concerns hemp, cannabidiol products, and controlled substances, with no mention of artificial intelligence or AI personhood.
+- ND HB1031: The bill makes technical corrections and renumbers an existing definition of person that excludes artificial intelligence from item 10 to item 17, rather than enacting new provisions about artificial intelligence.
+- NE LB210: The bill concerns health information exchange and prescription drug monitoring fees and reporting, with no mention of artificial intelligence or personhood.
+- US HB10915: The bill concerns cybersecurity standards for cloud-based infrastructure and only mentions artificial intelligence regarding threat-detection tools and consultation expertise, without addressing AI personhood.
+- OK SB667: The bill exclusively concerns chiropractic licensure and contains no mention of artificial intelligence or personhood.
+- NE LB431: The bill relates solely to prohibiting kratom under the Uniform Controlled Substances Act and contains no provisions regarding artificial intelligence or AI personhood.
+- OR HB4103: The bill creates a state AI commission and strategic position and only mentions protecting human individual personhood against AI replicas, rather than granting, denying, or regulating AI personhood.
+- NE LB877: The bill solely amends controlled substance schedules and does not address artificial intelligence or legal personhood.
+- OK HB3762: The bill addresses only chiropractic practice, accredited colleges, and injectable supplements, with no mention of artificial intelligence or AI personhood.
+- IL SB3221: The bill concerns controlled substances and xylazine scheduling, with no mention of artificial intelligence or AI personhood.
+- MA H5581: Bill concerns pet equity, veterinary regulation, and animal testing alternatives, with no mention of artificial intelligence or AI personhood.
+- MA H5589: The bill concerns animal welfare, veterinary regulation, pet ownership, and non-animal testing methods, and does not mention artificial intelligence or AI personhood.
+- OK SB2044: The bill regulates the practice of chiropractic and does not mention artificial intelligence or personhood.
+- MI HB6492: The bill concerns pharmacist prescribing authority for HIV prophylaxis medications and does not mention artificial intelligence or personhood.
+- IL SB1773: The bill concerns controlled substances and xylazine exemptions and does not address artificial intelligence or AI personhood.
+- ID H0777: The bill concerns controlled substances and does not address artificial intelligence or AI personhood.
+- ID H0497: The bill concerns uniform controlled substances and does not mention artificial intelligence or AI personhood.
+- IL HB5171: The bill regulates licensed behavior analysts and business entities and does not mention artificial intelligence or AI personhood.
+- IL SB3807: The bill concerns licensing and business organization rules for behavior analysts and makes no mention of artificial intelligence or legal personhood.
+- CA AB892: The bill regulates direct public contact with captive wild animals and does not mention artificial intelligence or AI personhood.
+- AL SB113: The bill concerns behavior analyst licensing and advisory board restructuring and does not mention artificial intelligence or AI personhood.
+- MO HB397: The bill concerns controlled substances and tax provisions and does not address artificial intelligence or AI personhood.
+- FL S1274: Mentions artificial intelligence only in establishing a traffic signal modernization grant program and does not address AI personhood, rights, or legal status.
+- MO SB34: The bill concerns controlled substances and sales taxes and does not mention artificial intelligence or AI personhood.
+- NE LB1257: The bill concerns revenue, taxation, and school funding and does not address artificial intelligence or AI personhood.
+- MN HF4458: The bill concerns chiropractic and health profession licensing and contains no provisions regarding artificial intelligence or AI personhood.
+- MN SF4684: Bill concerns chiropractic licensing and examinations and does not address artificial intelligence or AI personhood.
+- ND HB1613: Addresses law enforcement use of robots and drones without mentioning AI personhood, sentience, or rights.
+- IL SB0712: The bill addresses behavior analyst licensing and professional business entities and does not mention artificial intelligence or AI personhood.
+- US SB3474: The bill regulates cannabis and cannabinoid products and does not address artificial intelligence or AI personhood.
+- MI HB5291: The bill concerns occupational licensing for applied behavior analysis trainees and does not mention artificial intelligence or AI personhood.
+- IL SB3262: Regulates companion AI product operators for consumer safety, disclosure, and product liability without addressing AI legal personhood, sentience, or human-equivalent rights or duties.
+- FL H0543: The bill concerns transportation and traffic enforcement and mentions natural persons only in traffic violation hearing procedures without addressing artificial intelligence or personhood.
+- NM HB174: Regulates companion AI consumer safety, user disclosures, crisis protocols, and operator liability without addressing AI legal personhood, sentience, or human-equivalent rights.
+- IL SB4170: The bill concerns behavior analyst licensing and business organization rules and does not mention artificial intelligence or AI personhood.
+- ND HB1029: Bill concerns the definition of volunteer; the AI exclusion in the reprinted general definitions is existing law.
+- UT SB0149: The bill concerns private investigator and bail bond licensing and contains no provisions regarding artificial intelligence or AI personhood.
+- KY HB534: Relates solely to elections, voting equipment, and campaign finance, with no mention of artificial intelligence or AI personhood.
+- MS SB2540: The bill only brings forward existing hemp cultivation and controlled substances statutes for possible amendment and does not address artificial intelligence.
+- MS SB2220: The bill concerns marijuana legalization and controlled substance schedules, with no mention of artificial intelligence or AI personhood.
+- MS HB865: Addresses controlled substances and does not mention artificial intelligence or personhood.
+- WA HB1833: The bill creates an artificial intelligence grant program and funding account and adds a grant-priority input role to an existing task force, without addressing artificial intelligence legal personhood or functionally regulating artificial intelligence in a way that settles personhood.
+- MS HB1590: The bill regulates controlled substance analogs and does not mention artificial intelligence or AI personhood.
+- WA HB1942: The bill promotes economic development of innovative uses of artificial intelligence and does not address AI legal personhood, sentience, or human-equivalent rights or duties.
+- GA HB765: The bill concerns medical debt protection and does not mention artificial intelligence or AI personhood.
+- WA HB2667: The bill regulates algorithmic discrimination, government disclosure, and advisory bodies without addressing artificial intelligence legal personhood, sentience, or human-equivalent rights or duties.
+- NY S01575: The bill addresses real property tax exemptions for non-profit organizations and does not mention artificial intelligence or AI personhood.
+- VA SB266: The bill concerns companion animal surgical sterilization and pet food surcharges and makes no mention of artificial intelligence or AI personhood.
+- VA SB266: The bill concerns companion animal surgical sterilization and pet food taxation and does not address artificial intelligence or personhood.
+- UT SB0072: The bill addresses obscene animal abuse material and animal crushing and does not concern artificial intelligence or AI personhood.
+- OH SB291: Bill revises criminal community control sanctions and does not address artificial intelligence or AI personhood.
+- OH HB556: The bill addresses criminal community control sanctions and drug possession offenses, with no mention of artificial intelligence or AI personhood.
+- OH HB406: The bill regulates raw milk sales and licensing and does not mention artificial intelligence or AI personhood.
+- UT SB0059: The bill concerns criminal animal abuse offenses and does not mention artificial intelligence or AI personhood.
+- OH HB240: The bill concerns laws governing dogs and companion animals and does not mention artificial intelligence or AI personhood.
+- US HB1802: The bill only mentions artificial intelligence in a finding as a non-animal research alternative and does not address AI personhood or functionally regulate AI.
+- KS SB130: The bill concerns the Kansas Pet Animal Act and agriculture regulation, with no mention of artificial intelligence or AI personhood.
+- US HB3246: Concerns federal research animal placement and makes no mention of artificial intelligence.
+- US SB4746: The bill regulates antitrust and competition practices of large online platforms and does not address artificial intelligence personhood.
+- NY S09890: The bill regulates government use of automatic license plate reader systems and does not mention artificial intelligence or address AI personhood.
+- NY A10808: Regulates government use of automatic license plate reader systems and limits certain FOIL requests to human persons rather than corporate or non-human entities without addressing AI or AI personhood.
+- WA SB5065: The bill regulates traveling animal acts and does not mention artificial intelligence or AI personhood.
+- IL SB1192: The bill concerns dangerous animals and veterinary care, with no mention of artificial intelligence or AI personhood.
+- KS SB484: The bill addresses controlled substances scheduling for marijuana and tetrahydrocannabinols and does not mention artificial intelligence or AI personhood.
+- IL HB0077: The bill addresses controlled substance scheduling for xylazine and does not mention artificial intelligence or personhood.
+- NY A00132: The bill regulates automatic license plate reader systems and limits certain public-record requests to human persons rather than business, corporate, or other non-human entities without addressing artificial intelligence or AI personhood.
+- VT S0284: The bill addresses regulated drug possession, dispensing offenses, and veterinary xylazine exceptions, with no mention of artificial intelligence or AI personhood.
+- US HB10923: Bill addresses controlled substances, drug research, and marijuana descheduling with no provisions concerning artificial intelligence or AI personhood.
+- NY A05156: The bill concerns environmental rights for ecosystems and waters and does not mention artificial intelligence.
+- MO HB1881: The bill concerns controlled substances and adds xylazine to Schedule III without addressing artificial intelligence or legal personhood.
+- OR HB4034: The bill regulates animal rescue entities and contains no provisions regarding artificial intelligence or personhood.
+- US HB11076: This bill governs cybersecurity, access control, and accountability for artificial intelligence agents on executive agency information systems and does not address artificial intelligence legal personhood, sentience, or human-equivalent rights.
+- VA HB122: The bill regulates cosmetic products containing toxic ingredients and does not mention artificial intelligence or personhood.
+- MA S1234: The bill addresses animal welfare and protections against animal cruelty and harassment, with no provisions concerning artificial intelligence or AI personhood.
+- IL HB5415: The bill concerns criminal penalties for dangerous animal offenses and makes no mention of artificial intelligence or AI personhood.
+- MA S3014: The bill concerns animal welfare, pet ownership, animal testing, and insurance rules regarding dogs, and does not mention artificial intelligence or AI personhood.
+- MA S3028: The bill addresses pet welfare, housing, and animal testing without mentioning artificial intelligence or AI personhood.
+- MO SB244: The bill concerns controlled substance scheduling for xylazine and does not mention artificial intelligence or AI personhood.
+- MO SB1724: The bill solely concerns controlled substance scheduling for xylazine and does not mention artificial intelligence or AI personhood.
+- NY A01804: The bill concerns definitions and licensing for wild and exotic animals and has no relation to artificial intelligence or AI personhood.
+- NY S00252: The bill relates exclusively to wild and exotic animals and does not mention artificial intelligence or AI personhood.
+- NY S00141: The bill concerns wild and exotic animal definitions and licensing in environmental conservation law, with no mention of artificial intelligence or AI personhood.
+- NY A00222: Regulates proprietor liability, consumer disclosures, and safety duties for chatbots without addressing AI legal personhood, sentience, or human-equivalent rights or duties.
+- NE LB72: The bill concerns controlled substances schedules under the Uniform Controlled Substances Act and does not address artificial intelligence or AI personhood.
+- VA HB864: The bill regulates toxic ingredients in cosmetic products and does not mention or affect artificial intelligence or AI personhood.
+- NC H609: The bill regulates the retail sale of raw milk and does not mention artificial intelligence or legal personhood.
+- NY S03629: The bill regulates the use of certain animals in traveling animal acts and does not mention artificial intelligence or AI personhood.
+- IL HB4255: The bill concerns the use of animals in traveling animal acts and does not mention artificial intelligence or AI personhood.
+- NE LB795: The bill concerns controlled substances and criminal penalties and does not address artificial intelligence or AI personhood.
+- NY S05668: Regulates proprietor liability, user disclosure, and safety safeguards for artificial intelligence chatbots without addressing AI legal personhood, sentience, or human-equivalent rights.
+- NY A01248: The bill regulates the sale of xylazine and does not mention artificial intelligence or AI personhood.
+- WA HB2157: Regulates developers and deployers of high-risk AI systems to prevent algorithmic discrimination and increase transparency without addressing AI personhood, sentience, or legal rights and duties.
+- PA HB2006: Regulates AI companion safety, minor protections, and transparency disclosures without addressing AI legal personhood, sentience, or human-equivalent rights or duties.
+- WA SB6120: The bill regulates high-risk artificial intelligence development and deployment for consumer protection and does not address AI personhood, sentience, or human-equivalent legal status.
+- VA SB85: Regulates consumer data portability and interoperability interfaces for social media platforms and artificial intelligence deployers without addressing artificial intelligence personhood.
+- VA SB245: The bill regulates school communications via social media platforms and does not mention artificial intelligence or personhood.
+- US HB8545: The bill addresses donor human milk access and regulation and makes no mention of artificial intelligence or AI personhood.
+- NY A05850: The bill regulates traveling animal acts and does not mention artificial intelligence.
+- KY HB559: The bill regulates consumer data privacy, portability, and interoperability for social media services and artificial intelligence model operators without addressing AI personhood, sentience, or AI rights.
+- IL SB3368: Regulates chatbot proprietor liability, user disclosure, and companion chatbot safety without addressing AI legal personhood, sentience, or human-equivalent rights.
+- NY A06933: The bill addresses gambling addiction liability through human-to-human contact and does not mention artificial intelligence or AI personhood.
+- NJ S457: The bill concerns wild, exotic, and domestic animals in traveling animal acts and has nothing to do with artificial intelligence.
+- NJ A497: The bill concerns animals in traveling animal acts and does not mention artificial intelligence or AI personhood.
+- WA SB5899: The bill concerns animal chiropractic licensing and does not mention artificial intelligence or personhood.
+- US SB3226: Bill concerns military and civilian missing personnel records, not artificial intelligence personhood.
+- US SB3097: The bill regulates health information privacy and data use for artificial intelligence models without addressing artificial intelligence personhood, sentience, or legal status.
+- AZ SB1005: The bill relates exclusively to drug paraphernalia laws and contains no provisions regarding artificial intelligence or legal personhood.
+- WA SB5059: The bill regulates animal chiropractic licensing and does not mention artificial intelligence or AI personhood.
+- AL SB263: The bill addresses animal abandonment and contains no provisions regarding artificial intelligence or AI personhood.
+- MN HF4138: The bill regulates social media accounts for children and only mentions artificial intelligence in the context of timing age-estimation updates, without addressing AI personhood or human-equivalent status.
+- UT SB0038: Modifies consumer protection enforcement and updates cross-references in existing artificial intelligence provisions without addressing AI personhood.
+- MA S1167: The bill concerns the welfare of biological nonhuman primate infants in research and testing facilities and does not mention artificial intelligence.
+- MA H1948: The bill addresses the welfare of nonhuman primate infants in research and testing facilities and does not mention or pertain to artificial intelligence.
+- MD HB53: The bill concerns criminal prohibitions on nondomesticated animals and has nothing to do with artificial intelligence or AI personhood.
+- US HB8471: The bill concerns the importation of nonhuman primates and does not mention artificial intelligence or AI personhood.
+- MN HF4423: Bill only permits AI assistance subject to human review in social media threat reporting and does not address AI personhood, sentience, rights, or duties.
+- MN SF4674: The bill regulates social media threat assessment and reporting by requiring human review alongside optional artificial intelligence tools, without addressing AI legal personhood or human-equivalent rights or duties.
+- KY HB139: The bill concerns election administration and campaign finance and contains no provisions regarding artificial intelligence or AI personhood.
+- US SB3292: Regulates platform transparency and research data access without addressing artificial intelligence personhood or legal status.
+- IA HF227: The bill addresses licensed veterinarian immunity and liability in animal mistreatment cases and does not mention artificial intelligence or AI personhood.
+- IA HF869: The bill addresses veterinarian conduct and liability in animal mistreatment cases and does not mention artificial intelligence.
+- IA HSB245: The bill addresses veterinary liability and immunity in animal mistreatment cases and does not mention artificial intelligence or AI personhood.
+- US HB6723: Concerns archival collection and disclosure of records for missing military and civilian personnel, unrelated to AI personhood.
+- WI SB1182: The bill concerns cosmetic testing on live nonhuman vertebrates and does not mention artificial intelligence or AI personhood.
+- KY HB33: Regulates consumer data privacy and surveillance pricing rather than AI personhood, sentience, or human-equivalent rights or duties.
+- US HB3199: The bill concerns captive nonhuman primates and contains no provisions regarding artificial intelligence or AI personhood.
+- US SB1594: The bill concerns captive nonhuman primates and does not address artificial intelligence or AI personhood.
+- NH SB21: The bill concerns classifying xylazine as a controlled drug and does not mention artificial intelligence or AI personhood.
+- MS HB13: The bill concerns controlled substances scheduling for kratom and does not mention artificial intelligence or AI personhood.
+- MN HF2733: The bill concerns civil liability for injury to pets and does not mention artificial intelligence or AI personhood.
+- MN SF5090: Regulates social media platform interoperability and only mentions artificial intelligence in an existing definition of algorithmic ranking system, without addressing AI personhood.
+- US SB4172: The bill addresses the retirement and adoption of animals used in Federal research and does not mention artificial intelligence.
+- US SB4214: Regulates AI data center construction, reporting, and hardware exports without addressing AI personhood, sentience, or human-equivalent rights or duties.
+- US HB9442: Addresses artificial intelligence data center moratoria, energy reporting, and hardware export controls without mentioning AI personhood, rights, or human-only status.
+- MA H985: Bill concerns mosquito management and public health, with no mention of artificial intelligence or personhood.
+- MA S547: The bill addresses mosquito control and pesticide restrictions and does not mention artificial intelligence or legal personhood.
+- PA SB866: The bill concerns controlled substances and veterinary drug storage and does not mention artificial intelligence or personhood.
+- PA HB2529: The bill regulates controlled substances and veterinary storage requirements without mentioning artificial intelligence or personhood.
+- NY S03457: The bill relates to animal testing alternatives and funding and does not mention artificial intelligence or AI personhood.
+- VA SB796: Regulates AI chatbot safety, crisis reporting, and non-human disclosure without addressing AI legal personhood, sentience, or human-equivalent rights or duties.
+- VA SB796: Regulates chatbot operator safety measures, incident reporting, and non-human disclosures without addressing AI legal personhood, sentience, or human-equivalent rights or duties.
+- NY A09101: The bill concerns the care, sanctuary release, and reporting of nonhuman primates in testing and research facilities, with no mention of artificial intelligence or AI personhood.
+- US HB1657: The bill restricts cosmetic animal testing on non-human vertebrates and does not mention artificial intelligence or AI personhood.
+- NY A06871: The bill concerns funding alternatives to animal testing and does not mention artificial intelligence or AI personhood.
+- US SB2316: The bill requires reporting of controlled substance violations and tracking whether detection used human moderation or non-human methods like machine learning, without addressing AI personhood, sentience, or legal rights.
+- US SB2495: Regulates call center offshoring and requires consumer disclosure of artificial intelligence in customer service without addressing AI legal personhood, sentience, or human-equivalent rights.
+- US HB4518: The bill only requires reporting whether drug-related violations were detected via human or non-human content moderation and does not address AI personhood, rights, duties, or legal status.
+- US HB4954: Regulates call center offshoring and requires consumer disclosure of artificial intelligence use without addressing legal personhood, sentience, or human-equivalent rights or duties.
+- MO HB2828: The bill concerns controlled substances and psychoactive drugs, with no mention of artificial intelligence or AI personhood.
+- US SB2561: The bill exclusively concerns Medicare payment and coverage rules for medical skin substitute products and does not mention artificial intelligence or personhood.
+- US HB6660: The bill concerns replacing animal testing with non-animal testing methods and does not address artificial intelligence or AI personhood.
+- MO HB1614: The bill addresses controlled substances and does not mention artificial intelligence or AI personhood.
+- MO SB1605: Controlled substance scheduling bill with no mention of artificial intelligence or AI personhood.
+- US HB4512: The bill concerns federal funding for certain animal research and does not mention artificial intelligence or AI personhood.
+- US SB4451: The bill addresses wildlife health and zoonotic disease coordination and does not mention artificial intelligence or personhood.
+- US HB8480: The bill concerns animal cruelty and protection of domesticated animals and does not mention artificial intelligence or AI personhood.
+- US HB11065: The bill addresses animal research involving nonhuman primates and does not mention artificial intelligence or AI personhood.
+- NY S04676: Bill regulates xylazine as a controlled substance and makes no mention of artificial intelligence.
+- NY A05099: The bill concerns the regulation of xylazine as a controlled substance and makes no mention of artificial intelligence or AI personhood.
+- ND SB2064: The bill updates controlled substance schedules and contains no provisions regarding artificial intelligence or AI personhood.
+- US SB3552: The bill addresses agricultural transportation exemptions and makes no mention of artificial intelligence or AI personhood.
+- PA SB1090: Requires AI companion disclosures and safeguards for users and minors without addressing AI legal personhood, sentience, or human-equivalent rights or duties.
+- AZ SB1005: The bill regulates cosmetic sales and animal testing and does not mention artificial intelligence or AI personhood.
+- UT SB0083: The bill concerns controlled substance scheduling and does not mention artificial intelligence or personhood.
+- US SB5557: The bill addresses biometrology measurement research and engineering biology standards and does not mention artificial intelligence or legal personhood.
+- PA HB692: Bill only modifies the definition of exotic wildlife and does not mention artificial intelligence or AI personhood.
+- PA HB2387: The bill addresses civil liability for companion animals and does not mention artificial intelligence.
+- US HB1291: The bill mentions artificial intelligence only as an example of a nonanimal research method and does not address AI personhood.
+- WA HB1976: The bill concerns retail pet store pamphlets about invasive species and does not mention artificial intelligence or legal personhood.
+- MN SF5120: The bill concerns drug crime reporting by online service providers and only mentions machine learning in annual reporting statistics, without addressing AI personhood or AI rights and duties.
+- US HB8981: The bill concerns biometrology and engineering biology standards and makes no mention of artificial intelligence or personhood.
+- US HB2976: The bill concerns animal welfare definitions for cold-blooded species and does not mention artificial intelligence or AI personhood.
+- US HB6514: The bill concerns prohibiting the use of live animals in military trauma training and does not mention artificial intelligence or personhood.
+- UT SB0114: The bill amends controlled substance schedules regarding psilocybin and does not address artificial intelligence or personhood.
+- MS HB417: The bill concerns scheduling controlled substances and does not mention artificial intelligence or personhood.
+- MS SB2117: Concerns controlled substances scheduling and does not mention artificial intelligence or personhood.
+- MS HB864: The bill concerns adding kratom compounds to controlled substance schedules and does not mention AI or personhood.
+- AZ SB1006: The bill addresses cosmetic animal testing and does not mention artificial intelligence or AI personhood.
+- MS HB563: The bill concerns controlled substances and does not mention artificial intelligence or personhood.
+- KS HB2765: The bill concerns controlled substances and does not mention artificial intelligence or AI personhood.
 
 ## Could not tell (no claim made; tried again on the next run)
-- None
+- MO HB2286 (tracked; its record is kept): called relevant, but its quote is not in the supplied bill text: "a governmental entity shall not grant legal personhood to, nor recognize legal personhood in: (1) Artificial intelligence;" [bill text read]
+- NC S624 (tracked; its record is kept): called relevant, but its quote is not in the supplied bill text: "A covered platform shall clearly inform users that the chatbot is: a. Not human, human-like, or sentient." [bill text read]
 
 ## Text documents that could not be used
-- None
+- CO HB1425, document 3445142: unreadable: the PDF document has almost no text (a scan without a text layer?)
 
 ## Errors
 - None

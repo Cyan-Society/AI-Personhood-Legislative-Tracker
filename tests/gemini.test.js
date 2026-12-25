@@ -56,12 +56,14 @@ const answer = (overrides = {}) => ({
 // The rules the prompt had before the bill text was added. Every one must still be there.
 const STANDING_RULES = [
   "Classify this bill for AI personhood tracking.",
-  "category (one of ENACTED_ANTI_PERSONHOOD, FUNCTIONAL_REGULATION, PENDING_LEGISLATION, FAILED_ATTEMPTS, NO_SPECIFIC_ACTION),",
+  "category (one of ENACTED_ANTI_PERSONHOOD, FUNCTIONAL_REGULATION, PENDING_LEGISLATION, FAILED_ATTEMPTS, NO_SPECIFIC_ACTION, PRO_PERSONHOOD),",
   "summary (one sentence, plain text),",
   "Relevant bills must discuss artificial intelligence personhood (granting or denying legal personhood, sentience, or human-equivalent rights/duties) or functionally regulate AI in ways that implicitly settle personhood (e.g., restricting licensed titles to humans).",
   "Ignore biological/abortion personhood bills.",
   "The category records what kind of bill this is. ENACTED_ANTI_PERSONHOOD, PENDING_LEGISLATION and FAILED_ATTEMPTS all mean a bill that denies or limits AI personhood; any of the three is fine, because the bill's stage is taken from LegiScan, not from you.",
+  "A bill that only groups AI with corporations or other artificial entities, or lets the law treat them differently from natural persons, does not deny or limit AI personhood: corporations are legal persons. If such a bill is relevant, its category is FUNCTIONAL_REGULATION.",
   "The summary says what the bill does, in the style of a legislative digest: start with a present-tense verb (for example \"Provides that artificial intelligence systems cannot be granted legal personhood.\").",
+  "In the summary, name AI each time you refer to AI: never write \"it\", \"they\" or \"them\" for AI (for example \"bars AI from owning property\", not \"bars it from owning property\").",
   "Do not repeat the state or bill number. Do not say whether the bill is active, pending, introduced, passed, signed, enacted, vetoed, failed or dead; the tracker adds the stage itself."
 ];
 
@@ -119,6 +121,12 @@ describe("Gemini helpers", () => {
       assert.deepStrictEqual(JSON.parse(dataLine.slice("Bill data: ".length)), okBill);
     });
 
+    test("should say that existing law a bill reprints is not what the bill does", () => {
+      const prompt = buildClassificationPrompt(okBill, textMaterial());
+      assert.match(prompt, /Judge the bill by what it changes\./);
+      assert.match(prompt, /reprinted definitions is existing law, and does not make the bill relevant, unless the text shows that the bill adds it/);
+    });
+
     test("with an excerpt: should say that parts of the bill are not shown", () => {
       const prompt = buildClassificationPrompt(okBill, textMaterial({ excerpt: true, total_chars: 412345 }));
       assert.match(prompt, /The bill is long \(412345 characters\), so the text is an excerpt/);
@@ -163,7 +171,7 @@ describe("Gemini helpers", () => {
     });
 
     test("the answer format should name every key, old and new", () => {
-      assert.deepStrictEqual(CLASSIFICATION_SCHEMA.required, ["relevant", "cannot_tell", "category", "summary", "evidence", "reason"]);
+      assert.deepStrictEqual(CLASSIFICATION_SCHEMA.required, ["relevant", "cannot_tell", "category", "scope", "summary", "evidence", "reason"]);
       assert.deepStrictEqual(Object.keys(CLASSIFICATION_SCHEMA.properties), CLASSIFICATION_SCHEMA.required);
       assert.strictEqual(CLASSIFICATION_SCHEMA.properties.cannot_tell.type, "boolean");
       assert.deepStrictEqual(CLASSIFICATION_SCHEMA.properties.category.enum, [
@@ -171,8 +179,10 @@ describe("Gemini helpers", () => {
         "FUNCTIONAL_REGULATION",
         "PENDING_LEGISLATION",
         "FAILED_ATTEMPTS",
-        "NO_SPECIFIC_ACTION"
+        "NO_SPECIFIC_ACTION",
+        "PRO_PERSONHOOD"
       ]);
+      assert.deepStrictEqual(CLASSIFICATION_SCHEMA.properties.scope.enum, ["ALL_LAW", "SOME_LAWS", "NONE"]);
     });
   });
 
@@ -240,6 +250,7 @@ describe("Gemini helpers", () => {
         relevant: true,
         cannot_tell: false,
         category: "PENDING_LEGISLATION",
+        scope: null,
         summary: "S",
         evidence: "",
         reason: "R"
@@ -293,6 +304,13 @@ describe("Gemini helpers", () => {
       assert.strictEqual(decision.cannot_tell, false);
       assert.strictEqual(decision.evidence, "");
       assert.strictEqual(parseClassification(modelReply('{"relevant": true, "evidence": 7}')).evidence, "");
+    });
+
+    test("should read the scope of a bill that denies, and nothing else as a scope", () => {
+      const scopeIn = (scope) => parseClassification(modelReply(JSON.stringify(answer({ scope })))).scope;
+      assert.strictEqual(scopeIn("SOME_LAWS"), "SOME_LAWS");
+      assert.strictEqual(scopeIn("NONE"), null);
+      assert.strictEqual(scopeIn("most laws"), null);
     });
 
     test("should reject a cannot_tell value that is not a boolean", () => {
@@ -362,9 +380,14 @@ describe("Gemini helpers", () => {
       assert.deepStrictEqual(verdict, { outcome: "not_relevant", reason: "a tax bill" });
     });
 
-    test("relevant without an anti-personhood or functional provision is settled as before", () => {
+    test("relevant without a provision that denies, protects or regulates is settled as before", () => {
       const verdict = decideOutcome(answer({ category: "NO_SPECIFIC_ACTION", evidence: "", reason: "a study committee" }), { bill: okBill, material: textMaterial() });
-      assert.deepStrictEqual(verdict, { outcome: "not_relevant", reason: "relevant but no anti-personhood or functional provision (a study committee)" });
+      assert.deepStrictEqual(verdict, { outcome: "not_relevant", reason: "relevant but no provision that denies, protects or regulates (a study committee)" });
+    });
+
+    test("a bill that protects AI is relevant, with a kind of its own", () => {
+      const verdict = decideOutcome(answer({ category: "PRO_PERSONHOOD" }), { bill: okBill, material: textMaterial() });
+      assert.deepStrictEqual(verdict, { outcome: "relevant", kind: "PRO_PERSONHOOD" });
     });
 
     test("not relevant, read from the title alone, settles nothing", () => {
