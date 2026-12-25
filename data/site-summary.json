@@ -1,9 +1,9 @@
 {
   "as_of": "2026-12-24T04:56:00.513Z",
   "run_id": 2,
-  "states_tracked": 17,
+  "states_tracked": 18,
   "counts": {
-    "ENACTED_ANTI_PERSONHOOD": 4,
+    "ENACTED_ANTI_PERSONHOOD": 5,
     "FUNCTIONAL_REGULATION": 4,
     "PENDING_LEGISLATION": 4,
     "FAILED_ATTEMPTS": 4,
@@ -18,6 +18,10 @@
       {
         "code": "ID",
         "name": "Idaho"
+      },
+      {
+        "code": "ND",
+        "name": "North Dakota"
       },
       {
         "code": "TN",
@@ -66,12 +70,12 @@
     ],
     "FAILED_ATTEMPTS": [
       {
-        "code": "AZ",
-        "name": "Arizona"
+        "code": "AK",
+        "name": "Alaska"
       },
       {
-        "code": "KY",
-        "name": "Kentucky"
+        "code": "AZ",
+        "name": "Arizona"
       },
       {
         "code": "OK",
@@ -89,5 +93,5 @@
       }
     ]
   },
-  "enacted_names_text": "California, Idaho, Tennessee, and Utah"
+  "enacted_names_text": "California, Idaho, North Dakota, Tennessee, and Utah"
 }

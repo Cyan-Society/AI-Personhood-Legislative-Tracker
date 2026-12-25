@@ -103,7 +103,7 @@ Each record in `data/relevant-bills.json` says what its classification rests on:
 
 The `text_` fields are `null` for a bill judged from its title. A record written before the text was read has none of these fields until its bill is classified again.
 
-In `data/state-legislation.json`, an entry that comes from a bill also carries `judged_from` and, when there is one, `text_link` (the document on the state's site). Entries from the 2025 report are unchanged.
+In `data/state-legislation.json`, an entry that comes from a bill also carries `judged_from` and, when there is one, `text_link` (the document on the state's site). Entries from `data/baseline-2025-report.json` are copied as they are. That file is kept by hand: an entry checked against the state's own page links to that page in `source` and `citation`, and the rest say "2025 report". To correct one, change it there and in `data/state-legislation.json` and `data/site-summary.json` together, or the next run brings the old entry back.
 
 `data/run-report.json` adds:
 
