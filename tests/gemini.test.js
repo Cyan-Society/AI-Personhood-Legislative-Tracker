@@ -119,6 +119,12 @@ describe("Gemini helpers", () => {
       assert.deepStrictEqual(JSON.parse(dataLine.slice("Bill data: ".length)), okBill);
     });
 
+    test("should say that existing law a bill reprints is not what the bill does", () => {
+      const prompt = buildClassificationPrompt(okBill, textMaterial());
+      assert.match(prompt, /Judge the bill by what it changes\./);
+      assert.match(prompt, /reprinted definitions is existing law, and does not make the bill relevant, unless the text shows that the bill adds it/);
+    });
+
     test("with an excerpt: should say that parts of the bill are not shown", () => {
       const prompt = buildClassificationPrompt(okBill, textMaterial({ excerpt: true, total_chars: 412345 }));
       assert.match(prompt, /The bill is long \(412345 characters\), so the text is an excerpt/);

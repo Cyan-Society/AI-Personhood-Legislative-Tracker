@@ -46,6 +46,13 @@ function sessionYears(session) {
   return { year_start: start, year_end: Number(session?.year_end) || start };
 }
 
+// Tennessee passes one of two companion bills, and LegiScan gives both the status "passed".
+function trackedLabel(record, currentYear) {
+  const label = billLabel(record, currentYear);
+  const byCompanion = billStage(record, currentYear) === "PASSED" && /^comp\. became pub\. ch\./i.test(record.last_action || "");
+  return byCompanion ? `${label}, through its companion bill` : label;
+}
+
 function trackedEntry(record, currentYear) {
   return {
     number: formatBillNumber(record.bill_number),
@@ -53,7 +60,7 @@ function trackedEntry(record, currentYear) {
     title: record.title || "",
     session: sessionYears(record.session),
     stage: billStage(record, currentYear),
-    label: billLabel(record, currentYear),
+    label: trackedLabel(record, currentYear),
     direction: directionOf(record),
     scope: scopeOf(record),
     summary: record.summary,
@@ -101,8 +108,7 @@ function sameBill(a, b) {
 }
 
 function lastYear(entry) {
-  const match = /(\d{4})$/.exec(entry.label);
-  return match ? match[1] : "";
+  return /\d{4}/.exec(entry.label)?.[0] || "";
 }
 
 // Bills that take a side come first, then laws, open bills and failed ones, newest first.

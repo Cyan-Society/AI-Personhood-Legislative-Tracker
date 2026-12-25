@@ -85,6 +85,21 @@
       "checked_on": "2026-12-25"
     },
     {
+      "state": "ND",
+      "bill_number": "HB1064",
+      "title": "The authorization of a postsecondary educational institution not operating in this state",
+      "session": { "year_start": 2025, "year_end": 2026 },
+      "stage": "PASSED",
+      "stage_year": 2025,
+      "kind": "ANTI_PERSONHOOD",
+      "scope": "SOME_LAWS",
+      "law": "North Dakota Century Code § 15-18.1-01",
+      "summary": "Excludes environmental elements, artificial intelligence, animals, and inanimate objects from the definition of \"person\" in the chapter that sets standards for postsecondary educational institutions.",
+      "state_link": "https://ndlegis.gov/assembly/69-2025/regular/bill-overview/bo1064.html",
+      "text_link": "https://ndlegis.gov/assembly/69-2025/regular/documents/25-8070-03000.pdf",
+      "checked_on": "2026-12-25"
+    },
+    {
       "state": "OR",
       "bill_number": "HB2748",
       "title": "Relating to the use of nursing titles",

@@ -127,6 +127,11 @@ describe("buildStateBills", () => {
     assert.deepStrictEqual(list.states["US-ID"].bills.map((entry) => [entry.basis, entry.session.year_end]), [["hand", 2024], ["bill", 2022]]);
   });
 
+  test("a bill that became law through its companion says so", () => {
+    const [house] = build([bill({ state: "TN", bill_number: "HB0849", status: 4, last_action: "Comp. became Pub. Ch. 781" })]).states["US-TN"].bills;
+    assert.strictEqual(house.label, "Enacted 2026, through its companion bill");
+  });
+
   test("federal bills are not listed, and only a bill that denies has a scope", () => {
     const list = build([bill({ bill_id: 1, state: "US" }), bill({ bill_id: 2, kind: "FUNCTIONAL", scope: "ALL_LAW" })]);
     assert.deepStrictEqual(Object.keys(list.states), ["US-CA"]);

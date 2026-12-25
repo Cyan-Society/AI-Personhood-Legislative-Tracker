@@ -42,8 +42,18 @@ function kindFromCategory(category) {
   return null;
 }
 
+// Sessions that ended while LegiScan still shows them as open, by LegiScan's session id. A
+// bill left over from one is dead, though LegiScan calls it introduced. An entry can go once
+// the session's last year is past, because the year then decides.
+const ENDED_SESSIONS = {
+  // Alaska, 34th Legislature: both houses adjourned sine die on May 20, 2026.
+  // https://www.akleg.gov/pdf/34/J/H2026-05-20.PDF (page 3003) and S2026-05-20.PDF
+  2171: "2026-05-20"
+};
+
 function sessionEnded(session, currentYear) {
   if (!session) return false;
+  if (Object.hasOwn(ENDED_SESSIONS, String(session.session_id))) return true;
   if (Number(session.sine_die) === 1 || Number(session.prior) === 1) return true;
   const yearEnd = Number(session.year_end);
   return Number.isFinite(yearEnd) && yearEnd > 0 && yearEnd < currentYear;

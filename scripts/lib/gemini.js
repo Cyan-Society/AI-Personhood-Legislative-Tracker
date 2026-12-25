@@ -10,9 +10,9 @@ const { findEvidence, EXCERPT_GAP } = require("./bill-text");
 
 // What the classifier is given and asked. 1: title and description only. 2: the bill's
 // text when it can be read, an evidence quote, and a "cannot tell" answer. 3: the category
-// PRO_PERSONHOOD and the scope of a bill that denies. The run report records it; a run
-// that finds another number in the published report reviews every bill once. Raise it
-// whenever the prompt's input or the answer format changes.
+// PRO_PERSONHOOD, the scope of a bill that denies, and existing law that a bill reprints.
+// The run report records it; a run that finds another number in the published report
+// reviews every bill once. Raise it whenever the prompt's input or the answer format changes.
 const CLASSIFIER_INPUT_VERSION = 3;
 
 const TEXT_START = "<<<BILL TEXT";
@@ -72,6 +72,7 @@ function buildClassificationPrompt(bill, material = TITLE_ONLY) {
     "Ignore biological/abortion personhood bills.",
     "",
     ...materialLines(material),
+    "Judge the bill by what it changes. A bill that amends one item of a section often reprints the whole section, and plain text loses the underlining that marks new words. In a bill whose title and purpose concern something else, a provision about artificial intelligence that stands among reprinted definitions is existing law, and does not make the bill relevant, unless the text shows that the bill adds it. One sign is renumbering: \"10.17.\" is an old item 10 that becomes 17, while a plain \"7.\" between \"4.6.\" and \"5.8.\" is a new item. If you cannot tell whether such a provision is new, set cannot_tell to true.",
     "Judge only from the supplied material. Do not use what you know or assume about this bill from anywhere else, and do not infer a provision that the supplied material does not state.",
     "Set cannot_tell to true, and relevant to false, when the supplied material does not let you decide whether the bill is relevant or which kind of bill it is.",
     `When relevant is true, evidence must be a short quote (40 words at most) that states the provision, copied word for word from one continuous passage of the supplied ${quoteSource}. Do not paraphrase, correct or shorten it. When relevant is false, evidence is an empty string.`,

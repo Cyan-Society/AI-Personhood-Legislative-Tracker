@@ -123,7 +123,7 @@ Each item in `applied_updates` also carries `judged_from`, `excerpt` and `eviden
 
 ### When the model's input changes
 
-`CLASSIFIER_INPUT_VERSION` in `scripts/lib/gemini.js` numbers what the model is given and asked. `1` was the title and description; `2` was the bill text, the quote and "cannot tell"; `3` adds the category `PRO_PERSONHOOD` and `scope` (see "Every bill for each state"). Every run writes the number to `data/run-report.json` as `classifier_input`.
+`CLASSIFIER_INPUT_VERSION` in `scripts/lib/gemini.js` numbers what the model is given and asked. `1` was the title and description; `2` was the bill text, the quote and "cannot tell"; `3` adds the category `PRO_PERSONHOOD` and `scope` (see "Every bill for each state"), and tells the model that existing law a bill reprints is not what the bill does. A bill that amends one definition often prints the whole list, and plain text loses the underlining that marks the new words. Every run writes the number to `data/run-report.json` as `classifier_input`.
 
 When a run finds another number in the published report, or none, it reviews everything once, as it does after a model change: every bill the search returns and every tracked bill goes to the model. The report records `classifier_input_changed: true`. The usual checks decide whether that run publishes, and while it is held, each day's run reviews everything again.
 
@@ -177,6 +177,8 @@ LegiScan's own record decides the stage; Gemini's guess about the stage is ignor
 | Status 3, enrolled (awaiting signature) | Pending legislation | no map effect |
 | Anything else | Pending legislation | no map effect |
 
+LegiScan can be months late in marking a session as adjourned. `ENDED_SESSIONS` in `scripts/lib/bill-status.js` lists the sessions known to be over, each with the state's own record of it.
+
 A pro-personhood bill has no map effect at any stage, because the map has no category for it. It is listed for its state in `data/state-bills.json`.
 
 A state can move down: when its only pending bill dies, it shows a failed attempt (or its 2025 report entry).
@@ -191,7 +193,7 @@ The map shows one entry a state, so a newer bill can be hidden behind a law. `da
 | Field | Meaning |
 | --- | --- |
 | `number`, `bill_number` | The number as people write it (`HB 249`), and as LegiScan or the state stores it |
-| `stage`, `label` | `PASSED`, `PENDING` or `FAILED`, and the words for it (`Enacted 2024`). A bill that runs out of time fails in the year its session ends |
+| `stage`, `label` | `PASSED`, `PENDING` or `FAILED`, and the words for it (`Enacted 2024`). A bill that runs out of time fails in the year its session ends. A Tennessee bill that became law through its companion says so |
 | `direction` | `DENIES`: denies AI legal personhood, or excludes AI from a legal definition of "person". `PROTECTS`: recognizes legal personhood in AI, or gives AI legal protections in AI's own right. `NEITHER`: regulates AI, or keeps a role for humans, without deciding AI's legal status |
 | `scope` | For a bill that denies: `ALL_LAW` when it covers the state's law in general, `SOME_LAWS` when it covers only the laws it names. `null` when it is not known, and for every other bill |
 | `law` | Where a hand-kept law sits in the state's code |
