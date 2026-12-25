@@ -200,7 +200,7 @@ The map shows one entry a state, so a newer bill can be hidden behind a law. `da
 | `state_link`, `text_link`, `legiscan_link` | The bill's page and text on the state's site, and its page on LegiScan |
 | `basis` | `bill` for a tracked bill, `hand` for a hand-kept one |
 
-`direction` follows from the bill's kind in `relevant-bills.json`: `ANTI_PERSONHOOD`, `PRO_PERSONHOOD` or `FUNCTIONAL`. The model also decides `scope`.
+`direction` follows from the bill's kind in `relevant-bills.json`: `ANTI_PERSONHOOD`, `PRO_PERSONHOOD` or `FUNCTIONAL`. The model also decides `scope`. A bill that only groups AI with corporations, or treats both differently from natural persons, does not deny AI personhood, and the model is told so: a corporation is a legal person.
 
 `counts` and `states_with` hold the totals and the lists of states a sentence needs, so that no page carries typed numbers. In `states_with`, a state's `scope` is `SOME_LAWS` only when every matching bill covers only some laws.
 

@@ -79,6 +79,7 @@ function buildClassificationPrompt(bill, material = TITLE_ONLY) {
     "",
     "The category records what kind of bill this is. ENACTED_ANTI_PERSONHOOD, PENDING_LEGISLATION and FAILED_ATTEMPTS all mean a bill that denies or limits AI personhood; any of the three is fine, because the bill's stage is taken from LegiScan, not from you.",
     "PRO_PERSONHOOD means a bill that recognizes AI as a person, or gives an AI system rights or protections for its own sake, such as making it a crime to act against an AI system's refusal. A bill that protects people from AI is not PRO_PERSONHOOD.",
+    "A bill that only groups AI with corporations or other artificial entities, or lets the law treat them differently from natural persons, does not deny or limit AI personhood: corporations are legal persons. If such a bill is relevant, its category is FUNCTIONAL_REGULATION.",
     "The scope says how much law a bill that denies or limits AI personhood covers. ALL_LAW: it denies AI legal personhood, or excludes AI from the meaning of person, for the state's law in general. SOME_LAWS: it does so only for the particular laws, chapters or proceedings it names. For every other bill the scope is NONE.",
     "",
     "The summary says what the bill does, in the style of a legislative digest: start with a present-tense verb (for example \"Provides that artificial intelligence systems cannot be granted legal personhood.\").",
