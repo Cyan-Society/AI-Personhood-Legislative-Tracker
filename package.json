@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "Automation and data export utilities for the AI Personhood Legislative Tracker",
   "type": "commonjs",
+  "license": "MIT",
   "scripts": {
     "migrate": "node scripts/apply-migrations.js",
     "backfill:litesql": "node scripts/backfill-litesql.js",
