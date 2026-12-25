@@ -84,6 +84,7 @@ function buildClassificationPrompt(bill, material = TITLE_ONLY) {
     "",
     "The summary says what the bill does, in the style of a legislative digest: start with a present-tense verb (for example \"Provides that artificial intelligence systems cannot be granted legal personhood.\").",
     "The summary must describe only what the supplied material states.",
+    "In the summary, name AI each time you refer to AI: never write \"it\", \"they\" or \"them\" for AI (for example \"bars AI from owning property\", not \"bars it from owning property\").",
     "Do not repeat the state or bill number. Do not say whether the bill is active, pending, introduced, passed, signed, enacted, vetoed, failed or dead; the tracker adds the stage itself.",
     "",
     `Bill data: ${JSON.stringify({

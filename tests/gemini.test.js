@@ -63,6 +63,7 @@ const STANDING_RULES = [
   "The category records what kind of bill this is. ENACTED_ANTI_PERSONHOOD, PENDING_LEGISLATION and FAILED_ATTEMPTS all mean a bill that denies or limits AI personhood; any of the three is fine, because the bill's stage is taken from LegiScan, not from you.",
   "A bill that only groups AI with corporations or other artificial entities, or lets the law treat them differently from natural persons, does not deny or limit AI personhood: corporations are legal persons. If such a bill is relevant, its category is FUNCTIONAL_REGULATION.",
   "The summary says what the bill does, in the style of a legislative digest: start with a present-tense verb (for example \"Provides that artificial intelligence systems cannot be granted legal personhood.\").",
+  "In the summary, name AI each time you refer to AI: never write \"it\", \"they\" or \"them\" for AI (for example \"bars AI from owning property\", not \"bars it from owning property\").",
   "Do not repeat the state or bill number. Do not say whether the bill is active, pending, introduced, passed, signed, enacted, vetoed, failed or dead; the tracker adds the stage itself."
 ];
 

@@ -202,6 +202,8 @@ The map shows one entry a state, so a newer bill can be hidden behind a law. `da
 
 `direction` follows from the bill's kind in `relevant-bills.json`: `ANTI_PERSONHOOD`, `PRO_PERSONHOOD` or `FUNCTIONAL`. The model also decides `scope`. A bill that only groups AI with corporations, or treats both differently from natural persons, does not deny AI personhood, and the model is told so: a corporation is a legal person.
 
+A summary names AI each time and never calls AI "it", "they" or "them". The model is told so.
+
 `counts` and `states_with` hold the totals and the lists of states a sentence needs, so that no page carries typed numbers. In `states_with`, a state's `scope` is `SOME_LAWS` only when every matching bill covers only some laws.
 
 After correcting `data/hand-kept-bills.json`, run `node scripts/build-state-bills.js` to rebuild the list from the published data, with no LegiScan or Gemini calls. To add a law that changes what the map shows, correct `data/baseline-2025-report.json` as well: a run in which the list and the map disagree is held.
