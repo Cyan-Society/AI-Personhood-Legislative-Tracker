@@ -1,6 +1,6 @@
 {
-  "last_run": "2026-12-25T04:47:22.075Z",
-  "query": "( ( (\"artificial intelligence\" OR AI OR \"AI system\" OR \"AI systems\" OR \"AI agent\" OR \"autonomous agent\" OR \"autonomous system\") AND (personhood OR \"legal person\" OR \"legal persons\" OR \"legal personhood\" OR \"legal personality\" OR \"electronic person\" OR \"digital person\" OR \"juridical person\" OR \"juristic person\") ) OR ( (nonhuman OR \"non-human\" OR \"non human\" OR \"nonhuman entity\" OR \"non-human entity\" OR \"non human entity\") AND (title OR titles OR \"professional title\" OR license OR licensed OR licensure OR registered OR certified OR credentialed OR nurse OR nursing OR physician) ) ) AND NOT ( unborn OR fetus OR foetus OR embryo OR zygote OR preborn OR \"pre-born\" OR \"in utero\" OR pregnancy OR conception OR fertilization OR fertilisation OR \"assisted reproductive\" OR \"assisted reproduction\" OR abortion OR miscarriage )",
+  "last_run": "2026-12-25T04:56:54.258Z",
+  "query": "( ( (\"artificial intelligence\" OR AI OR \"AI system\" OR \"AI systems\" OR \"AI agent\" OR \"autonomous agent\" OR \"autonomous system\") AND (personhood OR \"legal person\" OR \"legal persons\" OR \"legal personhood\" OR \"legal personality\" OR \"electronic person\" OR \"digital person\" OR \"juridical person\" OR \"juristic person\") ) OR ( \"artificial intelligence\" AND (\"inanimate object\" OR \"inanimate objects\" OR \"environmental element\" OR \"environmental elements\" OR \"person does not include\") ) OR ( (nonhuman OR \"non-human\" OR \"non human\" OR \"nonhuman entity\" OR \"non-human entity\" OR \"non human entity\") AND (title OR titles OR \"professional title\" OR license OR licensed OR licensure OR registered OR certified OR credentialed OR nurse OR nursing OR physician) ) ) AND NOT ( unborn OR fetus OR foetus OR embryo OR zygote OR preborn OR \"pre-born\" OR \"in utero\" OR pregnancy OR conception OR fertilization OR fertilisation OR \"assisted reproductive\" OR \"assisted reproduction\" OR abortion OR miscarriage )",
   "year": "2",
   "bills": {
     "1897003": {
@@ -12,7 +12,7 @@
       "last_action": "Effective date 7/27/2025.",
       "last_action_date": "2025-04-22",
       "url": "https://legiscan.com/WA/bill/SB5065/2025",
-      "relevance": 5
+      "relevance": 4
     },
     "1898794": {
       "bill_id": 1898794,
@@ -25,6 +25,17 @@
       "url": "https://legiscan.com/NY/bill/S00252/2025",
       "relevance": 4
     },
+    "1898936": {
+      "bill_id": 1898936,
+      "change_hash": "0518040baa4901f4006c9ae35685ee3a",
+      "state": "ND",
+      "bill_number": "HB1031",
+      "title": "Technical corrections and improper, inaccurate, redundant, missing, or obsolete references; and to provide an effective date.",
+      "last_action": "Filed with Secretary Of State 03/14",
+      "last_action_date": "2025-03-19",
+      "url": "https://legiscan.com/ND/bill/HB1031/2025",
+      "relevance": 9
+    },
     "1899274": {
       "bill_id": 1899274,
       "change_hash": "a26eaeb97acea774e6942e21fe437000",
@@ -35,6 +46,17 @@
       "last_action_date": "2025-03-27",
       "url": "https://legiscan.com/ND/bill/SB2064/2025",
       "relevance": 3
+    },
+    "1899315": {
+      "bill_id": 1899315,
+      "change_hash": "4742658eed4ae66c7321c03883053bbd",
+      "state": "ND",
+      "bill_number": "HB1064",
+      "title": "The authorization of a postsecondary educational institution not operating in this state.",
+      "last_action": "Filed with Secretary Of State 04/11",
+      "last_action_date": "2025-04-14",
+      "url": "https://legiscan.com/ND/bill/HB1064/2025",
+      "relevance": 10
     },
     "1900469": {
       "bill_id": 1900469,
@@ -56,7 +78,7 @@
       "last_action": "House Committee Amendment No. 1 Rule 19(c) / Re-referred to Rules Committee",
       "last_action_date": "2025-03-21",
       "url": "https://legiscan.com/IL/bill/HB0077/2025",
-      "relevance": 5
+      "relevance": 4
     },
     "1908416": {
       "bill_id": 1908416,
@@ -89,7 +111,7 @@
       "last_action": "REFERRED TO LOCAL GOVERNMENT",
       "last_action_date": "2026-01-07",
       "url": "https://legiscan.com/NY/bill/S01575/2025",
-      "relevance": 6
+      "relevance": 5
     },
     "1917366": {
       "bill_id": 1917366,
@@ -122,7 +144,7 @@
       "last_action": "Indefinitely postponed",
       "last_action_date": "2026-04-17",
       "url": "https://legiscan.com/NE/bill/LB316/2025",
-      "relevance": 10
+      "relevance": 9
     },
     "1928202": {
       "bill_id": 1928202,
@@ -133,7 +155,18 @@
       "last_action": "Indefinitely postponed",
       "last_action_date": "2026-04-17",
       "url": "https://legiscan.com/NE/bill/LB431/2025",
-      "relevance": 9
+      "relevance": 8
+    },
+    "1930747": {
+      "bill_id": 1930747,
+      "change_hash": "def2a2c6ef3040bf59c651f68dce5d82",
+      "state": "ND",
+      "bill_number": "HB1613",
+      "title": "Law enforcement use of a robot.",
+      "last_action": "Filed with Secretary Of State 04/28",
+      "last_action_date": "2025-04-30",
+      "url": "https://legiscan.com/ND/bill/HB1613/2025",
+      "relevance": 7
     },
     "1940368": {
       "bill_id": 1940368,
@@ -144,7 +177,7 @@
       "last_action": "Public Act . . . . . . . . . 104-0618",
       "last_action_date": "2026-07-24",
       "url": "https://legiscan.com/IL/bill/SB0712/2025",
-      "relevance": 8
+      "relevance": 7
     },
     "1940373": {
       "bill_id": 1940373,
@@ -155,7 +188,7 @@
       "last_action": "Referred to Assignments",
       "last_action_date": "2025-01-24",
       "url": "https://legiscan.com/IL/bill/SB1192/2025",
-      "relevance": 5
+      "relevance": 4
     },
     "1940804": {
       "bill_id": 1940804,
@@ -188,7 +221,7 @@
       "last_action": "Referred to Committee on Judiciary",
       "last_action_date": "2025-01-28",
       "url": "https://legiscan.com/SC/bill/H3796/2025",
-      "relevance": 14
+      "relevance": 20
     },
     "1945795": {
       "bill_id": 1945795,
@@ -232,7 +265,7 @@
       "last_action": "By resolution, returned to House Rules Committee for third reading.",
       "last_action_date": "2026-03-12",
       "url": "https://legiscan.com/WA/bill/HB1833/2025",
-      "relevance": 7
+      "relevance": 6
     },
     "1958673": {
       "bill_id": 1958673,
@@ -243,7 +276,7 @@
       "last_action": "Subcommittee Meeting: 02/24/2025 12:00PM RM 103 (Cancelled).",
       "last_action_date": "2025-02-19",
       "url": "https://legiscan.com/IA/bill/HF227/2025",
-      "relevance": 4
+      "relevance": 3
     },
     "1959654": {
       "bill_id": 1959654,
@@ -309,7 +342,7 @@
       "last_action": "Executive session scheduled, but no action was taken in the House Committee on Agriculture & Natural Resources at 8:00 AM.",
       "last_action_date": "2026-01-14",
       "url": "https://legiscan.com/WA/bill/HB1976/2025",
-      "relevance": 3
+      "relevance": 2
     },
     "1970488": {
       "bill_id": 1970488,
@@ -320,7 +353,7 @@
       "last_action": "Referred to the House Committee on Energy and Commerce.",
       "last_action_date": "2025-02-13",
       "url": "https://legiscan.com/US/bill/HB1291/2025",
-      "relevance": 3
+      "relevance": 2
     },
     "1975751": {
       "bill_id": 1975751,
@@ -331,7 +364,7 @@
       "last_action": "Referred to Health and Human Services",
       "last_action_date": "2025-02-20",
       "url": "https://legiscan.com/MN/bill/SF1686/2025",
-      "relevance": 14
+      "relevance": 13
     },
     "1976479": {
       "bill_id": 1976479,
@@ -353,7 +386,7 @@
       "last_action": "Referred to Game & Fisheries",
       "last_action_date": "2025-02-21",
       "url": "https://legiscan.com/PA/bill/HB692/2025",
-      "relevance": 3
+      "relevance": 2
     },
     "1980786": {
       "bill_id": 1980786,
@@ -375,7 +408,7 @@
       "last_action": "Committee report approving bill, renumbered as HF 869.",
       "last_action_date": "2025-03-07",
       "url": "https://legiscan.com/IA/bill/HSB245/2025",
-      "relevance": 4
+      "relevance": 3
     },
     "1985707": {
       "bill_id": 1985707,
@@ -386,7 +419,7 @@
       "last_action": "By resolution, reintroduced and retained in present status.",
       "last_action_date": "2026-01-12",
       "url": "https://legiscan.com/WA/bill/HB2029/2025",
-      "relevance": 12
+      "relevance": 18
     },
     "1986509": {
       "bill_id": 1986509,
@@ -441,7 +474,7 @@
       "last_action": "Placed on calendar under unfinished business. S.J. 758.",
       "last_action_date": "2025-04-10",
       "url": "https://legiscan.com/IA/bill/HF869/2025",
-      "relevance": 4
+      "relevance": 3
     },
     "1997466": {
       "bill_id": 1997466,
@@ -452,7 +485,7 @@
       "last_action": "Accompanied a study order (under JR10), see S2886",
       "last_action_date": "2025-12-18",
       "url": "https://legiscan.com/MA/bill/S1167/2025",
-      "relevance": 4
+      "relevance": 3
     },
     "1997750": {
       "bill_id": 1997750,
@@ -496,7 +529,7 @@
       "last_action": "Accompanied a study order, see H5281 (under House Rule 27)",
       "last_action_date": "2026-03-26",
       "url": "https://legiscan.com/MA/bill/H1948/2025",
-      "relevance": 4
+      "relevance": 3
     },
     "2004042": {
       "bill_id": 2004042,
@@ -518,7 +551,7 @@
       "last_action": "Motion to recall and re-refer, motion prevailed Health Finance and Policy",
       "last_action_date": "2025-03-20",
       "url": "https://legiscan.com/MN/bill/HF2292/2025",
-      "relevance": 14
+      "relevance": 13
     },
     "2008957": {
       "bill_id": 2008957,
@@ -552,17 +585,6 @@
       "last_action_date": "2025-03-24",
       "url": "https://legiscan.com/MN/bill/HF2733/2025",
       "relevance": 3
-    },
-    "2014322": {
-      "bill_id": 2014322,
-      "change_hash": "9e457db04c352ada2505ad1de3bc46e1",
-      "state": "NC",
-      "bill_number": "S624",
-      "title": "AI Chatbots - Licensing/Safety/Privacy",
-      "last_action": "Ref To Com On Rules and Operations of the Senate",
-      "last_action_date": "2025-03-26",
-      "url": "https://legiscan.com/NC/bill/S624/2025",
-      "relevance": 6
     },
     "2017018": {
       "bill_id": 2017018,
@@ -606,7 +628,7 @@
       "last_action": "Referred to the House Committee on Agriculture.",
       "last_action_date": "2025-04-21",
       "url": "https://legiscan.com/US/bill/HB2976/2025",
-      "relevance": 3
+      "relevance": 2
     },
     "2028788": {
       "bill_id": 2028788,
@@ -716,7 +738,7 @@
       "last_action": "Referred to committee: Agriculture",
       "last_action_date": "2025-09-15",
       "url": "https://legiscan.com/OH/bill/HB406/2025",
-      "relevance": 6
+      "relevance": 5
     },
     "2041757": {
       "bill_id": 2041757,
@@ -749,7 +771,7 @@
       "last_action": "Referred to committee: Insurance",
       "last_action_date": "2025-10-01",
       "url": "https://legiscan.com/OH/bill/HB453/2025",
-      "relevance": 11
+      "relevance": 10
     },
     "2044900": {
       "bill_id": 2044900,
@@ -760,7 +782,7 @@
       "last_action": "Referred to committee: Technology and Innovation",
       "last_action_date": "2025-10-01",
       "url": "https://legiscan.com/OH/bill/HB469/2025",
-      "relevance": 20
+      "relevance": 22
     },
     "2046431": {
       "bill_id": 2046431,
@@ -771,7 +793,7 @@
       "last_action": "Referred to committee: Judiciary",
       "last_action_date": "2025-10-15",
       "url": "https://legiscan.com/OH/bill/SB291/2025",
-      "relevance": 6
+      "relevance": 5
     },
     "2047566": {
       "bill_id": 2047566,
@@ -782,7 +804,7 @@
       "last_action": "Referred to committee: Judiciary",
       "last_action_date": "2025-10-29",
       "url": "https://legiscan.com/OH/bill/HB556/2025",
-      "relevance": 6
+      "relevance": 5
     },
     "2047758": {
       "bill_id": 2047758,
@@ -793,7 +815,7 @@
       "last_action": "Placed on Senate Legislative Calendar under General Orders. Calendar No. 406.",
       "last_action_date": "2026-05-11",
       "url": "https://legiscan.com/US/bill/SB3062/2025",
-      "relevance": 6
+      "relevance": 5
     },
     "2049020": {
       "bill_id": 2049020,
@@ -804,7 +826,7 @@
       "last_action": "Approved by Governor 05/20/2026",
       "last_action_date": "2026-05-29",
       "url": "https://legiscan.com/OK/bill/SB667/2026",
-      "relevance": 9
+      "relevance": 8
     },
     "2051282": {
       "bill_id": 2051282,
@@ -826,7 +848,7 @@
       "last_action": "Placed on Senate Legislative Calendar under General Orders. Calendar No. 538.",
       "last_action_date": "2026-08-04",
       "url": "https://legiscan.com/US/bill/SB3097/2025",
-      "relevance": 4
+      "relevance": 3
     },
     "2052441": {
       "bill_id": 2052441,
@@ -859,7 +881,7 @@
       "last_action": "Placed on Senate Legislative Calendar under General Orders. Calendar No. 693.",
       "last_action_date": "2026-11-09",
       "url": "https://legiscan.com/US/bill/SB3226/2025",
-      "relevance": 4
+      "relevance": 3
     },
     "2054052": {
       "bill_id": 2054052,
@@ -881,7 +903,7 @@
       "last_action": "HCS Reported Do Pass (H) - AYES: 10 NOES: 0 PRESENT: 0",
       "last_action_date": "2026-02-26",
       "url": "https://legiscan.com/MO/bill/HB1769/2026",
-      "relevance": 15
+      "relevance": 14
     },
     "2054890": {
       "bill_id": 2054890,
@@ -903,7 +925,7 @@
       "last_action": "Reported Do Pass (H) - AYES: 9 NOES: 0 PRESENT: 0",
       "last_action_date": "2026-03-30",
       "url": "https://legiscan.com/MO/bill/HB1746/2026",
-      "relevance": 15
+      "relevance": 14
     },
     "2055100": {
       "bill_id": 2055100,
@@ -936,7 +958,7 @@
       "last_action": "Hearing Conducted S General Laws Committee",
       "last_action_date": "2026-03-04",
       "url": "https://legiscan.com/MO/bill/SB859/2026",
-      "relevance": 19
+      "relevance": 18
     },
     "2055528": {
       "bill_id": 2055528,
@@ -947,7 +969,7 @@
       "last_action": "Formal Calendar S Bills for Perfection",
       "last_action_date": "2026-03-19",
       "url": "https://legiscan.com/MO/bill/SB1012/2026",
-      "relevance": 21
+      "relevance": 20
     },
     "2055962": {
       "bill_id": 2055962,
@@ -958,18 +980,7 @@
       "last_action": "Read twice and referred to the Committee on Commerce, Science, and Transportation.",
       "last_action_date": "2025-12-01",
       "url": "https://legiscan.com/US/bill/SB3292/2025",
-      "relevance": 4
-    },
-    "2057679": {
-      "bill_id": 2057679,
-      "change_hash": "ad7ffb3ad744fb902abbea776d9d7666",
-      "state": "MO",
-      "bill_number": "HB2286",
-      "title": "Prohibits governmental entities from granting legal personhood to a variety of objects",
-      "last_action": "Referred: Emerging Issues(H)",
-      "last_action_date": "2026-05-15",
-      "url": "https://legiscan.com/MO/bill/HB2286/2026",
-      "relevance": 11
+      "relevance": 3
     },
     "2057879": {
       "bill_id": 2057879,
@@ -980,7 +991,7 @@
       "last_action": "Referred to the House Committee on Armed Services.",
       "last_action_date": "2025-12-09",
       "url": "https://legiscan.com/US/bill/HB6514/2025",
-      "relevance": 3
+      "relevance": 2
     },
     "2058640": {
       "bill_id": 2058640,
@@ -1002,7 +1013,7 @@
       "last_action": "Read twice and referred to the Committee on Health, Education, Labor, and Pensions.",
       "last_action_date": "2025-12-15",
       "url": "https://legiscan.com/US/bill/SB3474/2025",
-      "relevance": 8
+      "relevance": 7
     },
     "2059065": {
       "bill_id": 2059065,
@@ -1013,6 +1024,17 @@
       "last_action": "Referred to the House Committee on Oversight and Government Reform.",
       "last_action_date": "2025-12-15",
       "url": "https://legiscan.com/US/bill/HB6723/2025",
+      "relevance": 3
+    },
+    "2059113": {
+      "bill_id": 2059113,
+      "change_hash": "05bcbe166dfee36eb67607e9316a4220",
+      "state": "WA",
+      "bill_number": "HB2157",
+      "title": "Regulating high-risk artificial intelligence system development, deployment, and use.",
+      "last_action": "House Rules \"X\" file.",
+      "last_action_date": "2026-02-19",
+      "url": "https://legiscan.com/WA/bill/HB2157/2025",
       "relevance": 4
     },
     "2059115": {
@@ -1024,7 +1046,7 @@
       "last_action": "Effective date 6/11/2026*.",
       "last_action_date": "2026-03-09",
       "url": "https://legiscan.com/WA/bill/HB2155/2025",
-      "relevance": 12
+      "relevance": 11
     },
     "2059294": {
       "bill_id": 2059294,
@@ -1035,7 +1057,7 @@
       "last_action": "By resolution, returned to Senate Rules Committee for third reading.",
       "last_action_date": "2026-03-12",
       "url": "https://legiscan.com/WA/bill/SB5904/2025",
-      "relevance": 12
+      "relevance": 11
     },
     "2059333": {
       "bill_id": 2059333,
@@ -1070,6 +1092,17 @@
       "url": "https://legiscan.com/IL/bill/HB4255/2025",
       "relevance": 4
     },
+    "2060739": {
+      "bill_id": 2060739,
+      "change_hash": "3d756fc8cec10108c9e1310d45283551",
+      "state": "UT",
+      "bill_number": "SB0038",
+      "title": "Consumer Protection Modifications",
+      "last_action": "Governor Signed in Lieutenant Governor's office for filing",
+      "last_action_date": "2026-03-17",
+      "url": "https://legiscan.com/UT/bill/SB0038/2026",
+      "relevance": 3
+    },
     "2061242": {
       "bill_id": 2061242,
       "change_hash": "fb358e26462bc72db3a96afadbbfd535",
@@ -1079,7 +1112,7 @@
       "last_action": "Second Read and Referred S General Laws Committee",
       "last_action_date": "2026-02-05",
       "url": "https://legiscan.com/MO/bill/SB1474/2026",
-      "relevance": 19
+      "relevance": 18
     },
     "2064572": {
       "bill_id": 2064572,
@@ -1112,7 +1145,7 @@
       "last_action": "Governor Signed in Lieutenant Governor's office for filing",
       "last_action_date": "2026-03-23",
       "url": "https://legiscan.com/UT/bill/SB0072/2026",
-      "relevance": 6
+      "relevance": 5
     },
     "2066068": {
       "bill_id": 2066068,
@@ -1134,7 +1167,7 @@
       "last_action": "to Small Business & Information Technology (H)",
       "last_action_date": "2026-01-13",
       "url": "https://legiscan.com/KY/bill/HB33/2026",
-      "relevance": 4
+      "relevance": 3
     },
     "2066390": {
       "bill_id": 2066390,
@@ -1145,7 +1178,7 @@
       "last_action": "Died in Appropriations Committee on Transportation, Tourism, and Economic Development",
       "last_action_date": "2026-03-13",
       "url": "https://legiscan.com/FL/bill/S1274/2026",
-      "relevance": 8
+      "relevance": 7
     },
     "2066854": {
       "bill_id": 2066854,
@@ -1189,7 +1222,7 @@
       "last_action": "delivered to Secretary of State (Acts Ch. 175)",
       "last_action_date": "2026-04-14",
       "url": "https://legiscan.com/KY/bill/HB139/2026",
-      "relevance": 4
+      "relevance": 3
     },
     "2068382": {
       "bill_id": 2068382,
@@ -1200,7 +1233,7 @@
       "last_action": "Signed by Governor",
       "last_action_date": "2026-04-23",
       "url": "https://legiscan.com/DE/bill/HB191/2025",
-      "relevance": 13
+      "relevance": 12
     },
     "2068702": {
       "bill_id": 2068702,
@@ -1211,7 +1244,7 @@
       "last_action": "Approved by Governor on March 3, 2026",
       "last_action_date": "2026-03-03",
       "url": "https://legiscan.com/NE/bill/LB877/2025",
-      "relevance": 9
+      "relevance": 8
     },
     "2069768": {
       "bill_id": 2069768,
@@ -1222,7 +1255,7 @@
       "last_action": "Senate/ filed in Senate file for bills not passed",
       "last_action_date": "2026-03-06",
       "url": "https://legiscan.com/UT/bill/SB0114/2026",
-      "relevance": 3
+      "relevance": 2
     },
     "2069839": {
       "bill_id": 2069839,
@@ -1255,7 +1288,7 @@
       "last_action": "Hearing 3/25 at 1:00 p.m.",
       "last_action_date": "2026-03-20",
       "url": "https://legiscan.com/MD/bill/HB53/2026",
-      "relevance": 4
+      "relevance": 3
     },
     "2071266": {
       "bill_id": 2071266,
@@ -1266,7 +1299,7 @@
       "last_action": "Died On Calendar",
       "last_action_date": "2026-03-26",
       "url": "https://legiscan.com/MS/bill/HB417/2026",
-      "relevance": 3
+      "relevance": 2
     },
     "2072162": {
       "bill_id": 2072162,
@@ -1288,7 +1321,18 @@
       "last_action": "Enacted",
       "last_action_date": "2026-03-03",
       "url": "https://legiscan.com/AL/bill/SB113/2026",
-      "relevance": 8
+      "relevance": 7
+    },
+    "2073579": {
+      "bill_id": 2073579,
+      "change_hash": "53467bd8a6170f349370219ed143d739",
+      "state": "WA",
+      "bill_number": "SB6120",
+      "title": "Regulating high-risk artificial intelligence system development, deployment, and use.",
+      "last_action": "First reading, referred to Environment, Energy & Technology.",
+      "last_action_date": "2026-01-14",
+      "url": "https://legiscan.com/WA/bill/SB6120/2025",
+      "relevance": 4
     },
     "2074765": {
       "bill_id": 2074765,
@@ -1321,7 +1365,7 @@
       "last_action": "Continued to next session in Agriculture, Conservation and Natural Resources (13-Y 1-N)",
       "last_action_date": "2026-02-03",
       "url": "https://legiscan.com/VA/bill/SB266/2026",
-      "relevance": 6
+      "relevance": 5
     },
     "2077902": {
       "bill_id": 2077902,
@@ -1343,7 +1387,7 @@
       "last_action": "Died In Committee",
       "last_action_date": "2026-02-03",
       "url": "https://legiscan.com/MS/bill/SB2220/2026",
-      "relevance": 7
+      "relevance": 6
     },
     "2080145": {
       "bill_id": 2080145,
@@ -1354,7 +1398,7 @@
       "last_action": "Placed on General Order",
       "last_action_date": "2026-04-21",
       "url": "https://legiscan.com/OK/bill/HB3546/2026",
-      "relevance": 10
+      "relevance": 20
     },
     "2080171": {
       "bill_id": 2080171,
@@ -1376,7 +1420,7 @@
       "last_action": "Referred to Public Health",
       "last_action_date": "2026-02-03",
       "url": "https://legiscan.com/OK/bill/HB3762/2026",
-      "relevance": 9
+      "relevance": 8
     },
     "2082062": {
       "bill_id": 2082062,
@@ -1398,7 +1442,18 @@
       "last_action": "Tabled",
       "last_action_date": "2026-02-10",
       "url": "https://legiscan.com/MS/bill/HB865/2026",
-      "relevance": 7
+      "relevance": 6
+    },
+    "2084294": {
+      "bill_id": 2084294,
+      "change_hash": "34874bad0387f32af85324f9545d1061",
+      "state": "AK",
+      "bill_number": "HB251",
+      "title": "Definitions Of Person/life",
+      "last_action": "REFERRED TO HEALTH & SOCIAL SERVICES",
+      "last_action_date": "2026-01-20",
+      "url": "https://legiscan.com/AK/bill/HB251/2025",
+      "relevance": 11
     },
     "2084367": {
       "bill_id": 2084367,
@@ -1442,7 +1497,7 @@
       "last_action": "Died In Committee",
       "last_action_date": "2026-02-03",
       "url": "https://legiscan.com/MS/bill/SB2540/2026",
-      "relevance": 7
+      "relevance": 6
     },
     "2088431": {
       "bill_id": 2088431,
@@ -1453,7 +1508,7 @@
       "last_action": "Read 1st time & referred to Committee on Judiciary",
       "last_action_date": "2026-01-21",
       "url": "https://legiscan.com/VT/bill/S0284/2025",
-      "relevance": 5
+      "relevance": 4
     },
     "2088862": {
       "bill_id": 2088862,
@@ -1464,7 +1519,7 @@
       "last_action": "Indefinitely postponed",
       "last_action_date": "2026-04-17",
       "url": "https://legiscan.com/NE/bill/LB1257/2025",
-      "relevance": 8
+      "relevance": 7
     },
     "2088960": {
       "bill_id": 2088960,
@@ -1486,7 +1541,7 @@
       "last_action": "Public hearing in the Senate Committee on Ways & Means at 1:30 PM.",
       "last_action_date": "2026-02-06",
       "url": "https://legiscan.com/WA/bill/SB6284/2025",
-      "relevance": 6
+      "relevance": 10
     },
     "2092391": {
       "bill_id": 2092391,
@@ -1541,7 +1596,7 @@
       "last_action": "In committee upon adjournment.",
       "last_action_date": "2026-03-06",
       "url": "https://legiscan.com/OR/bill/HB4103/2026",
-      "relevance": 9
+      "relevance": 8
     },
     "2101483": {
       "bill_id": 2101483,
@@ -1574,7 +1629,7 @@
       "last_action": "Failed to pass pursuant to Senate Joint Resolution 1",
       "last_action_date": "2026-03-23",
       "url": "https://legiscan.com/WI/bill/AB959/2025",
-      "relevance": 13
+      "relevance": 16
     },
     "2103859": {
       "bill_id": 2103859,
@@ -1585,7 +1640,7 @@
       "last_action": "Referred to Assignments",
       "last_action_date": "2026-02-02",
       "url": "https://legiscan.com/IL/bill/SB3221/2025",
-      "relevance": 9
+      "relevance": 8
     },
     "2104016": {
       "bill_id": 2104016,
@@ -1640,7 +1695,7 @@
       "last_action": "Senate Referred to Committee on Federal and State Affairs",
       "last_action_date": "2026-02-05",
       "url": "https://legiscan.com/KS/bill/SB484/2025",
-      "relevance": 5
+      "relevance": 4
     },
     "2108005": {
       "bill_id": 2108005,
@@ -1673,7 +1728,7 @@
       "last_action": "Currently Indefinitely Postponed",
       "last_action_date": "2026-04-07",
       "url": "https://legiscan.com/AL/bill/SB263/2026",
-      "relevance": 4
+      "relevance": 3
     },
     "2110416": {
       "bill_id": 2110416,
@@ -1695,7 +1750,7 @@
       "last_action": "Failed to pass pursuant to Senate Joint Resolution 1",
       "last_action_date": "2026-03-23",
       "url": "https://legiscan.com/WI/bill/SB932/2025",
-      "relevance": 10
+      "relevance": 14
     },
     "2110886": {
       "bill_id": 2110886,
@@ -1728,7 +1783,7 @@
       "last_action": "Senate Referred to Committee on Federal and State Affairs",
       "last_action_date": "2026-02-10",
       "url": "https://legiscan.com/KS/bill/SB499/2025",
-      "relevance": 10
+      "relevance": 9
     },
     "2113290": {
       "bill_id": 2113290,
@@ -1739,7 +1794,7 @@
       "last_action": "House Referred to Committee on Federal and State Affairs",
       "last_action_date": "2026-02-10",
       "url": "https://legiscan.com/KS/bill/HB2772/2025",
-      "relevance": 10
+      "relevance": 9
     },
     "2119723": {
       "bill_id": 2119723,
@@ -1750,7 +1805,7 @@
       "last_action": "Chaptered by Secretary of State. Chapter 863, Statutes of 2026.",
       "last_action_date": "2026-09-30",
       "url": "https://legiscan.com/CA/bill/SB1159/2025",
-      "relevance": 16
+      "relevance": 15
     },
     "2119811": {
       "bill_id": 2119811,
@@ -1805,7 +1860,7 @@
       "last_action": "Secretary of State Chapter 111 ",
       "last_action_date": "2026-05-26",
       "url": "https://legiscan.com/MN/bill/HF4138/2025",
-      "relevance": 4
+      "relevance": 3
     },
     "2131803": {
       "bill_id": 2131803,
@@ -1838,7 +1893,7 @@
       "last_action": "Introduction and first reading, referred to Health Finance and Policy",
       "last_action_date": "2026-03-18",
       "url": "https://legiscan.com/MN/bill/HF4458/2025",
-      "relevance": 8
+      "relevance": 7
     },
     "2135710": {
       "bill_id": 2135710,
@@ -1849,7 +1904,7 @@
       "last_action": "Author added Rehrauer",
       "last_action_date": "2026-03-23",
       "url": "https://legiscan.com/MN/bill/HF4452/2025",
-      "relevance": 4
+      "relevance": 3
     },
     "2135778": {
       "bill_id": 2135778,
@@ -1860,7 +1915,7 @@
       "last_action": "Author added Rehrauer",
       "last_action_date": "2026-03-23",
       "url": "https://legiscan.com/MN/bill/HF4423/2025",
-      "relevance": 4
+      "relevance": 3
     },
     "2136598": {
       "bill_id": 2136598,
@@ -1871,7 +1926,7 @@
       "last_action": "Referred to Health and Human Services",
       "last_action_date": "2026-03-23",
       "url": "https://legiscan.com/MN/bill/SF4684/2025",
-      "relevance": 8
+      "relevance": 7
     },
     "2136645": {
       "bill_id": 2136645,
@@ -1882,7 +1937,7 @@
       "last_action": "Referred to Commerce and Consumer Protection",
       "last_action_date": "2026-03-23",
       "url": "https://legiscan.com/MN/bill/SF4674/2025",
-      "relevance": 4
+      "relevance": 3
     },
     "2136885": {
       "bill_id": 2136885,
@@ -1926,7 +1981,7 @@
       "last_action": "Senator Keyeski added as a coauthor",
       "last_action_date": "2026-03-30",
       "url": "https://legiscan.com/WI/bill/SB1182/2025",
-      "relevance": 4
+      "relevance": 3
     },
     "2140523": {
       "bill_id": 2140523,
@@ -1937,7 +1992,7 @@
       "last_action": "print number 10808a",
       "last_action_date": "2026-10-23",
       "url": "https://legiscan.com/NY/bill/A10808/2025",
-      "relevance": 5
+      "relevance": 4
     },
     "2141225": {
       "bill_id": 2141225,
@@ -1948,7 +2003,7 @@
       "last_action": "Author added Kreun",
       "last_action_date": "2026-04-22",
       "url": "https://legiscan.com/MN/bill/SF4997/2025",
-      "relevance": 4
+      "relevance": 3
     },
     "2142343": {
       "bill_id": 2142343,
@@ -1970,7 +2025,7 @@
       "last_action": "PRINT NUMBER 9890A",
       "last_action_date": "2026-10-21",
       "url": "https://legiscan.com/NY/bill/S09890/2025",
-      "relevance": 5
+      "relevance": 4
     },
     "2142657": {
       "bill_id": 2142657,
@@ -1981,7 +2036,7 @@
       "last_action": "Referred to Commerce and Consumer Protection",
       "last_action_date": "2026-04-14",
       "url": "https://legiscan.com/MN/bill/SF5120/2025",
-      "relevance": 3
+      "relevance": 2
     },
     "2143278": {
       "bill_id": 2143278,
@@ -1992,7 +2047,7 @@
       "last_action": "REFERRED TO LABOR & COMMERCE",
       "last_action_date": "2026-04-15",
       "url": "https://legiscan.com/AK/bill/SB283/2025",
-      "relevance": 7
+      "relevance": 6
     },
     "2143280": {
       "bill_id": 2143280,
@@ -2003,7 +2058,7 @@
       "last_action": "Referred to Judiciary",
       "last_action_date": "2026-04-16",
       "url": "https://legiscan.com/PA/bill/HB2387/2025",
-      "relevance": 3
+      "relevance": 2
     },
     "2145584": {
       "bill_id": 2145584,
@@ -2025,7 +2080,7 @@
       "last_action": "Referred to the House Committee on Ways and Means.",
       "last_action_date": "2026-04-23",
       "url": "https://legiscan.com/US/bill/HB8471/2025",
-      "relevance": 4
+      "relevance": 3
     },
     "2146261": {
       "bill_id": 2146261,
@@ -2080,7 +2135,7 @@
       "last_action": "Referred to the Committee on the Judiciary, and in addition to the Committee on Energy and Commerce, for a period to be subsequently determined by the Speaker, in each case for consideration of such provisions as fall within the jurisdiction of the committee concerned.",
       "last_action_date": "2026-04-30",
       "url": "https://legiscan.com/US/bill/HB8623/2025",
-      "relevance": 6
+      "relevance": 5
     },
     "2150984": {
       "bill_id": 2150984,
@@ -2091,7 +2146,7 @@
       "last_action": "Act No. 112 of 2026",
       "last_action_date": "2026-10-22",
       "url": "https://legiscan.com/PA/bill/SB1334/2025",
-      "relevance": 11
+      "relevance": 10
     },
     "2151406": {
       "bill_id": 2151406,
@@ -2102,7 +2157,7 @@
       "last_action": "Ordered to be Reported in the Nature of a Substitute (Amended) by Voice Vote.",
       "last_action_date": "2026-07-21",
       "url": "https://legiscan.com/US/bill/HB8981/2025",
-      "relevance": 3
+      "relevance": 2
     },
     "2151491": {
       "bill_id": 2151491,
@@ -2179,7 +2234,7 @@
       "last_action": "Read twice and referred to the Committee on Commerce, Science, and Transportation.",
       "last_action_date": "2026-09-24",
       "url": "https://legiscan.com/US/bill/SB5557/2025",
-      "relevance": 3
+      "relevance": 2
     },
     "2160740": {
       "bill_id": 2160740,
@@ -2190,7 +2245,7 @@
       "last_action": "Left in Agriculture, Conservation and Natural Resources",
       "last_action_date": "2026-11-17",
       "url": "https://legiscan.com/VA/bill/SB266/2027",
-      "relevance": 6
+      "relevance": 5
     },
     "2160889": {
       "bill_id": 2160889,
@@ -2256,7 +2311,7 @@
       "last_action": "Prefile",
       "last_action_date": "2026-11-25",
       "url": "https://legiscan.com/AZ/bill/SB1005/2027",
-      "relevance": 4
+      "relevance": 3
     },
     "2164718": {
       "bill_id": 2164718,
@@ -2278,7 +2333,7 @@
       "last_action": "Prefiled",
       "last_action_date": "2026-12-01",
       "url": "https://legiscan.com/MO/bill/SB34/2027",
-      "relevance": 8
+      "relevance": 7
     },
     "2164862": {
       "bill_id": 2164862,
@@ -2289,7 +2344,7 @@
       "last_action": "Prefiled",
       "last_action_date": "2026-12-01",
       "url": "https://legiscan.com/MO/bill/SB54/2027",
-      "relevance": 19
+      "relevance": 18
     },
     "2165170": {
       "bill_id": 2165170,
@@ -2300,7 +2355,7 @@
       "last_action": "Prefiled (H)",
       "last_action_date": "2026-12-01",
       "url": "https://legiscan.com/MO/bill/HB126/2027",
-      "relevance": 15
+      "relevance": 14
     },
     "2165515": {
       "bill_id": 2165515,
@@ -2322,7 +2377,7 @@
       "last_action": "Prefiled (H)",
       "last_action_date": "2026-12-01",
       "url": "https://legiscan.com/MO/bill/HB349/2027",
-      "relevance": 15
+      "relevance": 14
     },
     "2165784": {
       "bill_id": 2165784,
@@ -2344,7 +2399,7 @@
       "last_action": "Prefiled (H)",
       "last_action_date": "2026-12-03",
       "url": "https://legiscan.com/MO/bill/HB397/2027",
-      "relevance": 8
+      "relevance": 7
     },
     "2166752": {
       "bill_id": 2166752,
@@ -2366,7 +2421,7 @@
       "last_action": "Prefiled for introduction.",
       "last_action_date": "2026-12-08",
       "url": "https://legiscan.com/WA/bill/HB1018/2027",
-      "relevance": 8
+      "relevance": 7
     },
     "2166939": {
       "bill_id": 2166939,
@@ -2377,7 +2432,7 @@
       "last_action": "Prefiled for introduction.",
       "last_action_date": "2026-12-09",
       "url": "https://legiscan.com/WA/bill/HB1029/2027",
-      "relevance": 10
+      "relevance": 9
     },
     "2166976": {
       "bill_id": 2166976,
@@ -2388,7 +2443,7 @@
       "last_action": "Prefiled for introduction.",
       "last_action_date": "2026-12-09",
       "url": "https://legiscan.com/WA/bill/SB5059/2027",
-      "relevance": 4
+      "relevance": 3
     },
     "2167334": {
       "bill_id": 2167334,
@@ -2399,7 +2454,7 @@
       "last_action": "LFA/ bill sent to agencies for fiscal input for SB0059 in Legislative Fiscal Agency",
       "last_action_date": "2026-12-10",
       "url": "https://legiscan.com/UT/bill/SB0059/2027",
-      "relevance": 6
+      "relevance": 5
     },
     "2167964": {
       "bill_id": 2167964,
@@ -2410,7 +2465,7 @@
       "last_action": "Referred to Committee on Judiciary",
       "last_action_date": "2026-12-10",
       "url": "https://legiscan.com/SC/bill/H3140/2027",
-      "relevance": 14
+      "relevance": 20
     },
     "2168640": {
       "bill_id": 2168640,
@@ -2421,7 +2476,7 @@
       "last_action": "Prefiled (H)",
       "last_action_date": "2026-12-15",
       "url": "https://legiscan.com/MO/bill/HB577/2027",
-      "relevance": 15
+      "relevance": 14
     },
     "2169212": {
       "bill_id": 2169212,
@@ -2443,7 +2498,7 @@
       "last_action": "Prefiled for introduction.",
       "last_action_date": "2026-12-16",
       "url": "https://legiscan.com/WA/bill/HB1092/2027",
-      "relevance": 17
+      "relevance": 16
     },
     "2170518": {
       "bill_id": 2170518,
@@ -2467,6 +2522,17 @@
       "url": "https://legiscan.com/NY/bill/S00141/2027",
       "relevance": 4
     },
+    "2171523": {
+      "bill_id": 2171523,
+      "change_hash": "306f24a1e0a2a6598f194904755ddd57",
+      "state": "ND",
+      "bill_number": "HB1029",
+      "title": "The definition of volunteer.",
+      "last_action": null,
+      "last_action_date": null,
+      "url": "https://legiscan.com/ND/bill/HB1029/2027",
+      "relevance": 7
+    },
     "2171546": {
       "bill_id": 2171546,
       "change_hash": "b0d7212bb5adac66d79fa9085e924f95",
@@ -2476,7 +2542,7 @@
       "last_action": "referred to consumer affairs and protection",
       "last_action_date": "2027-01-06",
       "url": "https://legiscan.com/NY/bill/A00132/2027",
-      "relevance": 5
+      "relevance": 4
     },
     "2171675": {
       "bill_id": 2171675,
