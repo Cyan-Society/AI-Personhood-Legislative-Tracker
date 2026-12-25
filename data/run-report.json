@@ -1,5 +1,5 @@
 {
-  "started_at": "2026-12-24T04:56:00.513Z",
+  "started_at": "2026-12-25T04:42:34.352Z",
   "query": "( ( (\"artificial intelligence\" OR AI OR \"AI system\" OR \"AI systems\" OR \"AI agent\" OR \"autonomous agent\" OR \"autonomous system\") AND (personhood OR \"legal person\" OR \"legal persons\" OR \"legal personhood\" OR \"legal personality\" OR \"electronic person\" OR \"digital person\" OR \"juridical person\" OR \"juristic person\") ) OR ( (nonhuman OR \"non-human\" OR \"non human\" OR \"nonhuman entity\" OR \"non-human entity\" OR \"non human entity\") AND (title OR titles OR \"professional title\" OR license OR licensed OR licensure OR registered OR certified OR credentialed OR nurse OR nursing OR physician) ) ) AND NOT ( unborn OR fetus OR foetus OR embryo OR zygote OR preborn OR \"pre-born\" OR \"in utero\" OR pregnancy OR conception OR fertilization OR fertilisation OR \"assisted reproductive\" OR \"assisted reproduction\" OR abortion OR miscarriage )",
   "model": "gemini-4-hydrogen",
   "previous_model": "gemini-4-hydrogen",
@@ -11,62 +11,51 @@
   "gemini_batch": true,
   "force_review": false,
   "bootstrap": false,
-  "search_total": 225,
-  "changed_considered": 3,
+  "search_total": 226,
+  "changed_considered": 1,
   "retried_count": 0,
-  "refreshed_count": 16,
+  "refreshed_count": 17,
   "applied_count": 1,
-  "skipped_count": 2,
+  "skipped_count": 0,
   "uncertain_count": 0,
   "error_count": 0,
   "usage": {
-    "requests": 3,
-    "input_tokens": 8534,
-    "output_tokens": 331,
-    "thinking_tokens": 3006,
-    "total_tokens": 11871,
+    "requests": 1,
+    "input_tokens": 1345,
+    "output_tokens": 123,
+    "thinking_tokens": 2225,
+    "total_tokens": 3693,
     "requests_without_usage": 0
   },
   "text_stats": {
-    "from_text": 3,
+    "from_text": 1,
     "from_title": 0,
     "excerpts": 0,
     "no_document": 0,
-    "requested": 3,
+    "requested": 1,
     "cache_hits": 0,
     "fetch_failed": 0,
     "unreadable": 0
   },
   "applied_updates": [
     {
-      "state": "WA",
-      "bill_number": "HB1092",
+      "state": "US",
+      "bill_number": "HR1710",
       "kind": "ANTI_PERSONHOOD",
       "stage": "PENDING",
       "category": "PENDING_LEGISLATION",
-      "summary": "Prohibits governmental entities from granting or recognizing legal personhood in artificial intelligence systems, bars construing statutory terms of personhood to include them, restricts regulated professional credentials to human beings, and requires government agencies to disclose consumer interactions with artificial intelligence systems.",
-      "source": "https://legiscan.com/WA/bill/HB1092/2027",
-      "citation": "https://app.leg.wa.gov/billsummary?BillNumber=1092&Year=2027&Initiative=false",
+      "summary": "Expresses the sense of the House of Representatives that artificial intelligence should be referred to as Synthetic Intelligence, should not be recognized as a legal person, and should not hold rights or exercise governmental authority, including holding public office.",
+      "source": "https://legiscan.com/US/bill/HR1710/2025",
+      "citation": "https://www.congress.gov/bill/119th-congress/house-resolution/1710/all-info",
       "judged_from": "text",
       "excerpt": false,
-      "evidence": "Notwithstanding any other provision of law, a governmental entity may not grant legal personhood to, or recognize legal personhood in, any artificial intelligence system."
+      "evidence": "artificial intelligence should be referred to as Synthetic Intelligence, should not be recognized as a legal person and should not hold rights"
     }
   ],
   "stage_changes": [],
   "removed": [],
   "state_changes": [],
-  "skipped": [
-    {
-      "state": "NY",
-      "bill_number": "A00132",
-      "reason": "Regulates government use of automatic license plate reader systems and does not address AI personhood or functionally regulate AI in a way that settles personhood."
-    },
-    {
-      "state": "NY",
-      "bill_number": "S00141",
-      "reason": "The bill regulates wild and exotic animals under environmental conservation law and does not mention artificial intelligence or personhood."
-    }
-  ],
+  "skipped": [],
   "uncertain": [],
   "text_problems": [],
   "errors": [],

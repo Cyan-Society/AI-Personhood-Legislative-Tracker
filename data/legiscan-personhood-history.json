@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-24T05:00:51.301Z",
+  "last_run": "2026-12-25T04:47:22.075Z",
   "query": "( ( (\"artificial intelligence\" OR AI OR \"AI system\" OR \"AI systems\" OR \"AI agent\" OR \"autonomous agent\" OR \"autonomous system\") AND (personhood OR \"legal person\" OR \"legal persons\" OR \"legal personhood\" OR \"legal personality\" OR \"electronic person\" OR \"digital person\" OR \"juridical person\" OR \"juristic person\") ) OR ( (nonhuman OR \"non-human\" OR \"non human\" OR \"nonhuman entity\" OR \"non-human entity\" OR \"non human entity\") AND (title OR titles OR \"professional title\" OR license OR licensed OR licensure OR registered OR certified OR credentialed OR nurse OR nursing OR physician) ) ) AND NOT ( unborn OR fetus OR foetus OR embryo OR zygote OR preborn OR \"pre-born\" OR \"in utero\" OR pregnancy OR conception OR fertilization OR fertilisation OR \"assisted reproductive\" OR \"assisted reproduction\" OR abortion OR miscarriage )",
   "year": "2",
   "bills": {
@@ -2477,6 +2477,17 @@
       "last_action_date": "2027-01-06",
       "url": "https://legiscan.com/NY/bill/A00132/2027",
       "relevance": 5
+    },
+    "2171675": {
+      "bill_id": 2171675,
+      "change_hash": "44441c812db1a66930f2e1acd5d04cc7",
+      "state": "US",
+      "bill_number": "HR1710",
+      "title": "Expressing the sense of the House of Representatives that artificial intelligence should be referred to as Synthetic Intelligence, should not be recognized as a legal person and should not hold rights or exercise governmental authority under the Constitution or laws of the United States.",
+      "last_action": "Referred to the House Committee on Science, Space, and Technology.",
+      "last_action_date": "2026-12-21",
+      "url": "https://legiscan.com/US/bill/HR1710/2025",
+      "relevance": 4
     }
   }
 }
