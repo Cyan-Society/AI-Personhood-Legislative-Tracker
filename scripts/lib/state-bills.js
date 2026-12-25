@@ -12,10 +12,10 @@
 const { STATE_ABBRS, stateToGeoId } = require("./personhood-logic");
 const { KIND, SCOPES, STATE_NAMES, billStage, billLabel } = require("./bill-status");
 
-// Which way a bill points on the legal standing of AI.
-//   DENIES    would deny AI legal personhood, or exclude AI from a legal definition of "person"
-//   PROTECTS  would recognize AI personhood, or give AI systems protections of their own
-//   NEITHER   regulates AI, or keeps a role for humans, without deciding its legal standing
+// Which way a bill points on the legal status of AI.
+//   DENIES    denies AI legal personhood, or excludes AI from a legal definition of "person"
+//   PROTECTS  recognizes legal personhood in AI, or gives AI legal protections in AI's own right
+//   NEITHER   regulates AI, or keeps a role for humans, without deciding AI's legal status
 const DIRECTION = { DENIES: "DENIES", PROTECTS: "PROTECTS", NEITHER: "NEITHER" };
 
 const DIRECTION_OF_KIND = {

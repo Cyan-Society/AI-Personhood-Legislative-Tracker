@@ -192,7 +192,7 @@ The map shows one entry a state, so a newer bill can be hidden behind a law. `da
 | --- | --- |
 | `number`, `bill_number` | The number as people write it (`HB 249`), and as LegiScan or the state stores it |
 | `stage`, `label` | `PASSED`, `PENDING` or `FAILED`, and the words for it (`Enacted 2024`). A bill that runs out of time fails in the year its session ends |
-| `direction` | `DENIES`: would deny AI legal personhood, or exclude AI from a legal definition of "person". `PROTECTS`: would recognize AI personhood, or give AI systems protections of their own. `NEITHER`: regulates AI, or keeps a role for humans, without deciding its legal standing |
+| `direction` | `DENIES`: denies AI legal personhood, or excludes AI from a legal definition of "person". `PROTECTS`: recognizes legal personhood in AI, or gives AI legal protections in AI's own right. `NEITHER`: regulates AI, or keeps a role for humans, without deciding AI's legal status |
 | `scope` | For a bill that denies: `ALL_LAW` when it covers the state's law in general, `SOME_LAWS` when it covers only the laws it names. `null` when it is not known, and for every other bill |
 | `law` | Where a hand-kept law sits in the state's code |
 | `state_link`, `text_link`, `legiscan_link` | The bill's page and text on the state's site, and its page on LegiScan |
