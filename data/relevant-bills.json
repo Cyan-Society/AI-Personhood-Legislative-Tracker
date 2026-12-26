@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-25T04:56:54.255Z",
+  "updated_at": "2026-12-26T04:44:48.016Z",
   "bills": {
     "1899315": {
       "bill_id": 1899315,
@@ -321,7 +321,7 @@
         "special": 0
       },
       "change_hash": "9e457db04c352ada2505ad1de3bc46e1",
-      "checked_at": "2026-12-25T04:56:54.237Z",
+      "checked_at": "2026-12-26T04:44:48.013Z",
       "classified_at": "2026-12-12T13:47:52.265Z"
     },
     "2021091": {
@@ -393,7 +393,7 @@
         "special": 0
       },
       "change_hash": "4769295f65d8bdb0b9a6c2a5c94ea1bb",
-      "checked_at": "2026-12-25T04:56:54.222Z",
+      "checked_at": "2026-12-26T04:44:48.013Z",
       "classified_at": "2026-12-25T04:56:54.222Z"
     },
     "2047758": {
@@ -429,7 +429,7 @@
         "special": 0
       },
       "change_hash": "8347d5f5a320dcdb80e327dbace427fa",
-      "checked_at": "2026-12-25T04:56:54.240Z",
+      "checked_at": "2026-12-26T04:44:48.013Z",
       "classified_at": "2026-12-25T04:56:54.240Z"
     },
     "2054710": {
@@ -608,7 +608,7 @@
         "special": 0
       },
       "change_hash": "ad7ffb3ad744fb902abbea776d9d7666",
-      "checked_at": "2026-12-25T04:56:54.225Z",
+      "checked_at": "2026-12-26T04:44:48.011Z",
       "classified_at": "2026-12-13T11:48:17.844Z"
     },
     "2059115": {
@@ -1220,7 +1220,7 @@
         "special": 0
       },
       "change_hash": "dae75acf65281950faad77e1103b4967",
-      "checked_at": "2026-12-25T04:56:54.238Z",
+      "checked_at": "2026-12-26T04:44:48.013Z",
       "classified_at": "2026-12-25T04:56:54.238Z"
     },
     "2147404": {
@@ -1256,7 +1256,7 @@
         "special": 0
       },
       "change_hash": "4e28bc17c6d40b2f7489984c73983325",
-      "checked_at": "2026-12-25T04:56:54.241Z",
+      "checked_at": "2026-12-26T04:44:48.013Z",
       "classified_at": "2026-12-25T04:56:54.241Z"
     },
     "2155641": {
@@ -1292,7 +1292,7 @@
         "special": 0
       },
       "change_hash": "7b39fa17997948a4187f4094cea49e44",
-      "checked_at": "2026-12-25T04:56:54.248Z",
+      "checked_at": "2026-12-26T04:44:48.013Z",
       "classified_at": "2026-12-25T04:56:54.248Z"
     },
     "2164862": {
@@ -1328,7 +1328,7 @@
         "special": 0
       },
       "change_hash": "2e5ae8fedf7c0559811c0d5db82f5e5d",
-      "checked_at": "2026-12-25T04:56:54.224Z",
+      "checked_at": "2026-12-26T04:44:48.013Z",
       "classified_at": "2026-12-25T04:56:54.224Z"
     },
     "2165170": {
@@ -1364,7 +1364,7 @@
         "special": 0
       },
       "change_hash": "41b98f044d2b35807832d63b7574bea8",
-      "checked_at": "2026-12-25T04:56:54.228Z",
+      "checked_at": "2026-12-26T04:44:48.013Z",
       "classified_at": "2026-12-25T04:56:54.228Z"
     },
     "2165705": {
@@ -1400,7 +1400,7 @@
         "special": 0
       },
       "change_hash": "bd282cb56162d06e118fa94ddc371a52",
-      "checked_at": "2026-12-25T04:56:54.227Z",
+      "checked_at": "2026-12-26T04:44:48.013Z",
       "classified_at": "2026-12-25T04:56:54.227Z"
     },
     "2166752": {
@@ -1436,7 +1436,7 @@
         "special": 0
       },
       "change_hash": "d1939c03e9d8149631030e11c12d8c47",
-      "checked_at": "2026-12-25T04:56:54.235Z",
+      "checked_at": "2026-12-26T04:44:48.013Z",
       "classified_at": "2026-12-25T04:56:54.235Z"
     },
     "2166872": {
@@ -1472,7 +1472,7 @@
         "special": 0
       },
       "change_hash": "b587febe1c504d5c9fb2145c7544b7d1",
-      "checked_at": "2026-12-25T04:56:54.235Z",
+      "checked_at": "2026-12-26T04:44:48.013Z",
       "classified_at": "2026-12-25T04:56:54.235Z"
     },
     "2166939": {
@@ -1508,7 +1508,7 @@
         "special": 0
       },
       "change_hash": "5c6fb97cf6a66ce1f0bc5e8bfc98c384",
-      "checked_at": "2026-12-25T04:56:54.234Z",
+      "checked_at": "2026-12-26T04:44:48.013Z",
       "classified_at": "2026-12-25T04:56:54.234Z"
     },
     "2167964": {
@@ -1544,7 +1544,7 @@
         "special": 0
       },
       "change_hash": "39d743bfcbb2db6c63e4d66cf3e640ff",
-      "checked_at": "2026-12-25T04:56:54.222Z",
+      "checked_at": "2026-12-26T04:44:48.013Z",
       "classified_at": "2026-12-25T04:56:54.222Z"
     },
     "2168640": {
@@ -1580,7 +1580,7 @@
         "special": 0
       },
       "change_hash": "607ceb5104f0023da88a726a0eff4acd",
-      "checked_at": "2026-12-25T04:56:54.228Z",
+      "checked_at": "2026-12-26T04:44:48.013Z",
       "classified_at": "2026-12-25T04:56:54.228Z"
     },
     "2169354": {
@@ -1616,7 +1616,7 @@
         "special": 0
       },
       "change_hash": "c83c1f9f89b71632b7872f173f17afc5",
-      "checked_at": "2026-12-25T04:56:54.225Z",
+      "checked_at": "2026-12-26T04:44:48.013Z",
       "classified_at": "2026-12-25T04:56:54.225Z"
     },
     "2170518": {
@@ -1652,7 +1652,7 @@
         "special": 0
       },
       "change_hash": "76dd836775fc6781ef69ba1473086d16",
-      "checked_at": "2026-12-25T04:56:54.229Z",
+      "checked_at": "2026-12-26T04:44:48.013Z",
       "classified_at": "2026-12-25T04:56:54.229Z"
     },
     "2171675": {
@@ -1688,7 +1688,7 @@
         "special": 0
       },
       "change_hash": "44441c812db1a66930f2e1acd5d04cc7",
-      "checked_at": "2026-12-25T04:56:54.249Z",
+      "checked_at": "2026-12-26T04:44:48.013Z",
       "classified_at": "2026-12-25T04:56:54.249Z"
     }
   }

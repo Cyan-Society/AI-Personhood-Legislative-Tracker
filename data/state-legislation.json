@@ -15,7 +15,7 @@
   },
   "US-AZ": {
     "category": "FAILED_ATTEMPTS",
-    "summary": "HB2371 (Failed 2026): Authorizes parties in divorce proceedings without minor children to use artificial intelligence-assisted arbitration by written consent, allows de novo appeal of binding determinations, and defines the computational system as not a legal person without independent legal authority.",
+    "summary": "HB2371 (Failed 2026): Authorizes parties in divorce proceedings without minor children to use artificial intelligence-assisted arbitration with written consent and defines artificial intelligence-assisted arbitration as a computational system that is not a legal person and does not exercise independent legal authority.",
     "source": "https://legiscan.com/AZ/bill/HB2371/2026",
     "citation": "https://apps.azleg.gov/BillStatus/BillOverview/84136",
     "basis": "bill",
@@ -28,7 +28,7 @@
   },
   "US-CA": {
     "category": "ENACTED_ANTI_PERSONHOOD",
-    "summary": "SB1159 (Enacted 2026): Specifies that terms such as person, interested person, participant, and member of the public under specified public records, open meeting, administrative procedure, environmental, and coastal laws do not include artificial intelligence systems, autonomous agents, robots, or other nonhuman entities, and prohibits knowingly using artificial intelligence to falsely represent that a natural person engaged with a governmental agency.",
+    "summary": "SB1159 (Enacted 2026): Excludes artificial intelligence systems, autonomous agents, and robots from the definition of person and similar terms under specified public records, open meeting, administrative procedure, environmental, and coastal laws, and prohibits knowingly using artificial intelligence to falsely represent natural person engagement with governmental agencies.",
     "source": "https://legiscan.com/CA/bill/SB1159/2025",
     "citation": "https://leginfo.legislature.ca.gov/faces/billStatusClient.xhtml?bill_id=202520260SB1159",
     "basis": "bill",
@@ -48,7 +48,7 @@
   },
   "US-DE": {
     "category": "FUNCTIONAL_REGULATION",
-    "summary": "HB191 (Enacted 2026): Prohibits nonhuman entities, including agents powered by artificial intelligence, from being licensed or certified to practice nursing, medicine, or as a physician assistant, and from using related professional titles.",
+    "summary": "HB191 (Enacted 2026): Prohibits any nonhuman entity, including an agent powered by artificial intelligence, from being licensed or certified as a nurse, physician, or physician assistant or using specified medical titles and abbreviations.",
     "source": "https://legiscan.com/DE/bill/HB191/2025",
     "citation": "https://legis.delaware.gov/BillDetail?LegislationId=142752",
     "basis": "bill",
@@ -68,7 +68,7 @@
   },
   "US-MO": {
     "category": "PENDING_LEGISLATION",
-    "summary": "HB577 (Pending, introduced 2026): Declares artificial intelligence systems to be nonsentient entities denied legal personhood, consciousness, marriage, corporate leadership roles, and property ownership, and assigns liability and oversight duties to human or corporate developers, deployers, and users.",
+    "summary": "HB577 (Pending, introduced 2026): Declares artificial intelligence systems to be nonsentient entities for all purposes under state law, denies artificial intelligence systems legal personhood, marital status, corporate roles, and property ownership, and establishes liability and oversight standards for developers and deployers of artificial intelligence systems.",
     "source": "https://legiscan.com/MO/bill/HB577/2027",
     "citation": "https://house.mo.gov/Bill.aspx?bill=HB577&year=2027&code=R",
     "basis": "bill",
@@ -88,7 +88,7 @@
   },
   "US-OH": {
     "category": "PENDING_LEGISLATION",
-    "summary": "HB469 (Pending, introduced 2025): Declares artificial intelligence systems nonsentient, prohibits them from obtaining legal personhood, marrying, holding corporate roles, owning property, or bearing liability, and assigns responsibility for AI-related harm to owners, developers, and manufacturers.",
+    "summary": "HB469 (Pending, introduced 2025): Declares AI systems nonsentient for all purposes under state law, prohibits granting AI systems legal personhood, marital status, corporate roles, property ownership, or standalone liability, and assigns responsibility for AI-related harms to owners, users, developers, and manufacturers.",
     "source": "https://legiscan.com/OH/bill/HB469/2025",
     "citation": "https://www.legislature.ohio.gov/legislation/136/hb469",
     "basis": "bill",
@@ -101,7 +101,7 @@
   },
   "US-OK": {
     "category": "FAILED_ATTEMPTS",
-    "summary": "HB3546 (Failed 2026): Prohibits recognizing or granting the status of personhood to artificial intelligence systems, environmental elements, nonhuman animals, and inanimate objects while preserving the legal status of existing recognized entities.",
+    "summary": "HB3546 (Failed 2026): Prohibits artificial intelligence systems, environmental elements, nonhuman animals, and inanimate objects from being recognized as or granted personhood under the Constitution or laws of the state, without altering the status of previously recognized legal entities.",
     "source": "https://legiscan.com/OK/bill/HB3546/2026",
     "citation": "https://www.oklegislature.gov/BillInfo.aspx?Bill=hb3546&Session=2600",
     "basis": "bill",
@@ -121,7 +121,7 @@
   },
   "US-SC": {
     "category": "PENDING_LEGISLATION",
-    "summary": "H3140 (Pending, introduced 2026): Prohibits governmental entities from granting legal personhood to or recognizing legal personhood in artificial intelligence and specified nonhuman entities.",
+    "summary": "H3140 (Pending, introduced 2026): Prohibits governmental entities from granting legal personhood to or recognizing legal personhood in artificial intelligence.",
     "source": "https://legiscan.com/SC/bill/H3140/2027",
     "citation": "https://www.scstatehouse.gov/billsearch.php?billnumbers=3140&session=127&summary=B",
     "basis": "bill",
@@ -130,11 +130,11 @@
     "legiscan_status": null,
     "status_date": null,
     "judged_from": "text",
-    "text_link": "https://www.scstatehouse.gov/sess127_2027-2028/bills/3140"
+    "text_link": "https://www.scstatehouse.gov/sess127_2027-2028/prever/3140_20261210.htm"
   },
   "US-TN": {
     "category": "ENACTED_ANTI_PERSONHOOD",
-    "summary": "SB0837 (Enacted 2026): Excludes artificial intelligence, computer algorithms, software programs, computer hardware, and machines from the statutory definition of person.",
+    "summary": "SB0837 (Enacted 2026): Excludes artificial intelligence, computer algorithms, software programs, computer hardware, and any type of machine from the statutory definition of a person.",
     "source": "https://legiscan.com/TN/bill/SB0837/2025",
     "citation": "https://wapp.capitol.tn.gov/apps/Billinfo/Default?BillNumber=SB0837&ga=114",
     "basis": "bill",
@@ -147,7 +147,7 @@
   },
   "US-TX": {
     "category": "PENDING_LEGISLATION",
-    "summary": "SB594 (Pending, introduced 2026): Establishes that an artificial intelligence system is not an individual, legal entity, or person, prohibits such systems from exercising certain legal rights or roles, and governs civil and products liability for harm caused by those systems.",
+    "summary": "SB594 (Pending, introduced 2026): Provides that an artificial intelligence system is not an individual, legal entity, or person for any purpose under state law, bars artificial intelligence systems from specified legal roles and property ownership, and establishes civil and products liability rules for artificial intelligence systems.",
     "source": "https://legiscan.com/TX/bill/SB594/2027",
     "citation": "https://capitol.texas.gov/BillLookup/History.aspx?LegSess=90R&Bill=SB594",
     "basis": "bill",
@@ -167,7 +167,7 @@
   },
   "US-WA": {
     "category": "FUNCTIONAL_REGULATION",
-    "summary": "HB2155 (Enacted 2026): Restricts the practice of nursing and the use of nursing titles and abbreviations to licensed human persons and prohibits any nonhuman entity from using them.",
+    "summary": "HB2155 (Enacted 2026): Restricts nursing licensure to human persons and prohibits any nonhuman entity from assuming or using specified nursing titles or abbreviations.",
     "source": "https://legiscan.com/WA/bill/HB2155/2025",
     "citation": "https://app.leg.wa.gov/billsummary?BillNumber=2155&Year=2025&Initiative=false",
     "basis": "bill",
@@ -180,7 +180,7 @@
   },
   "US-WI": {
     "category": "FAILED_ATTEMPTS",
-    "summary": "AB959 (Failed 2026): Specifies that artificial intelligence is not a person, cannot be granted legal personhood or considered sentient, cannot own or hold title to property, and cannot be a spouse or an officer or director of an entity.",
+    "summary": "AB959 (Failed 2026): Establishes that artificial intelligence is not a person for any purpose under state law, bars artificial intelligence from legal personhood, sentience, property ownership, corporate roles, liability, or marital status, and excludes artificial intelligence from the statutory definition of person.",
     "source": "https://legiscan.com/WI/bill/AB959/2025",
     "citation": "https://docs.legis.wisconsin.gov/2025/proposals/reg/asm/bill/ab959",
     "basis": "bill",
