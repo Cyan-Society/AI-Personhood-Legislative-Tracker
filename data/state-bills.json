@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-26T04:39:34.487Z",
+  "as_of": "2026-12-27T04:25:22.979Z",
   "run_id": 2,
   "counts": {
     "states": 22,
@@ -762,7 +762,7 @@
           "label": "Pending, introduced 2025",
           "direction": "NEITHER",
           "scope": null,
-          "summary": "Requires licensing for chatbots that deal substantially with health information and establishes chatbot safety, privacy, and loyalty duties, including mandatory disclosures that chatbots are artificial, non-human, non-sentient, and incapable of emotions or feelings.",
+          "summary": "Requires licensing for artificial intelligence chatbots dealing substantially with health information, imposes privacy and duty of loyalty standards on artificial intelligence chatbot platforms, and requires platforms to inform users that artificial intelligence chatbots are artificial, non-human, and not sentient.",
           "state_link": "https://www.ncleg.gov/BillLookUp/2025/S624",
           "text_link": "https://www.ncleg.gov/Sessions/2025/Bills/Senate/PDF/S624v1.pdf",
           "legiscan_link": "https://legiscan.com/NC/bill/S624/2025",

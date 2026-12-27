@@ -1,5 +1,5 @@
 {
-  "started_at": "2026-12-26T04:39:34.487Z",
+  "started_at": "2026-12-27T04:25:22.979Z",
   "query": "( ( (\"artificial intelligence\" OR AI OR \"AI system\" OR \"AI systems\" OR \"AI agent\" OR \"autonomous agent\" OR \"autonomous system\") AND (personhood OR \"legal person\" OR \"legal persons\" OR \"legal personhood\" OR \"legal personality\" OR \"electronic person\" OR \"digital person\" OR \"juridical person\" OR \"juristic person\") ) OR ( \"artificial intelligence\" AND (\"inanimate object\" OR \"inanimate objects\" OR \"environmental element\" OR \"environmental elements\" OR \"person does not include\") ) OR ( (nonhuman OR \"non-human\" OR \"non human\" OR \"nonhuman entity\" OR \"non-human entity\" OR \"non human entity\") AND (title OR titles OR \"professional title\" OR license OR licensed OR licensure OR registered OR certified OR credentialed OR nurse OR nursing OR physician) ) ) AND NOT ( unborn OR fetus OR foetus OR embryo OR zygote OR preborn OR \"pre-born\" OR \"in utero\" OR pregnancy OR conception OR fertilization OR fertilisation OR \"assisted reproductive\" OR \"assisted reproduction\" OR abortion OR miscarriage )",
   "model": "gemini-4-hydrogen",
   "previous_model": "gemini-4-hydrogen",
@@ -15,16 +15,16 @@
   "changed_considered": 2,
   "retried_count": 2,
   "refreshed_count": 16,
-  "applied_count": 0,
+  "applied_count": 1,
   "skipped_count": 0,
-  "uncertain_count": 2,
+  "uncertain_count": 1,
   "error_count": 0,
   "usage": {
     "requests": 2,
     "input_tokens": 9337,
-    "output_tokens": 264,
-    "thinking_tokens": 11105,
-    "total_tokens": 20706,
+    "output_tokens": 253,
+    "thinking_tokens": 8445,
+    "total_tokens": 18035,
     "requests_without_usage": 0
   },
   "text_stats": {
@@ -37,7 +37,22 @@
     "fetch_failed": 0,
     "unreadable": 0
   },
-  "applied_updates": [],
+  "applied_updates": [
+    {
+      "state": "NC",
+      "bill_number": "S624",
+      "kind": "FUNCTIONAL",
+      "scope": null,
+      "stage": "PENDING",
+      "category": null,
+      "summary": "Requires licensing for artificial intelligence chatbots dealing substantially with health information, imposes privacy and duty of loyalty standards on artificial intelligence chatbot platforms, and requires platforms to inform users that artificial intelligence chatbots are artificial, non-human, and not sentient.",
+      "source": "https://legiscan.com/NC/bill/S624/2025",
+      "citation": "https://www.ncleg.gov/BillLookUp/2025/S624",
+      "judged_from": "text",
+      "excerpt": false,
+      "evidence": "A covered platform has a duty to clearly and consistently identify the chatbot as an artificial entity"
+    }
+  ],
   "stage_changes": [],
   "removed": [],
   "state_changes": [],
@@ -48,15 +63,6 @@
       "state": "MO",
       "bill_number": "HB2286",
       "reason": "called relevant, but its quote is not in the supplied bill text: \"a governmental entity shall not grant legal personhood to, nor recognize legal personhood in: (1) Artificial intelligence;\"",
-      "cause": "evidence",
-      "text_available": true,
-      "tracked": true
-    },
-    {
-      "bill_id": 2014322,
-      "state": "NC",
-      "bill_number": "S624",
-      "reason": "called relevant, but its quote is not in the supplied bill text: \"A covered platform shall clearly inform users that the chatbot is: a. Not human, human-like, or sentient.\"",
       "cause": "evidence",
       "text_available": true,
       "tracked": true
