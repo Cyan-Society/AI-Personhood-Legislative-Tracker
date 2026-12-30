@@ -1,5 +1,5 @@
 # AI Personhood Run Report
-- Run started: 2026-12-29T05:58:26.392Z
+- Run started: 2026-12-30T04:59:26.247Z
 - Query: ( ( ("artificial intelligence" OR AI OR "AI system" OR "AI systems" OR "AI agent" OR "autonomous agent" OR "autonomous system") AND (personhood OR "legal person" OR "legal persons" OR "legal personhood" OR "legal personality" OR "electronic person" OR "digital person" OR "juridical person" OR "juristic person") ) OR ( "artificial intelligence" AND ("inanimate object" OR "inanimate objects" OR "environmental element" OR "environmental elements" OR "person does not include") ) OR ( (nonhuman OR "non-human" OR "non human" OR "nonhuman entity" OR "non-human entity" OR "non human entity") AND (title OR titles OR "professional title" OR license OR licensed OR licensure OR registered OR certified OR credentialed OR nurse OR nursing OR physician) ) ) AND NOT ( unborn OR fetus OR foetus OR embryo OR zygote OR preborn OR "pre-born" OR "in utero" OR pregnancy OR conception OR fertilization OR fertilisation OR "assisted reproductive" OR "assisted reproduction" OR abortion OR miscarriage )
 - Model: gemini-4-hydrogen
 - Model changed: false
@@ -19,7 +19,7 @@
 - Judged from the title and description only: 0 (0 with no text document)
 - Text documents: 1 requested from LegiScan (0 failed), 0 from the local store, 0 could not be read
 - Gemini replies: 1 (0 without token counts)
-- Gemini tokens: 1772 input, 119 output, 1967 thinking, 3858 total
+- Gemini tokens: 1772 input, 131 output, 2902 thinking, 4805 total
 
 ## State changes
 - None
@@ -37,7 +37,7 @@
 - None
 
 ## Could not tell (no claim made; tried again on the next run)
-- MO HB2286 (tracked; its record is kept): called relevant, but its quote is not in the supplied bill text: "a governmental entity shall not grant legal personhood to, nor recognize legal personhood in: (1) Artificial intelligence;" [bill text read]
+- MO HB2286 (tracked; its record is kept): called relevant, but its quote is not in the supplied bill text: "2. Notwithstanding any other provision of law to the contrary, a governmental entity shall not grant legal personhood to, nor recognize legal personhood in: (1) Artificial intelligence;" [bill text read]
 
 ## Text documents that could not be used
 - None
