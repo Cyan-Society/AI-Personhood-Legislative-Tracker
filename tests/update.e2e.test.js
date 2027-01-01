@@ -8,6 +8,7 @@ const { makePdf } = require("./fixtures/make-pdf");
 const { CLASSIFIER_INPUT_VERSION } = require("../scripts/lib/gemini");
 const { handKeptFor } = require("./fixtures/hand-kept");
 
+const CLOCK = path.join(__dirname, "fixtures", "clock.js");
 const REPO = path.resolve(__dirname, "..");
 const read = (dir, name) => JSON.parse(fs.readFileSync(path.join(dir, "data", name), "utf8"));
 const write = (dir, name, value) => fs.writeFileSync(path.join(dir, "data", name), `${JSON.stringify(value, null, 2)}\n`);
@@ -92,7 +93,7 @@ function runUpdate(dir, fixture, env = {}) {
   const logPath = path.join(dir, "calls.log");
   fs.writeFileSync(fixturePath, JSON.stringify(fixture));
   fs.writeFileSync(logPath, "");
-  execFileSync(process.execPath, ["-r", path.join(__dirname, "fixtures", "mock-apis.js"), "scripts/update-personhood.js"], {
+  execFileSync(process.execPath, ["-r", CLOCK, "-r", path.join(__dirname, "fixtures", "mock-apis.js"), "scripts/update-personhood.js"], {
     cwd: dir,
     env: {
       PATH: process.env.PATH,
@@ -111,6 +112,7 @@ function runUpdate(dir, fixture, env = {}) {
 
 function validate(publishedDir, candidateDir) {
   return execFileSync(process.execPath, [
+    "-r", CLOCK,
     path.join(REPO, "scripts", "validate-run.js"),
     "--published", publishedDir,
     "--candidate", candidateDir
